@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
+  <channel>
+    <title>EduNote</title>
+    <link>https://edunote.rozycki.pro/appcast.xml</link>
+    <language>pl</language>
+    <!-- nowe wersje dopisuje scripts/release-direct.sh, najnowsza na górze -->
+    <item>
+      <title>EduNote 1.0.2</title>
+      <pubDate>Thu, 12 Nov 2026 18:06:47 +0000</pubDate>
+      <sparkle:version>202611121708</sparkle:version>
+      <sparkle:shortVersionString>1.0.2</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[<p>Pierwsza wersja EduNote do pobrania ze strony.</p>]]></description>
+      <enclosure url="https://github.com/werek1773/edunote-web/releases/download/v1.0.2-202611121708/EduNote.dmg" type="application/octet-stream" sparkle:edSignature="zUc15lDzZ/NqOTEEq1ClhP+XD7U87mN2Anvj214Ulh8wPVIB47XONHCSZUjSO398oc34Dy6pgYLLH8wxDcuQBg==" length="40967232" />
+    </item>
+  </channel>
+</rss>

@@ -899,7 +899,15 @@
     // spis sekcji od czterech: na telefonie notatka ma kilka ekranów
     if (sections.length >= 4) {
       out.push(el("nav", { class: "toc", "aria-label": "Sekcje notatki" }, sections.map(function (s, i) {
-        return el("a", { href: "#" + base + (i + 1), text: s.heading || "Sekcja " + (i + 1) });
+        var a = el("a", { href: "#" + base + (i + 1), text: s.heading || "Sekcja " + (i + 1) });
+        // przewijamy na miejscu, bez zmiany adresu: po „#” siedzi kod notatki, a nowy „#s…” gubił notatkę (strona błędu)
+        a.addEventListener("click", function (e) {
+          var target = document.getElementById(base + (i + 1));
+          if (!target) return;
+          e.preventDefault();
+          target.scrollIntoView({ block: "start" });
+        });
+        return a;
       })));
     }
     sections.forEach(function (s, i) {
