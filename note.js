@@ -1099,7 +1099,7 @@
         var nm = p.rest.match(/^(.*?)\s+[–—-]\s+(.*)$/), value = nm && nm[1].trim(), said = nm && nm[2].trim();
         // liczba z cyfrą (najwyżej 24 znaki) albo złożoność („O(log n)”)
         if (nm && said && value.length <= 24 && (/\d/.test(value) || /^[OΘΩ]\(.+\)$/.test(value))) {
-          push(el("div", { class: "nblk-number" }, [el("b", { text: value }), el("p", {}, [rich(said)])]));
+          push(el("div", { class: "nblk-number" }, [blockLabel("Liczba"), el("b", { text: value }), el("p", {}, [rich(said)])]));
         } else push(el("p", {}, [rich(line)]));
         i++;
         continue;
