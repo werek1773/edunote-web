@@ -588,6 +588,37 @@ ol.steps li::before {
 ol.steps .l { font-size: 1.15em; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
 ol.steps .c { color: var(--muted); font-size: 15px; }
 
+/* rysunek w sekcji notatki (styl „Wspinaczka”, jak NoteFigureBlock w aplikacji): papier, cienka linia, etykieta nad
+   rysunkiem i podpis pod nim; szeroka treść przewija się w bok we własnej ramce */
+.nfig { margin: 6px 0 16px; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+.nfig-label { margin: 0 0 10px; font: 700 10.5px/1.35 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.nfig-label .k { color: var(--moss); }
+.nfig-body { overflow-x: auto; }
+.nfig figcaption { margin-top: 10px; font-size: 13.5px; line-height: 1.45; color: var(--muted); }
+.nfig .sketch { border: 0; padding: 0; background: none; box-shadow: none; border-radius: 0; }
+.nfig .cmp-wrap { margin: 0; padding: 0; }
+.nfig-formula { text-align: center; font-size: 1.35em; padding: 8px 4px; overflow-x: auto; }
+.nfig-formula .symbols { text-align: left; font-size: 15px; }
+ol.nfig-process { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px 26px; }
+ol.nfig-process li { position: relative; flex: 1 1 140px; border: 1px solid var(--line-strong); border-radius: 10px; padding: 9px 11px; font-size: 14.5px; line-height: 1.3; }
+ol.nfig-process li b { display: block; }
+ol.nfig-process li .v { display: block; color: var(--moss); font-weight: 700; font-size: 13.5px; margin-top: 2px; }
+ol.nfig-process li small { display: block; color: var(--muted); font-size: 12.5px; margin-top: 3px; }
+ol.nfig-process li + li::before { content: "→"; position: absolute; left: -21px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+ol.nfig-process.cycle::after { content: "↺ wraca do początku"; flex-basis: 100%; font-size: 12.5px; color: var(--muted); }
+ol.nfig-time, ol.nfig-trace { list-style: none; margin: 0; padding: 0 0 0 14px; border-left: 2.5px solid var(--moss); }
+ol.nfig-time li, ol.nfig-trace li { margin: 0 0 10px; font-size: 14.5px; line-height: 1.35; }
+ol.nfig-time .when, ol.nfig-trace .when { display: block; font: 700 12px var(--sans); color: var(--moss); letter-spacing: .03em; }
+ol.nfig-time small { display: block; color: var(--muted); font-size: 13px; }
+.nfig-causes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.nfig-sub { margin: 0 0 4px; font: 700 11px var(--sans); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.nfig-code { margin: 0 0 10px; padding: 10px 12px; background: var(--bg, transparent); border: 1px solid var(--line); border-radius: 8px; font-size: 13px; overflow-x: auto; }
+@media (max-width: 520px) {
+  ol.nfig-process { flex-direction: column; gap: 22px; }
+  ol.nfig-process li + li::before { content: "↓"; left: 50%; top: -18px; transform: translateX(-50%); }
+  .nfig-causes { grid-template-columns: 1fr; }
+}
+
 /* MARK: regulamin, polityka prywatności, zgłoszenia (stary układ: .wrap, .topbar) */
 .wrap { max-width: 720px; margin: 0 auto; padding: 12px var(--gutter) 56px; }
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; margin-bottom: 8px; }
@@ -1428,3 +1459,74 @@ a.more-item { display: flex; align-items: center; text-decoration: none; }
 .acct-checks .pick { padding-left: 0; }
 .pick.is-disabled { color: var(--faint); cursor: default; }
 .acct-sec, .acct-card { scroll-margin-top: calc(var(--bar-h) + 16px); }
+
+/* bloki „Autora” w sekcji notatki (notatki szyte na przedmiot, etap 2; jak SectionBlockView w aplikacji): papier,
+   cienka linia, etykieta rodzaju w tuszu; wąski ekran układa je w jedną kolumnę */
+.nblk { margin: 6px 0 16px; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+.nblk-label { margin: 0 0 10px; font: 700 10.5px/1.35 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.nblk-label .k { color: var(--moss); }
+.nblk .cmp-wrap { margin: 0; padding: 0; }
+.nblk-card dl { display: grid; grid-template-columns: minmax(110px, 30%) 1fr; gap: 8px 16px; margin: 0; }
+.nblk-card dl > div { display: contents; }
+.nblk-card dt { color: var(--moss); font-weight: 650; font-size: 14.5px; }
+.nblk-card dd { margin: 0; font-size: 15.5px; line-height: 1.5; }
+.nblk-time ol { list-style: none; margin: 0; padding: 0; }
+.nblk-time li { position: relative; display: grid; grid-template-columns: 64px 1fr; gap: 0 18px; padding: 0 0 12px; }
+.nblk-time li::before { content: ""; position: absolute; left: 73px; top: 9px; width: 8px; height: 8px; border-radius: 50%; background: var(--moss); }
+.nblk-time li:not(:last-child)::after { content: ""; position: absolute; left: 76.5px; top: 19px; bottom: -2px; width: 1.5px; background: var(--line-strong); }
+.nblk-time li b { font: 800 16px/1.5 var(--display); color: var(--moss); font-variant-numeric: tabular-nums; }
+.nblk-time li span { padding-left: 14px; font-size: 15.5px; line-height: 1.5; }
+.nblk-two-grid { display: grid; grid-template-columns: 1fr 1fr; }
+.nblk-two-grid > div { padding: 0 14px; }
+.nblk-two-grid > div:first-child { padding-left: 0; border-right: 1.5px solid var(--moss); }
+.nblk-two-grid p { margin: 0 0 8px; font-size: 15.5px; line-height: 1.45; }
+.nblk-two-grid .side { font: 700 12px var(--sans); letter-spacing: .05em; text-transform: uppercase; color: var(--moss); }
+.nblk-two-grid .bad p:not(.side) { text-decoration: line-through; text-decoration-color: var(--coral); color: var(--muted); }
+.nblk-axes { margin: 0 0 8px; font: 700 11px var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.nblk-matrix { display: grid; grid-template-columns: 1fr 1fr; border: 1.5px solid var(--moss); border-radius: 10px; overflow: hidden; }
+.nblk-matrix > div { padding: 10px 12px; }
+.nblk-matrix > div:nth-child(odd) { border-right: 1.5px solid var(--moss); }
+.nblk-matrix > div:nth-child(-n+2) { border-bottom: 1.5px solid var(--moss); }
+.nblk-matrix .f { margin: 0 0 4px; font-weight: 700; color: var(--moss); font-size: 14.5px; }
+.nblk-matrix ul { margin: 0; padding-left: 18px; font-size: 14.5px; line-height: 1.45; }
+.nblk-acc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px 22px; }
+.nblk-acc .t-title { margin: 0; text-align: center; font-weight: 700; padding-bottom: 4px; border-bottom: 2px solid var(--ink); }
+.nblk-acc .t-sides { display: grid; grid-template-columns: 1fr 1fr; }
+.nblk-acc .t-sides > div { padding: 4px 8px; }
+.nblk-acc .t-sides > div:first-child { border-right: 2px solid var(--ink); }
+.nblk-acc .s { margin: 0 0 2px; font: 700 11px var(--sans); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.nblk-acc ul { list-style: none; margin: 0; padding: 0; font-size: 14.5px; font-variant-numeric: tabular-nums; }
+.nblk-acc li { display: flex; justify-content: space-between; gap: 8px; }
+.nblk-acc li.op b { color: var(--moss); }
+.nblk-acc li span { color: var(--muted); }
+.nblk-acc .t-saldo { margin: 6px 0 0; font-size: 13.5px; color: var(--muted); text-align: center; }
+.nblk-steps ol { list-style: none; counter-reset: k; margin: 0; padding: 0; }
+.nblk-steps li { counter-increment: k; position: relative; padding: 2px 0 10px 36px; font-size: 15.5px; line-height: 1.45; }
+.nblk-steps li::before { content: counter(k); position: absolute; left: 0; top: 0; width: 22px; height: 22px; border: 1.5px solid var(--moss);
+  border-radius: 50%; display: grid; place-items: center; font: 700 12.5px var(--sans); color: var(--moss); }
+pre.nblk-code { margin: 0; overflow-x: auto; font: 13px/1.55 ui-monospace, "SF Mono", Menlo, monospace; white-space: pre; }
+pre.nblk-code b { color: var(--moss); font-weight: 700; }
+.nblk-quote { margin: 6px 0 16px; padding: 4px 0 4px 16px; border-left: 3px solid var(--moss); max-width: 60ch; }
+.nblk-quote p { margin: 0; font: italic 18px/1.5 "Iowan Old Style", Georgia, serif; }
+.nblk-quote cite { display: block; margin-top: 4px; font: normal 13.5px var(--sans); color: var(--muted); }
+.nblk-remember { margin: 6px 0 16px; background: color-mix(in srgb, var(--moss) 10%, var(--paper)); border-radius: 12px; padding: 12px 14px; max-width: 66ch; }
+.nblk-remember p { margin: 0; font-size: 15.5px; font-weight: 600; }
+.nblk-remember .nblk-label { margin-bottom: 4px; font-size: 10.5px; font-weight: 700; }
+.nblk-number { display: flex; align-items: center; gap: 18px; margin: 6px 0 16px; max-width: 66ch; }
+.nblk-number b { flex: none; font: 900 36px/1 var(--display); color: var(--moss); font-variant-numeric: tabular-nums; }
+.nblk-number p { margin: 0; font-size: 15.5px; line-height: 1.45; }
+@media (max-width: 480px) {
+  .nblk-card dl { grid-template-columns: 1fr; gap: 0; }
+  .nblk-card dd { margin-bottom: 8px; }
+  .nblk-two-grid { grid-template-columns: 1fr; }
+  .nblk-two-grid > div { padding: 0; }
+  .nblk-two-grid > div:first-child { border-right: 0; border-bottom: 1.5px solid var(--moss); padding-bottom: 6px; margin-bottom: 8px; }
+  .nblk-matrix { grid-template-columns: 1fr; }
+  .nblk-matrix > div:nth-child(odd) { border-right: 0; }
+  .nblk-matrix > div:not(:last-child) { border-bottom: 1.5px solid var(--moss); }
+  .nblk-number { flex-direction: column; align-items: flex-start; gap: 6px; }
+  /* dekret i słówka: wiersze rozdzielone linią zamiast kart w karcie */
+  .nblk .cmp tr { background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 10px 0 8px; margin: 0; }
+  .nblk .cmp tr:first-child { border-top: 0; padding-top: 0; }
+  .nblk .cmp td:first-child { text-transform: none; letter-spacing: 0; font-size: 15.5px; color: var(--moss); }
+}

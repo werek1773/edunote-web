@@ -182,7 +182,8 @@
   // Własna notatka: wszystko z bloków, jak w aplikacji. Do tego, czego nie ma w linku: zdjęcia, tablice i tekst zajęć.
   function noteContent(note, m) {
     var c = { summary: "", sections: [], concepts: [], exam: [], questions: [], homework: [], own: [], quiz: [], cards: [],
-              images: [], boards: [], transcripts: [], visual: null, fromRecording: false };
+              images: [], boards: [], transcripts: [], visual: null, fromRecording: false, figures: [] };
+    var sectionIndex = {};
     (note.blocks || []).forEach(function (b) {
       var text = trimmed(b.text);
       if (b.kindRaw === "image" && b.image) { c.images.push({ sha: b.image.sha256, caption: text }); return; }
@@ -196,6 +197,7 @@
         case "summary": c.summary = [c.summary, text].filter(Boolean).join(" "); break;
         case "section":
           var i = text.indexOf("\n");
+          sectionIndex[String(b.id).toUpperCase()] = c.sections.length;
           c.sections.push({ heading: trimmed(i < 0 ? text : text.slice(0, i)), body: i < 0 ? "" : trimmed(text.slice(i + 1)) });
           break;
         case "concepts": c.concepts = c.concepts.concat(concepts(text, important)); break;
@@ -205,6 +207,15 @@
       }
     });
     if (note.visualJSON) { try { c.visual = JSON.parse(note.visualJSON); } catch (e) {} }
+    // rysunki do sekcji (Note.figuresJSON): bez ukrytych; numer sekcji jak w NoteShare.Content.figures
+    if (note.figuresJSON) {
+      try {
+        (JSON.parse(note.figuresJSON).figures || []).forEach(function (f) {
+          var at = f && !f.hidden && f.slide ? sectionIndex[String(f.section).toUpperCase()] : undefined;
+          if (at !== undefined) c.figures.push({ section: at, slide: f.slide });
+        });
+      } catch (e) {}
+    }
     c.quiz = quizOf(note);
     c.cards = cardsOf(note);
     return c;

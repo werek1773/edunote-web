@@ -501,6 +501,89 @@
     return wrap;
   }
 
+  // Rysunek w sekcji notatki („Notatki szyte na przedmiot”, NoteShare.Content.figures): jak w aplikacji, pod pierwszym
+  // akapitem sekcji, z etykietą „WYKRES · tytuł” nad rysunkiem i podpisem pod nim. Rodzaj, którego strona nie umie
+  // narysować (arkusz obliczeń), zostaje pominięty, a nie pokazany pusty.
+  var FIGURE_WORD = { map: "Mapa pojęć", formula: "Wzór", graph: "Wykres", steps: "Rachunek", path: "Oś zajęć",
+    worksheet: "Arkusz", timeline: "Oś czasu", process: "Schemat", compare: "Porównanie", causes: "Przyczyny i skutki",
+    codeTrace: "Kod", derive: "Wyprowadzenie" };
+
+  function figureDrawing(s) {
+    var list = function (a) { return a || []; };
+    switch (s.kind) {
+      case "formula":
+        if (!s.latex) return null;
+        var f = el("div", { class: "nfig-formula" }); f.appendChild(math(s.latex, true));
+        if (list(s.symbols).length) {
+          var g = el("div", { class: "symbols" });
+          s.symbols.forEach(function (sym, i) {
+            var hex = SYMBOL_COLORS[i % SYMBOL_COLORS.length], m = math("\\color{" + hex + "}{" + sym.latex + "}");
+            g.appendChild(m); g.appendChild(el("span", { class: "muted", text: sym.meaning }));
+          });
+          f.appendChild(g);
+        }
+        return f;
+      case "graph": return list(s.plots).length ? graph(s) : null;
+      case "map": return list(s.nodes).length > 1 ? conceptMap(s.nodes, s.links || []) : null;
+      case "path": return list(s.stages).length ? lessonPath(s.stages) : null;
+      case "steps": case "derive":
+        if (!list(s.steps).length) return null;
+        var ol = el("ol", { class: "steps" });
+        s.steps.forEach(function (st) {
+          var l = el("div", { class: "l" }); l.appendChild(math(st.latex));
+          ol.appendChild(el("li", {}, [el("div", {}, [l, st.comment ? el("div", { class: "c", text: st.comment }) : null])]));
+        });
+        return ol;
+      case "process":
+        if (!list(s.stages).length) return null;
+        return el("ol", { class: "nfig-process" + (s.isCycle ? " cycle" : "") }, s.stages.map(function (st) {
+          return el("li", {}, [el("b", { text: st.title }), st.value ? el("span", { class: "v", text: st.value }) : null,
+            st.detail ? el("small", { text: st.detail }) : null]);
+        }));
+      case "timeline":
+        if (!list(s.events).length) return null;
+        return el("ol", { class: "nfig-time" }, s.events.map(function (e) {
+          return el("li", {}, [el("span", { class: "when", text: e.when }), el("b", { text: e.title }),
+            e.detail ? el("small", { text: e.detail }) : null]);
+        }));
+      case "compare":
+        var cols = list(s.compareColumns), rows = list(s.compareRows);
+        if (!cols.length || !rows.length) return null;
+        return el("div", { class: "cmp-wrap" }, [el("table", { class: "cmp" }, [
+          el("thead", {}, [el("tr", {}, [el("th", { text: "" })].concat(cols.map(function (h) { return el("th", { text: h }); })))]),
+          el("tbody", {}, rows.map(function (r) {
+            return el("tr", {}, [el("td", { text: r.label })].concat(list(r.cells).map(function (c, j) {
+              return el("td", { "data-col": cols[j] || "" }, [rich(c)]);
+            })));
+          }))
+        ])]);
+      case "causes":
+        if (!list(s.causes).length && !list(s.effects).length) return null;
+        var col = function (title, items) {
+          return el("div", {}, [el("p", { class: "nfig-sub", text: title }),
+            el("ul", { class: "pts" }, items.map(function (t) { return el("li", {}, [rich(t)]); }))]);
+        };
+        return el("div", { class: "nfig-causes" }, [col("Przyczyny", list(s.causes)), col("Skutki", list(s.effects))]);
+      case "codeTrace":
+        if (!s.code) return null;
+        var pre = el("pre", { class: "nfig-code" }, [el("code", { text: s.code })]);
+        return el("div", {}, [pre, list(s.trace).length ? el("ol", { class: "nfig-trace" }, s.trace.map(function (t) {
+          return el("li", {}, [el("span", { class: "when", text: "linia " + t.line }), document.createTextNode(t.state)]);
+        })) : null]);
+      default: return null;
+    }
+  }
+
+  function noteFigure(s) {
+    var drawing = s && figureDrawing(s);
+    if (!drawing) return null;
+    var word = FIGURE_WORD[s.kind] || "Rysunek";
+    var label = el("p", { class: "nfig-label" }, [el("span", { class: "k", text: word }),
+      s.heading ? document.createTextNode(" · " + s.heading) : null]);
+    return el("figure", { class: "nfig", "aria-label": word + (s.heading ? ": " + s.heading : "") }, [label,
+      el("div", { class: "nfig-body" }, [drawing]), s.text ? el("figcaption", {}, [rich(s.text)]) : null]);
+  }
+
   // Tablica z zajęć (tylko w linku do przedmiotu, gdy autor ją dodał): obrazek na całą szerokość, stuknięcie powiększa.
   // Wymiary z danych rezerwują miejsce, więc strona nie skacze, gdy obrazek się wczyta.
   function boardFigure(b) {
@@ -606,9 +689,9 @@
   var KATEX = new URL("vendor/katex-0.16.11/", (document.currentScript && document.currentScript.src) || location.href).href;
 
   function needsMath(c) {
-    return !!(c.visual && (c.visual.slides || []).some(function (s) {
-      return s.kind === "formula" || s.kind === "graph" || s.kind === "steps";
-    }));
+    function mathy(s) { return s && (s.kind === "formula" || s.kind === "graph" || s.kind === "steps" || s.kind === "derive"); }
+    return !!((c.visual && (c.visual.slides || []).some(mathy)) ||
+      (c.figures || []).some(function (f) { return mathy(f && f.slide); }));
   }
 
   function loadMath() {
@@ -798,15 +881,178 @@
     return span;
   }
 
+  // Bloki „Autora” (notatki szyte na przedmiot, etap 2; te same zasady co SectionMarkup.swift): „Blok: rodzaj [podtyp]
+  // – tytuł” z wierszami „| …”, „Kod: język” z liniami „> ”, „Cytat:”, „Zapamiętaj:”, „Liczba: wartość – zdanie”.
+  // Zepsuty blok spada do zwykłej tabeli, a gdy i ta się nie składa, do akapitów: nic z treści nie znika.
+  var BLOCKS = [
+    { key: "karta", word: "Karta", max: 6 }, { key: "oś czasu", word: "Oś czasu", max: 10 },
+    { key: "dwie strony", word: "Dwie strony", max: 7 }, { key: "macierz", word: "Macierz", max: 5 },
+    { key: "konto", word: "Konto", max: 9 }, { key: "dekret", word: "Dekret", max: 8 },
+    { key: "słówka", word: "Słówka", max: 10 }, { key: "kroki", word: "Kroki", max: 8 }
+  ];
+  function rowCells(line) {
+    var cells = line.replace(/^\|/, "").replace(/\|$/, "").split("|").map(function (x) { return x.trim(); });
+    return cells.every(function (x) { return /^:?-{2,}:?$/.test(x); }) ? [] : cells;
+  }
+  function nonEmpty(list) { return list.filter(function (x) { return x; }); }
+  // wiersze pasują do rodzaju bloku (nadmiar ucięty); null, gdy blok się nie składa
+  function blockRows(kind, title, rows) {
+    var k = kind.key, axes, fields, ok;
+    if (k === "karta" || k === "oś czasu") {
+      rows = rows.filter(function (r) { return r.length >= 2 && r[0] && (k === "karta" || r[0].length <= 24); })
+        .map(function (r) { return [r[0], nonEmpty(r.slice(1)).join(" · ")]; });
+      if (rows.length < 2) return null;
+    } else if (k === "dwie strony") {
+      if (rows.length < 2 || !rows.every(function (r) { return r.length === 2; }) || !rows[0][0] || !rows[0][1]) return null;
+    } else if (k === "macierz") {
+      axes = rows.filter(function (r) { return r.length === 3 && fold(r[0]) === "osie"; })[0];
+      fields = rows.filter(function (r) { return r.length >= 2 && r[0] && fold(r[0]) !== "osie"; })
+        .map(function (r) { return [r[0], r.slice(1).join("; ")]; });
+      if (fields.length !== 4) return null;
+      rows = (axes ? [axes] : []).concat(fields);
+    } else if (k === "konto") {
+      ok = [];
+      rows.forEach(function (r) {
+        var side = fold(r[0] || "");
+        if ((side === "wn" || side === "ma") && r.length === 3 && r[2]) ok.push([side === "wn" ? "Wn" : "Ma", r[1], r[2]]);
+        else if (side === "saldo" && r.length >= 2) ok.push(["Saldo", r.slice(1).join(" ")]);
+      });
+      if (!title || !ok.some(function (r) { return r.length === 3; })) return null;
+      rows = ok;
+    } else if (k === "dekret") {
+      rows = rows.filter(function (r) { return fold(r[0] || "").indexOf("operacja") !== 0; });
+      if (!rows.length || !rows.every(function (r) { return r.length === 4; })) return null;
+    } else if (k === "słówka") {
+      rows = rows.filter(function (r) { return r.length >= 2 && r[0]; }).map(function (r) { return r.slice(0, 3); });
+      if (rows.length < 2) return null;
+    } else if (k === "kroki") {
+      rows = rows.map(function (r) { return [nonEmpty(r).join(" · ")]; }).filter(function (r) { return r[0]; });
+      if (rows.length < 2) return null;
+    }
+    return rows.slice(0, kind.max);
+  }
+  // „karta kazus – Sprzedaż roweru”: {kind, label, title, rows} albo {fallback: [węzły]}
+  function parseBlock(head, raw) {
+    var rows = raw.filter(function (r) { return r.length && r.some(function (x) { return x; }); });
+    var m = head.match(/^(.*?)\s+[–—-]\s+(.*)$/), kindText = (m ? m[1] : head).trim(), title = m && m[2].trim() || null;
+    var f = fold(kindText), kind = BLOCKS.filter(function (b) { return f === fold(b.key) || f.indexOf(fold(b.key) + " ") === 0; })[0];
+    if (kind) {
+      var rest = kindText.slice(kind.key.length).trim(), ok = blockRows(kind, title, rows);
+      if (ok) return { kind: kind, label: rest ? rest[0].toUpperCase() + rest.slice(1) : null, title: title, rows: ok };
+    }
+    var out = [];
+    if (title) out.push(el("p", {}, [rich(title)]));
+    var cols = rows.length ? rows[0].length : 0;
+    if (rows.length >= 2 && cols >= 2 && rows.every(function (r) { return r.length === cols; })) out.push(table(rows));
+    else rows.forEach(function (r) { out.push(el("p", {}, [rich(nonEmpty(r).join(" · "))])); });
+    return { fallback: out };
+  }
+  function table(rows) {
+    var head = rows[0];
+    return el("div", { class: "cmp-wrap" }, [el("table", { class: "cmp" }, [
+      el("thead", {}, [el("tr", {}, head.map(function (h) { return el("th", { text: h }); }))]),
+      el("tbody", {}, rows.slice(1).map(function (r) {
+        return el("tr", {}, r.map(function (c, j) { return el("td", j ? { "data-col": head[j] } : {}, [rich(c)]); }));
+      }))
+    ])]);
+  }
+  function blockLabel(word, title) {
+    return el("p", { class: "nblk-label" }, [el("span", { class: "k", text: word }), title ? document.createTextNode(" · " + title) : null]);
+  }
+  function blockBox(cls, word, title, children) {
+    return el("div", { class: "nblk " + cls }, [blockLabel(word, title)].concat(children));
+  }
+  // jeden blok jako węzeł strony
+  function blockView(b) {
+    var k = b.kind.key, word = b.label || b.kind.word;
+    if (k === "karta") {
+      return blockBox("nblk-card", word, b.title, [el("dl", {}, b.rows.map(function (r) {
+        return el("div", {}, [el("dt", { text: r[0] }), el("dd", {}, [rich(r[1])])]);
+      }))]);
+    }
+    if (k === "oś czasu") {
+      return blockBox("nblk-time", word, b.title, [el("ol", {}, b.rows.map(function (r) {
+        return el("li", {}, [el("b", { text: r[0] }), el("span", {}, [rich(r[1])])]);
+      }))]);
+    }
+    if (k === "dwie strony") {
+      var bad = /^(źle|zle|błędnie|bledni)/i.test(b.rows[0][0]);
+      return blockBox("nblk-two", word, b.title, [el("div", { class: "nblk-two-grid" }, [0, 1].map(function (j) {
+        return el("div", { class: j === 0 && bad ? "bad" : "" }, [el("p", { class: "side", text: b.rows[0][j] })]
+          .concat(b.rows.slice(1).map(function (r) { return r[j] ? el("p", {}, [rich(r[j])]) : null; })));
+      }))]);
+    }
+    if (k === "macierz") {
+      var axes = b.rows[0].length === 3 ? b.rows[0] : null, fields = axes ? b.rows.slice(1) : b.rows;
+      var grid = el("div", { class: "nblk-matrix" }, fields.map(function (f) {
+        return el("div", {}, [el("p", { class: "f", text: f[0] }), el("ul", {}, f[1].split(";").map(function (x) { return x.trim(); })
+          .filter(function (x) { return x; }).slice(0, 3).map(function (x) { return el("li", {}, [rich(x)]); }))]);
+      }));
+      return blockBox("nblk-mx", word, b.title, [axes ? el("p", { class: "nblk-axes", text: axes[1] + " · " + axes[2] }) : null, grid]);
+    }
+    if (k === "dekret") {
+      return blockBox("nblk-grid", word, b.title, [table([["Operacja", "Wn", "Ma", "Kwota"]].concat(b.rows))]);
+    }
+    if (k === "słówka") {
+      var cols = Math.max.apply(null, b.rows.map(function (r) { return r.length; }));
+      var head = ["Słowo", "Znaczenie", "Przykład"].slice(0, cols);
+      return blockBox("nblk-grid", word, b.title, [table([head].concat(b.rows.map(function (r) {
+        while (r.length < cols) r = r.concat([""]);
+        return r;
+      })))]);
+    }
+    if (k === "kroki") {
+      return blockBox("nblk-steps", word, b.title, [el("ol", {}, b.rows.map(function (r) { return el("li", {}, [rich(r[0])]); }))]);
+    }
+    return null;
+  }
+  // konta teowe obok siebie
+  function accountsView(list) {
+    return el("div", { class: "nblk nblk-acc" }, [blockLabel(list.length > 1 ? "Konta" : "Konto", null),
+      el("div", { class: "nblk-acc-grid" }, list.map(function (b) {
+        var side = function (s) {
+          return el("ul", {}, b.rows.filter(function (r) { return r[0] === s; }).map(function (r) {
+            return el("li", { class: /^\(/.test(r[1]) ? "op" : "" }, [el("span", { text: r[1] }), el("b", { text: r[2] })]);
+          }));
+        };
+        var saldo = b.rows.filter(function (r) { return r[0] === "Saldo"; })[0];
+        return el("div", { class: "t" }, [el("p", { class: "t-title", text: b.title }),
+          el("div", { class: "t-sides" }, [el("div", {}, [el("p", { class: "s", text: "Wn" }), side("Wn")]),
+            el("div", {}, [el("p", { class: "s", text: "Ma" }), side("Ma")])]),
+          saldo ? el("p", { class: "t-saldo", text: saldo[1] }) : null]);
+      }))]);
+  }
+  var CODE_WORDS = /\b(def|return|if|else|elif|while|for|in|import|from|class|function|var|let|const|public|private|static|void|int|new|select|from|where|join|insert|update|delete|true|false|null|none|True|False|None)\b/g;
+  function codeView(language, lines) {
+    var pre = el("pre", { class: "nblk-code" }), code = el("code");
+    lines.forEach(function (l, n) {
+      var last = 0, m;
+      CODE_WORDS.lastIndex = 0;
+      while ((m = CODE_WORDS.exec(l))) {
+        code.appendChild(document.createTextNode(l.slice(last, m.index)));
+        code.appendChild(el("b", { text: m[0] }));
+        last = m.index + m[0].length;
+      }
+      code.appendChild(document.createTextNode(l.slice(last) + (n < lines.length - 1 ? "\n" : "")));
+    });
+    pre.appendChild(code);
+    return blockBox("nblk-kod", "Kod", language || null, [pre]);
+  }
+
   // Sekcja z liniami z prefiksem (docs/notatki-jakosc-projekt.md, 2.2): „- ” lista, „Wzór:”, „gdzie:”, „Przykład:” z
   // „Dane/Obliczenie/Wynik:”, „Uwaga:”, „| ” tabela. Bez prefiksów wychodzą same akapity, jak w starych notatkach.
   function markup(body) {
-    var out = [], lines = String(body || "").split(/\n+/).map(function (l) { return l.trim(); }).filter(Boolean), i = 0;
+    var out = [], accounts = [], lines = String(body || "").split(/\n+/).map(function (l) { return l.trim(); }).filter(Boolean), i = 0;
     function pref(line, names) {
       var m = line.match(/^([A-Za-zÀ-ž]+)\s*:\s*(.*)$/);
       if (!m) return null;
       var k = fold(m[1]);
       return names.indexOf(k) >= 0 ? { key: k, rest: m[2] } : null;
+    }
+    // konta teowe jedno po drugim w jedną grupę (obok siebie na ekranie)
+    function push(node) {
+      if (accounts.length) { out.push(accountsView(accounts)); accounts = []; }
+      if (node) out.push(node);
     }
     function bad(f) { return /\\|_\{|\^\{|\$/.test(f) || (f.match(/[([{]/g) || []).length !== (f.match(/[)\]}]/g) || []).length; }
     while (i < lines.length) {
@@ -814,8 +1060,48 @@
       if (/^[-•–*]\s+/.test(line)) {
         var items = [];
         while (i < lines.length && /^[-•–*]\s+/.test(lines[i])) { items.push(lines[i].replace(/^[-•–*]\s+/, "")); i++; }
-        if (items.length === 1) { out.push(el("p", {}, [rich(items[0])])); continue; }
-        out.push(el("ul", { class: "pts" }, items.map(function (t) { return el("li", {}, [rich(t)]); })));
+        if (items.length === 1) { push(el("p", {}, [rich(items[0])])); continue; }
+        push(el("ul", { class: "pts" }, items.map(function (t) { return el("li", {}, [rich(t)]); })));
+        continue;
+      }
+      if ((p = pref(line, ["blok"]))) {
+        i++;
+        var braw = [];
+        while (i < lines.length && /^\|/.test(lines[i])) { braw.push(rowCells(lines[i])); i++; }
+        var b = parseBlock(p.rest, braw);
+        if (b.fallback) { b.fallback.forEach(push); continue; }
+        if (b.kind.key === "konto") { accounts.push(b); continue; }
+        push(blockView(b));
+        continue;
+      }
+      if ((p = pref(line, ["kod"]))) {
+        var code = [];
+        i++;
+        while (i < lines.length && /^>/.test(lines[i])) { code.push(lines[i].slice(1).replace(/^ /, "")); i++; }
+        // bez linii kodu to zwykłe zdanie („Kod: …” w starej notatce)
+        push(code.length ? codeView(p.rest, code.slice(0, 30)) : el("p", {}, [rich(line)]));
+        continue;
+      }
+      if ((p = pref(line, ["cytat"])) && p.rest) {
+        var q = p.rest.match(/^[„"“](.+?)[”"“]\s*(?:\((.+)\))?\.?$/);
+        push(el("blockquote", { class: "nblk-quote" }, [el("p", {}, [rich(q ? q[1].trim() : p.rest)]),
+          q && q[2] && q[2].trim() ? el("cite", { text: q[2].trim() }) : null]));
+        i++;
+        continue;
+      }
+      if ((p = pref(line, ["zapamietaj"])) && p.rest) {
+        push(el("div", { class: "nblk-remember" }, [el("p", { class: "nblk-label" }, [el("span", { class: "k", text: "Zapamiętaj" })]),
+          el("p", {}, [rich(p.rest)])]));
+        i++;
+        continue;
+      }
+      if ((p = pref(line, ["liczba"]))) {
+        var nm = p.rest.match(/^(.*?)\s+[–—-]\s+(.*)$/), value = nm && nm[1].trim(), said = nm && nm[2].trim();
+        // liczba z cyfrą (najwyżej 24 znaki) albo złożoność („O(log n)”)
+        if (nm && said && value.length <= 24 && (/\d/.test(value) || /^[OΘΩ]\(.+\)$/.test(value))) {
+          push(el("div", { class: "nblk-number" }, [el("b", { text: value }), el("p", {}, [rich(said)])]));
+        } else push(el("p", {}, [rich(line)]));
+        i++;
         continue;
       }
       if (/^\|/.test(line)) {
@@ -827,11 +1113,11 @@
         }
         var cols = rows.length ? rows[0].length : 0;
         if (rows.length < 2 || cols < 2 || rows.some(function (r) { return r.length !== cols; })) {
-          rows.forEach(function (r) { out.push(el("p", { text: r.join(" · ") })); });
+          rows.forEach(function (r) { push(el("p", { text: r.join(" · ") })); });
           continue;
         }
         var head = rows[0];
-        out.push(el("div", { class: "cmp-wrap" }, [el("table", { class: "cmp" }, [
+        push(el("div", { class: "cmp-wrap" }, [el("table", { class: "cmp" }, [
           el("thead", {}, [el("tr", {}, head.map(function (h) { return el("th", { text: h }); }))]),
           el("tbody", {}, rows.slice(1).map(function (r) {
             return el("tr", {}, r.map(function (c, j) { return el("td", j ? { "data-col": head[j] } : {}, [rich(c)]); }));
@@ -841,7 +1127,7 @@
       }
       if ((p = pref(line, ["wzor"]))) {
         i++;
-        if (bad(p.rest)) { out.push(el("p", {}, [rich(p.rest)])); continue; }
+        if (bad(p.rest)) { push(el("p", {}, [rich(p.rest)])); continue; }
         var eq = p.rest.split(" = "), box = el("div", { class: "fx" });
         // „nazwa = wyrażenie”: nazwa słowami nad wzorem, gdy to słowa, a nie symbol
         if (eq.length > 1 && /[a-ząćęłńóśźż]{3,}\s/i.test(eq[0])) {
@@ -849,7 +1135,7 @@
           box.appendChild(el("p", { class: "fx-expr" }, [rich(eq.slice(1).join(" = "))]));
         } else box.appendChild(el("p", { class: "fx-expr" }, [rich(p.rest)]));
         if (i < lines.length && (p = pref(lines[i], ["gdzie"]))) { box.appendChild(el("p", { class: "fx-where" }, [rich("gdzie: " + p.rest)])); i++; }
-        out.push(box);
+        push(box);
         continue;
       }
       if ((p = pref(line, ["przyklad", "dane", "obliczenie", "wynik"]))) {
@@ -861,15 +1147,15 @@
           i++;
         }
         if (dl.childNodes.length) ex.appendChild(dl);
-        out.push(ex);
+        push(ex);
         continue;
       }
       if ((p = pref(line, ["uwaga"]))) {
-        out.push(el("p", { class: "warn" }, [el("strong", { text: "Uwaga: " }), rich(p.rest)]));
+        push(el("p", { class: "warn" }, [el("strong", { text: "Uwaga: " }), rich(p.rest)]));
         i++;
         continue;
       }
-      out.push(el("p", {}, [rich(line)]));
+      push(el("p", {}, [rich(line)]));
       i++;
     }
     return out;
@@ -910,9 +1196,16 @@
         return a;
       })));
     }
+    // rysunki sekcji po numerze sekcji z aplikacji (liczonym przed odfiltrowaniem pustych)
+    var figs = {};
+    (c.figures || []).forEach(function (f) { if (f && f.slide && !(f.section in figs)) figs[f.section] = f.slide; });
+    var all = c.sections || [];
     sections.forEach(function (s, i) {
       var h = el("h2", { id: base + (i + 1) }, [el("span", { class: "sec-no", text: ("0" + (i + 1)).slice(-2) }), document.createTextNode(s.heading)]);
-      out.push(el("section", { class: "section" }, [h].concat(markup(s.body))));
+      var body = markup(s.body), fig = noteFigure(figs[all.indexOf(s)]);
+      // jak w aplikacji: pod pierwszym akapitem (albo pierwszym elementem) sekcji
+      if (fig) body.splice(Math.min(1, body.length), 0, fig);
+      out.push(el("section", { class: "section" }, [h].concat(body)));
     });
     (c.notes || []).forEach(function (t) {
       out.push(el("p", { class: "warn" }, [el("strong", { text: "Poprawione w notatce: " }), rich(t)]));
