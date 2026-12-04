@@ -506,7 +506,183 @@
   // narysować (arkusz obliczeń), zostaje pominięty, a nie pokazany pusty.
   var FIGURE_WORD = { map: "Mapa pojęć", formula: "Wzór", graph: "Wykres", steps: "Rachunek", path: "Oś zajęć",
     worksheet: "Arkusz", timeline: "Oś czasu", process: "Schemat", compare: "Porównanie", causes: "Przyczyny i skutki",
-    codeTrace: "Kod", derive: "Wyprowadzenie" };
+    codeTrace: "Kod", derive: "Wyprowadzenie", chart: "Wykres", model: "Model", tree: "Klasyfikacja" };
+
+  // Rysunki etapu 3 (jak FigureKindsViews.swift w aplikacji): wykres danych, wykres modelu bez liczb, klasyfikacja
+  function figNum(v, unit) {
+    var n = Number(v).toLocaleString("pl-PL", { maximumFractionDigits: 2 });
+    return !unit ? n : unit === "%" ? n + "%" : n + "\u00a0" + unit;
+  }
+  // jak w aplikacji: dziesiąte części procenta metodą największych reszt, więc udziały sumują się do 100%;
+  // przy równych resztach dziesiątą dostaje mniejszy udział (2 z 70 to 2,9%, a nie 2,8%)
+  function figPercents(values) {
+    var sum = values.reduce(function (a, b) { return a + b; }, 0);
+    if (!(sum > 0)) return values.map(function () { return ""; });
+    var raw = values.map(function (v) { return v / sum * 1000; }), tenths = raw.map(Math.floor);
+    var left = 1000 - tenths.reduce(function (a, b) { return a + b; }, 0);
+    raw.map(function (r, i) { return i; }).sort(function (a, b) { var d = (raw[b] - tenths[b]) - (raw[a] - tenths[a]); return Math.abs(d) > 1e-9 ? d : raw[a] - raw[b]; })
+      .slice(0, Math.max(left, 0)).forEach(function (i) { tenths[i] += 1; });
+    return tenths.map(function (t) { return (t / 10).toLocaleString("pl-PL", { maximumFractionDigits: 1 }) + "%"; });
+  }
+  function dataChart(s) {
+    var items = (s.items || []).filter(function (it) { return it && it.label && isFinite(it.value); });
+    if (items.length < 2) return null;
+    var unit = s.unit || "", values = items.map(function (it) { return Number(it.value); });
+    if (s.chartType === "shares") {
+      var pc = figPercents(values), sum = values.reduce(function (a, b) { return a + b; }, 0), n = items.length;
+      var shade = function (i) { return n <= 1 ? 1 : 1 - 0.62 * i / (n - 1); };
+      var bar = el("div", { class: "nchart-share", role: "img", "aria-label": items.map(function (it, i) { return it.label + " " + pc[i]; }).join(", ") },
+        items.map(function (it, i) {
+          var part = el("span", {}); part.style.flexGrow = String(Number(it.value) / sum); part.style.opacity = String(shade(i));
+          return part;
+        }));
+      return el("div", { class: "nchart" }, [bar, el("ul", { class: "nchart-legend" }, items.map(function (it, i) {
+        var dot = el("i", {}); dot.style.opacity = String(shade(i));
+        return el("li", {}, [dot, el("b", { text: pc[i] }), el("span", { text: it.label }), el("small", { text: figNum(it.value, unit) })]);
+      }))]);
+    }
+    if (s.chartType === "line" && items.length >= 3) {
+      var W = 520, H = 200, L = 14, R = 14, T = 28, B = 34, vmin = Math.min.apply(null, values), hi = Math.max.apply(null, values), lo;
+      // jak w aplikacji (lineFloor): wysoko i blisko siebie leżące wartości dostają oś od okrągłej liczby poniżej najmniejszej
+      if (vmin >= 0 && vmin > 0.4 * hi) {
+        var gap = Math.max((hi - vmin) * 0.6, Math.abs(hi) * 0.02), step = Math.pow(10, Math.floor(Math.log10(gap)));
+        lo = Math.max(0, Math.floor((vmin - gap) / step) * step);
+      } else lo = Math.min(0, vmin);
+      if (hi - lo < 1e-9) hi = lo + 1;
+      var pt = function (i) { return [L + (W - L - R) * i / (items.length - 1), T + (H - T - B) * (1 - (values[i] - lo) / (hi - lo))]; };
+      var g = svg("svg", { viewBox: "0 0 " + W + " " + H, class: "nchart-line", role: "img",
+        "aria-label": items.map(function (it, i) { return it.label + ": " + figNum(values[i], unit); }).join(", ") });
+      g.appendChild(svg("line", { x1: L, y1: H - B, x2: W - R, y2: H - B, stroke: "#E2DFD3" }));
+      if (lo > 0) { var from = svg("text", { x: L, y: H - B - 5, class: "t" }); from.textContent = "oś od " + figNum(lo, unit); g.appendChild(from); }
+      g.appendChild(svg("polyline", { points: items.map(function (_, i) { return pt(i).join(","); }).join(" "), fill: "none", class: "ln" }));
+      items.forEach(function (it, i) {
+        var p = pt(i), anchor = i === 0 ? "start" : i === items.length - 1 ? "end" : "middle";
+        g.appendChild(svg("circle", { cx: p[0], cy: p[1], r: 4, class: "dot" }));
+        var nb = [values[i - 1], values[i + 1]].filter(function (x) { return x !== undefined; });
+        var below = nb.length && values[i] < nb.reduce(function (a, b) { return a + b; }, 0) / nb.length && p[1] + 24 < H - B;
+        var v = svg("text", { x: p[0], y: below ? p[1] + 20 : p[1] - 9, "text-anchor": anchor, class: "v" }); v.textContent = figNum(values[i], unit); g.appendChild(v);
+        var t = svg("text", { x: p[0], y: H - B + 18, "text-anchor": anchor, class: "t" }); t.textContent = it.label; g.appendChild(t);
+      });
+      return g;
+    }
+    var top = Math.max.apply(null, values.map(Math.abs)) || 1, peak = values.map(Math.abs).indexOf(top);
+    return el("div", { class: "nchart-bars" }, items.map(function (it, i) {
+      // jak w aplikacji: wartość tuż za końcem słupka, miejsce na nią zarezerwowane
+      var fill = el("span", { class: "fill" }); fill.style.width = "max(2px, calc((100% - 96px) * " + (Math.abs(values[i]) / top) + "))";
+      if (i !== peak) fill.style.opacity = ".6";
+      return el("div", { class: "row" }, [el("span", { class: "t", text: it.label }),
+        el("span", { class: "track" }, [fill, el("b", { text: figNum(values[i], unit) })])]);
+    }));
+  }
+  function modelChart(s) {
+    var curves = (s.curves || []).filter(function (c) { return c && c.shape; }).slice(0, 4);
+    if (!curves.length) return null;
+    // krzyż keynesowski (linia 45°) w kwadratowej ramce, jak w aplikacji
+    var square = curves.some(function (c) { return c.shape === "diagonal"; });
+    var W = 460, H = square ? 300 : 260, f = { x: 14, y: 30, w: W - 74, h: H - 70 };
+    if (square) f.w = Math.min(f.w, f.h);
+    var shape = function (sh, t) {
+      switch (sh) {
+        case "rising": return [0.2 + 0.6 * t, 0.14 + 0.68 * t];
+        case "diagonal": return [0.04 + 0.9 * t, 0.04 + 0.9 * t];
+        case "shallow": return [0.04 + 0.9 * t, 0.28 + 0.4 * (0.04 + 0.9 * t)];
+        case "falling": return [0.2 + 0.6 * t, 0.82 - 0.68 * t];
+        case "flat": return [0.04 + 0.82 * t, 0.5];
+        case "vertical": return [0.46, 0.06 + 0.86 * t];
+        case "u": return [0.12 + 0.68 * t, 0.22 + 2.4 * Math.pow(t - 0.5, 2)];
+        default: return [0.12 + 0.68 * t, 0.78 - 2.4 * Math.pow(t - 0.5, 2)];
+      }
+    };
+    var shifts = { left: [-0.18, 0], right: [0.18, 0], up: [0, 0.18], down: [0, -0.18] };
+    var pts = curves.map(function (c) {
+      var d = shifts[c.shift] || [0, 0], out = [];
+      for (var i = 0; i <= 40; i++) {
+        // część za osią obcinamy, bez zagięcia przy krawędzi
+        var u = shape(c.shape, i / 40), x = u[0] + d[0], y = u[1] + d[1];
+        if (x >= 0 && x <= 1 && y >= 0 && y <= 1) out.push([f.x + f.w * x, f.y + f.h * (1 - y)]);
+      }
+      return out;
+    });
+    var g = svg("svg", { viewBox: "0 0 " + W + " " + H, class: "nmodel", role: "img",
+      "aria-label": "Wykres modelu: " + curves.map(function (c) { return c.label; }).join(", ") });
+    g.appendChild(svg("path", { d: "M" + f.x + " " + (f.y - 8) + " V" + (f.y + f.h) + " H" + (f.x + f.w + 8), class: "ax" }));
+    g.appendChild(svg("path", { d: "M" + (f.x - 4) + " " + (f.y - 1) + " L" + f.x + " " + (f.y - 9) + " L" + (f.x + 4) + " " + (f.y - 1), class: "ax" }));
+    g.appendChild(svg("path", { d: "M" + (f.x + f.w) + " " + (f.y + f.h - 4) + " L" + (f.x + f.w + 8) + " " + (f.y + f.h) + " L" + (f.x + f.w) + " " + (f.y + f.h + 4), class: "ax" }));
+    var ya = svg("text", { x: f.x + 10, y: f.y - 6, "text-anchor": "start", class: "axl" }); ya.textContent = s.yAxis || ""; g.appendChild(ya);
+    var xa = svg("text", { x: f.x + f.w + 8, y: f.y + f.h + 20, "text-anchor": "end", class: "axl" }); xa.textContent = s.xAxis || ""; g.appendChild(xa);
+    var cross = function (a, b) {
+      var k = [a, b].sort().join("+");
+      return ["falling+rising", "falling+vertical", "rising+vertical", "falling+flat", "flat+rising",
+        "diagonal+shallow", "diagonal+falling", "diagonal+flat"].indexOf(k) >= 0;
+    };
+    var meet = function (a, b) {
+      for (var i = 1; i < a.length; i++) for (var j = 1; j < b.length; j++) {
+        var p = a[i - 1], r = [a[i][0] - p[0], a[i][1] - p[1]], q = b[j - 1], t2 = [b[j][0] - q[0], b[j][1] - q[1]];
+        var den = r[0] * t2[1] - r[1] * t2[0]; if (Math.abs(den) < 1e-9) continue;
+        var t = ((q[0] - p[0]) * t2[1] - (q[1] - p[1]) * t2[0]) / den, u = ((q[0] - p[0]) * r[1] - (q[1] - p[1]) * r[0]) / den;
+        if (t >= 0 && t <= 1 && u >= 0 && u <= 1) return [p[0] + t * r[0], p[1] + t * r[1]];
+      }
+      return null;
+    };
+    var eqs = [];
+    curves.forEach(function (a, i) { curves.forEach(function (b, j) {
+      if (j <= i || !cross(a.shape, b.shape)) return;
+      var m = meet(pts[i], pts[j]); if (!m) return;
+      g.appendChild(svg("path", { d: "M" + f.x + " " + m[1] + " H" + m[0] + " V" + (f.y + f.h), class: "guide" }));
+      g.appendChild(svg("circle", { cx: m[0], cy: m[1], r: 4, class: "eq" }));
+      eqs.push(m);
+    }); });
+    // jak w aplikacji: punkty równowagi E (E₁, E₂ przy kilku) po lewej stronie kropki
+    var obstacles = [].concat.apply([], pts);
+    eqs.forEach(function (m) {
+      for (var x = f.x; x <= m[0]; x += 6) obstacles.push([x, m[1]]);
+      for (var y = m[1]; y <= f.y + f.h; y += 6) obstacles.push([m[0], y]);
+    });
+    var room = function (c) { return Math.min.apply(null, obstacles.map(function (o) { return Math.hypot(o[0] - c[0], o[1] - c[1]); })); };
+    eqs.forEach(function (m, n) {
+      // [środek podpisu, x, y, wyrównanie]: dół-lewo, dół-prawo, nad, góra-lewo, góra-prawo, prawo (jak labelSpot w aplikacji)
+      var spots = [[[m[0] - 18, m[1] + 12], m[0] - 8, m[1] + 16, "end"], [[m[0] + 17, m[1] + 12], m[0] + 8, m[1] + 16, "start"],
+        [[m[0], m[1] - 17], m[0], m[1] - 9, "middle"], [[m[0] - 18, m[1] - 12], m[0] - 8, m[1] - 6, "end"], [[m[0] + 17, m[1] - 12], m[0] + 8, m[1] - 6, "start"],
+        [[m[0] + 19, m[1]], m[0] + 9, m[1] + 4, "start"]];
+      var best = spots.filter(function (sp) { return room(sp[0]) >= 12; })[0] ||
+        spots.slice().sort(function (a, b) { return room(b[0]) - room(a[0]); })[0];
+      var e = svg("text", { x: best[1], y: best[2], "text-anchor": best[3], class: "cl" });
+      e.textContent = eqs.length === 1 ? "E" : "E" + "₀₁₂₃₄₅₆₇₈₉"[n + 1]; g.appendChild(e);
+    });
+    // podpisy końców krzywych rozsunięte w pionie (co najmniej 18), gdy stoją blisko siebie, jak spreadLabels w aplikacji
+    var ends = pts.map(function (p) { return p.length ? p[p.length - 1].slice() : null; });
+    var byY = ends.map(function (e, i) { return i; }).filter(function (i) { return ends[i]; }).sort(function (a, b) { return ends[a][1] - ends[b][1]; });
+    for (var k = 1; k < byY.length; k++) {
+      var pe = ends[byY[k - 1]], ce = ends[byY[k]];
+      if (Math.abs(ce[0] - pe[0]) < 80 && ce[1] - pe[1] < 18) ce[1] = pe[1] + 18;
+    }
+    curves.forEach(function (c, i) {
+      var moved = c.shift && c.shift !== "none", p = pts[i];
+      if (!p.length) return;
+      g.appendChild(svg("polyline", { points: p.map(function (q) { return q.join(","); }).join(" "), fill: "none", class: moved ? "cv moved" : "cv" }));
+      var end = ends[i], lab = svg("text", { x: end[0] + 6, y: end[1] + 5, class: moved ? "cl moved" : "cl" }); lab.textContent = c.label; g.appendChild(lab);
+      if (moved) {
+        var base = curves.findIndex(function (b) { return b.shape === c.shape && (!b.shift || b.shift === "none"); });
+        if (base >= 0 && pts[base].length) {
+          var d2 = shifts[c.shift] || [0, 0], a = pts[base][Math.floor(pts[base].length / 2)], b2 = [a[0] + d2[0] * f.w, a[1] - d2[1] * f.h], s1 = [a[0] + (b2[0] - a[0]) * 0.18, a[1] + (b2[1] - a[1]) * 0.18], s2 = [a[0] + (b2[0] - a[0]) * 0.82, a[1] + (b2[1] - a[1]) * 0.82];
+          g.appendChild(svg("line", { x1: s1[0], y1: s1[1], x2: s2[0], y2: s2[1], class: "arr" }));
+          var ang = Math.atan2(s2[1] - s1[1], s2[0] - s1[0]), h = 7;
+          g.appendChild(svg("path", { d: "M" + (s2[0] - h * Math.cos(ang - 0.5)) + " " + (s2[1] - h * Math.sin(ang - 0.5)) + " L" + s2[0] + " " + s2[1] +
+            " L" + (s2[0] - h * Math.cos(ang + 0.5)) + " " + (s2[1] - h * Math.sin(ang + 0.5)), class: "arr" }));
+        }
+      }
+    });
+    return g;
+  }
+  function classTree(s) {
+    var br = (s.branches || []).filter(function (b) { return b && b.label; });
+    if (br.length < 3) return null;
+    var kids = function (parent) {
+      var ch = br.filter(function (b) { return b.parent === parent; });
+      return ch.length ? el("ul", {}, ch.map(function (b) { return el("li", {}, [el("span", { text: b.label }), kids(b.label)]); })) : null;
+    };
+    return el("div", { class: "ntree" }, [el("b", { class: "root", text: br[0].label }), kids(br[0].label)]);
+  }
 
   function figureDrawing(s) {
     var list = function (a) { return a || []; };
@@ -570,6 +746,9 @@
         return el("div", {}, [pre, list(s.trace).length ? el("ol", { class: "nfig-trace" }, s.trace.map(function (t) {
           return el("li", {}, [el("span", { class: "when", text: "linia " + t.line }), document.createTextNode(t.state)]);
         })) : null]);
+      case "chart": return dataChart(s);
+      case "model": return modelChart(s);
+      case "tree": return classTree(s);
       default: return null;
     }
   }

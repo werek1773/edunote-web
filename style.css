@@ -613,6 +613,40 @@ ol.nfig-time small { display: block; color: var(--muted); font-size: 13px; }
 .nfig-causes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .nfig-sub { margin: 0 0 4px; font: 700 11px var(--sans); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 .nfig-code { margin: 0 0 10px; padding: 10px 12px; background: var(--bg, transparent); border: 1px solid var(--line); border-radius: 8px; font-size: 13px; overflow-x: auto; }
+/* etap 3: wykres danych, wykres modelu, klasyfikacja (FigureKindsViews.swift) */
+.nchart-bars { display: grid; grid-template-columns: minmax(0, max-content) 1fr; gap: 9px 12px; align-items: center; max-width: 620px; }
+.nchart-bars .row { display: contents; }
+.nchart-bars .t { font-size: 14px; max-width: 190px; }
+.nchart-bars .track { height: 18px; display: flex; align-items: center; gap: 8px; }
+.nchart-bars .fill { display: block; height: 16px; flex: none; border-radius: 3px; background: var(--moss); }
+.nchart-bars b { font: 600 13.5px var(--sans); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.nchart-share { display: flex; gap: 2px; height: 22px; border-radius: 5px; overflow: hidden; max-width: 620px; }
+.nchart-share span { background: var(--moss); min-width: 2px; }
+ul.nchart-legend { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: auto auto auto 1fr; gap: 7px 10px; align-items: baseline; max-width: 620px; }
+ul.nchart-legend li { display: contents; }
+ul.nchart-legend i { width: 11px; height: 11px; border-radius: 2px; background: var(--moss); align-self: center; }
+ul.nchart-legend b { font: 700 14px var(--sans); text-align: right; font-variant-numeric: tabular-nums; }
+ul.nchart-legend small { color: var(--muted); font-size: 12.5px; }
+svg.nchart-line, svg.nmodel { display: block; width: 100%; max-width: 540px; height: auto; overflow: visible; }
+svg.nchart-line .ln { stroke: var(--moss); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
+svg.nchart-line .dot { fill: var(--moss); }
+svg.nchart-line .v { font: 600 12px var(--sans); fill: var(--ink); }
+svg.nchart-line .t { font: 12px var(--sans); fill: var(--muted); }
+svg.nmodel .ax { fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+svg.nmodel .axl { font: 600 13px var(--sans); fill: var(--muted); }
+svg.nmodel .cv { stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
+svg.nmodel .cv.moved, svg.nmodel .arr { stroke: var(--moss); stroke-width: 2.4; fill: none; stroke-linecap: round; }
+svg.nmodel .cl { font: 700 14px var(--sans); fill: var(--ink); }
+svg.nmodel .cl.moved { fill: var(--moss); }
+svg.nmodel .guide { fill: none; stroke: var(--muted); stroke-dasharray: 3 3; }
+svg.nmodel .eq { fill: var(--ink); }
+.ntree .root { display: block; color: var(--moss); font-size: 16px; margin-bottom: 4px; }
+.ntree ul { list-style: none; margin: 0; padding: 0 0 0 18px; }
+.ntree > ul { padding-left: 10px; }
+.ntree li { position: relative; padding: 4px 0 4px 18px; border-left: 1.2px solid color-mix(in srgb, var(--ink) 55%, transparent); font-size: 14px; }
+.ntree li:last-child { border-left-color: transparent; }
+.ntree li::before { content: ""; position: absolute; left: -1.2px; top: 0; width: 14px; height: 1.05em; border-left: 1.2px solid color-mix(in srgb, var(--ink) 55%, transparent); border-bottom: 1.2px solid color-mix(in srgb, var(--ink) 55%, transparent); }
+.ntree > ul > li > span { display: inline-block; font-weight: 600; font-size: 15px; padding: 2px 9px; border: 1.2px solid var(--moss); border-radius: 7px; }
 @media (max-width: 520px) {
   ol.nfig-process { flex-direction: column; gap: 22px; }
   ol.nfig-process li + li::before { content: "↓"; left: 50%; top: -18px; transform: translateX(-50%); }
