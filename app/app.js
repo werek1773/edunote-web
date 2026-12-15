@@ -184,9 +184,10 @@
     return standalone() || signedIn() ? { page: "tab", tab: "zeszyty" } : { page: "home" };
   }
   var depth = (history.state && history.state.d) || 0;
-  function nav(url, dir) {
+  function nav(url, dir, vt) {
     depth += 1;
     history.pushState({ d: depth, y: 0 }, "", url);
+    if (vt && document.startViewTransition && !SHOT) { document.startViewTransition(function () { render(null); }); return; }
     render(dir || "push");
   }
   function replaceTo(url, dir) {
@@ -418,7 +419,7 @@
     }).join("");
     screen("pad web", openBar() +
       topBar({ back: true, title: "Zeszyt" + (c.author ? " · <b>" + esc(c.author) + "</b>" : ""), right: c.kind === "m" ? null : '<button class="circ press" data-act="savesubject" aria-label="Zapisz w Zeszytach">' + bmIcon(saved) + "</button>" }) +
-      '<div class="nbhead" style="--k:' + P[0] + ";--img:url(/app/m/" + c.place + '.webp)"><div class="sp"></div><div class="art"></div>' +
+      '<div class="nbhead" style="--k:' + P[0] + ";--img:url(/app/m/" + c.place + '.webp)"><div class="sp"></div><div class="art" style="view-transition-name:hero"></div>' +
       '<div class="tx"><h1 class="d">' + esc(c.subject) + '</h1><div class="sig" style="color:' + P[0] + ';margin-top:8px">' + P[1] + '</div><div class="mut small" style="margin-top:10px">' + plural(notes.length, "notatka", "notatki", "notatek") + (counts && Object.keys(groups).length > 1 ? " · " + counts : "") + "</div></div></div>" +
       '<div class="study2">' +
       (c.kind === "m" ? myExam(c) : "") + (cards ? '<a class="card press" href="' + subHref(c, "fiszki") + '" data-link><b>' + cards + "</b><span>" + plural(cards, "fiszka", "fiszki", "fiszek").replace(/^\d+ /, "") + " z całego zeszytu · <em>Zacznij</em></span></a>" : "") +
@@ -688,6 +689,7 @@
     out.forEach(function (s) {
       s.notes.sort(function (x, y) { return y.at - x.at; });
       s.notes.forEach(function (n) { n.content = SY.noteContent(n.raw, m); });
+      s.notes = s.notes.filter(function (n) { return hasContent(n.content); });
       subjectNotes(s).forEach(function () {});
     });
     var now = Date.now();
@@ -707,6 +709,10 @@
     var ex = ME.m && ME.m.exams.filter(function (e) { return e.subject === c.subj; })[0];
     if (!ex) return "";
     return '<a class="exam press" href="' + c.base + '/fiszki" data-link style="margin:0 0 12px"><div><div class="k">' + esc(ex.title.toUpperCase()) + " " + inDays(daysTo(ex.date)).toUpperCase() + "</div><b>" + ex.date.getDate() + " " + MONTHS[ex.date.getMonth()] + '</b></div><span class="pill y">Ucz się</span></a>';
+  }
+  function hasContent(c) {
+    return !!(c && (c.summary || (c.sections || []).length || (c.concepts || []).length || (c.own || []).length || (c.transcripts || []).length ||
+      (c.images || []).length || (c.boards || []).length || (c.exam || []).length || (c.questions || []).length || (c.homework || []).length || (c.quiz || []).length));
   }
   function noteBy(s, id8) { return s && s.notes.filter(function (n) { return n._id8 === id8; })[0]; }
   function subjBy(id8) { return ME.m && ME.m.subjects.filter(function (s) { return s.id8 === id8; })[0]; }
@@ -948,26 +954,27 @@
   }
 
   // ---------- Dziś ----------
+  function kol(place) { return { paris: 1, giza: 1, rome: 1, london: 1, athens: 1 }[place] ? place + "-kolor" : place; }
   function dzisScreen(m, dir) {
     var now = new Date(), mins = now.getHours() * 60 + now.getMinutes();
     var today = slotsOn(now), ex = m.exams[0];
     var next = today.filter(function (x) { return x.endMinute > mins; })[0];
     var nextSubj = next ? next.subject : (function () { for (var i = 1; i < 8; i++) { var d2 = new Date(now.getTime() + i * 864e5), l = slotsOn(d2); if (l.length) return l[0].subject; } return ex ? ex.subject : m.subjects[0]; })();
     var subLine = [today.length ? plural(today.length, "zajęcia", "zajęcia", "zajęć") : "Dziś bez zajęć", ex ? ex.title.toLowerCase() + " " + inDays(daysTo(ex.date)) : ""].filter(Boolean).join(" · ");
-    var plan = today.length ? '<div class="rail" style="margin-top:18px">' + today.map(function (x) {
-      var done = x.endMinute <= mins, isNow = x === next, k = PLACES[x.subject.place][0];
+    var plan = today.length ? '<div class="rail fold" style="margin-top:18px">' + today.map(function (x) {
+      var done = x.endMinute <= mins, isNow = x === next, k = PLACES[x.subject.place][0], keep = next ? isNow : x === today[today.length - 1];
       var last = x.subject.notes[0], when = x.startMinute > mins ? (x.startMinute - mins <= 90 ? "za " + plural(x.startMinute - mins, "minutę", "minuty", "minut") : "") : (done ? "" : "trwa");
       var t = typeOf(typeKey(x.lessonType));
-      return '<div class="tcol"><div class="tax' + (done ? " done" : "") + '"><i class="' + (done ? "" : "o") + '"></i>' + hm(x.startMinute) + (isNow && x.startMinute <= mins ? "<em>teraz</em>" : "") + '<span class="ln' + (done ? "" : " dash") + '"></span></div>' +
+      return '<div class="tcol' + (keep ? "" : " rest") + '"><div class="tax' + (done ? " done" : "") + '"><i class="' + (done ? "" : "o") + '"></i>' + hm(x.startMinute) + (isNow && x.startMinute <= mins ? "<em>teraz</em>" : "") + '<span class="ln' + (done ? "" : " dash") + '"></span></div>' +
         '<a class="slot press' + (done ? " done" : isNow ? " now" : "") + '" href="/zeszyty/#z/' + x.subject.id8 + '" data-link><div class="' + (done ? "s" : "h") + '"><span class="stk" style="background:' + k + '"></span>' + esc(x.subject.name) + "</div>" +
         '<div class="s">' + [t[0] !== "inne" ? t[0] : x.lessonType, x.room, done ? "skończone" : when].filter(Boolean).map(esc).join(" · ") + "</div>" +
         (isNow && last ? '<span class="pill m sm" style="margin-top:12px;height:34px">' + esc(typeOf(last.type)[2] + " " + last._no) + "</span>" : "") + "</a></div>";
-    }).join("") + "</div>" : "";
+    }).join("") + "</div>" + (today.length > 1 ? '<button class="pfold press" data-act="plan"><span>Cały plan dnia</span><span class="mut">' + plural(today.length, "zajęcia", "zajęcia", "zajęć") + '</span><i>›</i></button>' : "") : "";
     var exCard = "";
     if (ex) {
       var scope = ex.subject.notes.filter(function (n) { return !ex.noteIDs.length || ex.noteIDs.indexOf(String(n.id).toLowerCase()) >= 0; });
       var cards = dueCards(m, ex.subject).length || cardsFor(ex.subject).length;
-      exCard = '<div class="card exd"><a class="exh press" href="/zeszyty/#z/' + ex.subject.id8 + '" data-link><span class="k">' + esc(ex.title) + " · " + dayLong(isoDay(ex.date)) + '</span><span class="r"><b>' + esc(ex.subject.name) + '</b><span class="mut small">' + inDays(daysTo(ex.date)) + "</span></span>" +
+      exCard = '<div class="card exd"><a class="exh press" href="/zeszyty/#z/' + ex.subject.id8 + '" data-link data-vt><span class="exim"><img src="/app/m/' + kol(ex.subject.place) + '.webp" alt="" style="view-transition-name:hero"></span><span class="k">' + esc(ex.title) + " · " + dayLong(isoDay(ex.date)) + '</span><span class="r"><b>' + esc(ex.subject.name) + '</b><span class="mut small">' + inDays(daysTo(ex.date)) + "</span></span>" +
         '<span class="sq">' + scope.slice(0, 6).map(function () { return "<i></i>"; }).join("") + "<span>" + plural(scope.length, "notatka", "notatki", "notatek") + " w zakresie</span></span></a>" +
         (scope[0] ? '<a class="dlis press" href="/zeszyty/#z/' + ex.subject.id8 + "/n/" + scope[0]._id8 + '" data-link><span>Ostatnio: ' + esc(scope[0].topic || typeOf(scope[0].type)[2]) + '</span><span class="go">Czytaj ›</span></a>' : "") +
         (cards ? '<a class="dlis press" href="/zeszyty/#z/' + ex.subject.id8 + '/fiszki" data-link><span>' + plural(cards, "fiszka", "fiszki", "fiszek") + " z tego przedmiotu</span><span class=\"go\">Ucz się ›</span></a>" : "") + "</div>";
@@ -983,10 +990,10 @@
     var rec = recent.slice(0, 3).map(function (x) {
       return '<a class="fr press" href="/zeszyty/#z/' + x.s.id8 + "/n/" + x.n._id8 + '" data-link><span class="stk2" style="background:' + PLACES[x.s.place][0] + '"></span><span style="flex:1;min-width:0"><b>' + esc(x.n.topic || typeOf(x.n.type)[2]) + '</b><div class="s">' + esc(x.s.name) + ", " + esc(typeOf(x.n.type)[2].toLowerCase() + " " + x.n._no) + '</div></span><span class="mut small">' + esc(dayShort(x.n.lesson_date)) + "</span></a>";
     }).join("");
-    var art = nextSubj ? nextSubj.place : "paris", kol = { paris: 1, giza: 1, rome: 1, london: 1, athens: 1 }[art] ? art + "-kolor" : art;
+    var art = nextSubj ? nextSubj.place : "paris", same = ex && ex.subject.place === art;
     var title = DAYS[now.getDay()].charAt(0).toUpperCase() + DAYS[now.getDay()].slice(1) + ", " + now.getDate() + "&nbsp;" + MONTHS[now.getMonth()];
     screen("pad dzis", tabTop() + h1(title, subLine) + plan + exCard + fc + (rec ? '<div class="sec"><h2 class="d">Ostatnie notatki</h2></div>' + rec : "") +
-      '<img class="edge dbg" src="/app/m/' + kol + '.webp" alt="">', dir);
+      (same ? "" : '<img class="edge dbg" src="/app/m/' + kol(art) + '.webp" alt="">'), dir);
   }
   function shortName(n) { n = String(n || ""); return n.length > 14 ? n.split(/\s+/)[0].toLowerCase().slice(0, 12) : n.toLowerCase(); }
   function trimTerm(t) { t = String(t || "").replace(/\s+/g, " ").trim(); return t.length > 22 ? t.slice(0, 20) + "…" : t; }
@@ -1110,7 +1117,7 @@
       e.preventDefault();
       var href = ln.getAttribute("href");
       if (href === location.pathname + location.hash) return;
-      nav(href, ln.dataset.dir || "push"); return;
+      nav(href, ln.dataset.dir || "push", ln.hasAttribute("data-vt")); return;
     }
     if (!a) return;
     var act = a.dataset.act, cur = current && current._profile;
@@ -1121,6 +1128,7 @@
     }
     else if (act === "googlewait") toast("Chwila, wczytuję logowanie Google");
     else if (act === "invite") inviteSheet();
+    else if (act === "plan") { var rl = $(".rail.fold, .rail.open"); if (rl) { rl.classList.toggle("fold"); rl.classList.toggle("open"); a.classList.toggle("on"); } }
     else if (act === "ktab") {
       $$(".ktabs button").forEach(function (b) { b.classList.toggle("on", b === a); });
       $$(".lgrp").forEach(function (g) { g.hidden = !!a.dataset.k && g.dataset.k !== a.dataset.k; });
