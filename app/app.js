@@ -880,7 +880,7 @@
     AU.ready().then(function () {
       AU.prepareApple(location.origin + "/zaloguj/").catch(function () {});
       var host = $("#ggl");
-      if (host) AU.mountGoogle(host, { onDone: function (e, s) { if (e) fail(e); else signedInDone(s); } }).then(function (ok) { if (ok) host.classList.add("live"); }).catch(function () {});
+      if (host) AU.mountGoogle(host, { onDone: function (e, s) { if (e) fail(e); else signedInDone(s); } }).then(function (ok) { if (ok) host.classList.add("gdone"); }).catch(function () {});
     });
   }
   function signedInDone() {
