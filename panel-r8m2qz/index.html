@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<script>/* przeprowadzka na edunote.pl (wstawia scripts/publish-web.sh): stara domena oddaje dane z przeglądarki raz, potem tylko przekierowuje */(function(l){if(l.hostname!=="edunote.rozycki.pro")return;var d={},n=0,to=l.pathname+l.search+l.hash;try{if(!localStorage.getItem("edunote.przeniesione")){for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf("edunote.")===0&&k!=="edunote.konto"){d[k]=localStorage.getItem(k);n++}}localStorage.setItem("edunote.przeniesione","1")}}catch(e){}l.replace("https://edunote.pl"+(n?"/przenies/#"+encodeURIComponent(JSON.stringify({to:to,d:d})):to))})(location)</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#F7F5EE">
+<title>Panel · EduNote</title>
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="stylesheet" href="panel.css?v=20261215a">
+</head>
+<!-- Panel admina tylko dla Marcina. Adres nie jest nigdzie podlinkowany, ale ochroną jest serwer: funkcje
+     admin_przeglad i admin_osoba (migracja 20261215200000_admin_panel.sql) sprawdzają ID konta i każdemu innemu
+     odmawiają. Strona nie ma żadnego klucza poza publicznym. Bez treści notatek: tylko liczby, daty i rodzaje. -->
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brand"><img src="../icon.png" width="28" height="28" alt=""><span>EduNote</span><em>panel</em></div>
+    <div class="top-tools hidden" id="tools">
+      <span class="muted small" id="stamp"></span>
+      <button class="pill" id="reload" type="button">Odśwież</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="gate hidden" id="gate">
+    <h1>Panel</h1>
+    <p class="muted" id="gate-text">Zaloguj się kontem właściciela.</p>
+    <a class="pill pill-main" id="gate-login" href="../zaloguj/?dalej=/panel-r8m2qz/">Zaloguj się</a>
+  </section>
+
+  <div id="app" class="hidden">
+    <section class="kpis" id="kpis" aria-label="Najważniejsze liczby"></section>
+
+    <section class="charts">
+      <figure class="card chart">
+        <figcaption><h2>Koszt AI w tygodniach</h2><span class="muted small">USD, tydzień od poniedziałku</span></figcaption>
+        <div class="bars" id="chart-cost"></div>
+      </figure>
+      <figure class="card chart">
+        <figcaption><h2>Nowe instalacje, 30 dni</h2><span class="muted small">ciemne: z kontem</span></figcaption>
+        <div class="bars" id="chart-new"></div>
+      </figure>
+    </section>
+
+    <section class="card people">
+      <div class="people-head">
+        <h2>Osoby <span class="muted" id="people-count"></span></h2>
+        <div class="filters" role="group" aria-label="Filtr">
+          <button class="chip on" data-f="all" type="button">Wszyscy</button>
+          <button class="chip" data-f="konto" type="button">Z kontem</button>
+          <button class="chip" data-f="7d" type="button">Aktywni 7 dni</button>
+          <button class="chip" data-f="ai" type="button">AI w tym tygodniu</button>
+          <button class="chip" data-f="notes" type="button">Mają notatki</button>
+        </div>
+        <input class="search" id="search" type="search" placeholder="Szukaj e‑maila lub ID" autocomplete="off">
+      </div>
+      <div class="table-scroll">
+        <table class="grid" id="people">
+          <thead><tr>
+            <th data-s="who">Osoba</th>
+            <th data-s="last_active" class="sorted">Ostatnio</th>
+            <th data-s="devices">Urządzenia</th>
+            <th data-s="micro_week" class="num">Limit AI tydz.</th>
+            <th data-s="micro_all" class="num">AI razem</th>
+            <th data-s="notes" class="num">Notatki</th>
+            <th data-s="subjects" class="num">Przedm.</th>
+            <th data-s="cards" class="num">Fiszki</th>
+            <th data-s="podcasts" class="num">Podcasty</th>
+            <th data-s="study" class="num">Nauka</th>
+            <th data-s="duo" class="num">Duo</th>
+            <th data-s="views" class="num">Linki</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <button class="pill more hidden" id="more" type="button">Pokaż więcej</button>
+    </section>
+
+    <section class="card">
+      <h2>Zgłoszenia z aplikacji</h2>
+      <ul class="feedback" id="feedback"></ul>
+    </section>
+
+    <p class="muted small foot">Bez treści notatek, tematów i nazw przedmiotów: panel widzi tylko liczby, daty i rodzaje. Koszt AI to koszt Claude Haiku przez ai-proxy; podcasty liczone w kredytach ElevenLabs.</p>
+  </div>
+</main>
+
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-in" role="dialog" aria-modal="true" aria-labelledby="d-title">
+    <button class="x" id="d-close" type="button" aria-label="Zamknij">×</button>
+    <div id="d-body"></div>
+  </div>
+</aside>
+
+<script src="../vendor/supabase-2.119.0.js"></script>
+<script src="../auth.js?v=20261114a"></script>
+<script src="panel.js?v=20261215a"></script>
+</body>
+</html>
