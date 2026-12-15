@@ -405,12 +405,16 @@
     var counts = Object.keys(groups).map(function (g) { return groups[g].length + " " + g.toLowerCase(); }).join(", ");
     var cards = c.kind === "m" ? cardsFor(c.subj).length : allCards(notes).length, qs = notes.reduce(function (a, n) { return a + (((n.content || {}).quiz) || []).length; }, 0);
     var saved = libHas("p", c.code);
-    var lists = Object.keys(groups).map(function (g) {
-      return '<div class="lec-h"><h2 class="d">' + g + "</h2><span>" + groups[g].length + '</span></div><div style="--k:' + P[0] + '">' + groups[g].map(function (n) {
+    var order = TYPES.map(function (t) { return t[1]; });
+    var gkeys = Object.keys(groups).sort(function (a, b) { var x = order.indexOf(a), y = order.indexOf(b); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); });
+    // kilka rodzajów zajęć: przełącznik jak w aplikacji (Wszystkie / Wykłady / Ćwiczenia…)
+    var tabs = gkeys.length > 1 ? '<div class="ktabs" role="tablist"><button class="on press" data-act="ktab" data-k="">Wszystkie <em>' + notes.length + "</em></button>" + gkeys.map(function (g) { return '<button class="press" data-act="ktab" data-k="' + esc(g) + '">' + esc(g) + " <em>" + groups[g].length + "</em></button>"; }).join("") + "</div>" : "";
+    var lists = tabs + gkeys.map(function (g) {
+      return '<div class="lgrp" data-k="' + esc(g) + '"><div class="lec-h"><h2 class="d">' + g + "</h2><span>" + groups[g].length + '</span></div><div style="--k:' + P[0] + '">' + groups[g].map(function (n) {
         var cc = V.cardsOf(n.content || {}).length;
         return '<a class="lec press" href="' + noteHref(c, n) + '" data-link><span class="n">' + n._no + "</span><span><b>" + esc(n.topic || typeOf(n.type)[2]) + '</b><span class="meta">' +
           [dayShort(n.lesson_date), cc ? "fiszki " + cc : "", (n.content && n.content.quiz && n.content.quiz.length) ? "pytania " + n.content.quiz.length : ""].filter(Boolean).join(" · ") + '</span></span><span class="go">' + I.chev + "</span></a>";
-      }).join("") + "</div>";
+      }).join("") + "</div></div>";
     }).join("");
     screen("pad web", openBar() +
       topBar({ back: true, title: "Zeszyt" + (c.author ? " · <b>" + esc(c.author) + "</b>" : ""), right: c.kind === "m" ? null : '<button class="circ press" data-act="savesubject" aria-label="Zapisz w Zeszytach">' + bmIcon(saved) + "</button>" }) +
@@ -662,11 +666,24 @@
       var x = { id: s.id, id8: short8(s.id), name: String(s.name || "Przedmiot").trim(), place: p, notes: [], cards: [] };
       byId[s.id] = x; return x;
     });
+    // rodzaj zajęć jak w aplikacji (SubjectShare.lessonType): wybór ręczny, wpis planu, oznaczenie sali, jedyny rodzaj przedmiotu
+    var slotType = {}, subjTypes = {};
+    Object.keys(m.slots).forEach(function (id) { var x = m.slots[id], t = typeKey(x.lessonType); slotType[id] = t; if (t && x.subjectID) (subjTypes[x.subjectID] = subjTypes[x.subjectID] || {})[t] = 1; });
+    var ROOM = { w: "wykład", c: "ćwiczenia", "ć": "ćwiczenia", l: "laboratorium", s: "seminarium", k: "ćwiczenia" };
+    function noteType(n) {
+      if (n.lessonTypeManual && n.lessonType) return typeKey(n.lessonType);
+      if (n.slotID && slotType[n.slotID]) return slotType[n.slotID];
+      var r = /^\s*(W|C|Ć|L|S|K)\s*[·:–-]/i.exec(n.room || "");
+      if (r) return ROOM[r[1].toLowerCase()];
+      var only = Object.keys(subjTypes[n.subjectID] || {});
+      if (only.length === 1) return only[0];
+      return typeKey(n.lessonType);
+    }
     Object.keys(m.notes).forEach(function (id) {
       var n = m.notes[id], s = n.subjectID && byId[n.subjectID];
       if (!s) return;
       var dt = SY.date(n.date);
-      s.notes.push({ id: n.id, topic: String(n.topic || "").trim(), type: typeKey(n.lessonType), lesson_date: isoDay(dt), at: dt ? dt.getTime() + (n.startMinute || 0) * 6e4 : 0, raw: n });
+      s.notes.push({ id: n.id, topic: String(n.topic || "").trim(), type: noteType(n), lesson_date: isoDay(dt), at: dt ? dt.getTime() + (n.startMinute || 0) * 6e4 : 0, raw: n });
     });
     out.forEach(function (s) {
       s.notes.sort(function (x, y) { return y.at - x.at; });
@@ -721,10 +738,21 @@
       if (!s) return null;
       ME.uid = s.user.id;
       return SY.model(ME.uid).then(function (m) {
+        ownShares();
         if (Object.keys(m.subjects).length) { ME.m = build(m); setTimeout(refresh, 400); return ME.m; }
         return SY.pull(AU.client(), ME.uid).then(function () { ME.pulled = true; return SY.model(ME.uid); }).then(function (m2) { ME.m = build(m2); return ME.m; });
       });
     });
+  }
+  // Twoje własne linki (zeszyty i profil udostępnione z Maca/iPada): nie pokazujemy ich jako „Od znajomych”
+  function ownShares() {
+    if (ME.own) return;
+    ME.own = {};
+    var c = AU.client();
+    Promise.all([c.from("shared_subjects").select("code"), c.from("shared_profiles").select("code")]).then(function (r) {
+      r.forEach(function (x) { ((x && x.data) || []).forEach(function (row) { ME.own[row.code] = 1; }); });
+      var rr = parse(location); if (rr.page === "tab" && rr.tab === "zeszyty" && Object.keys(ME.own).length) render(null, window.scrollY);
+    }).catch(function () {});
   }
   // w tle: to, co doszło na Macu i iPadzie od ostatniego otwarcia
   function refresh() {
@@ -858,7 +886,8 @@
   // ---------- Zeszyty (zalogowany) ----------
   function myShelf(m, dir) {
     var subs = m.subjects.filter(function (s) { return s.notes.length; }).concat(m.subjects.filter(function (s) { return !s.notes.length; }));
-    var saved = lib().items.filter(function (it) { return !it.hidden && (it.kind === "p" || it.kind === "n"); });
+    var mine = ME.own || {}, me = SY.fold(m.name || "");
+    var saved = lib().items.filter(function (it) { return !it.hidden && (it.kind === "p" || it.kind === "n") && !mine[it.code] && !(me && it.author && SY.fold(it.author) === me); });
     var taken = {};
     var friends = saved.map(function (it) {
       var subject = it.subject || it.nickname || "Zeszyt", place = it.place || placeFor(subject, taken);
@@ -1092,6 +1121,10 @@
     }
     else if (act === "googlewait") toast("Chwila, wczytuję logowanie Google");
     else if (act === "invite") inviteSheet();
+    else if (act === "ktab") {
+      $$(".ktabs button").forEach(function (b) { b.classList.toggle("on", b === a); });
+      $$(".lgrp").forEach(function (g) { g.hidden = !!a.dataset.k && g.dataset.k !== a.dataset.k; });
+    }
     else if (act === "sharelink") { sheet(null); share("EduNote", "Uczę się z EduNote. Dołącz, wymienimy się notatkami:", location.origin + "/"); }
     else if (act === "signout") {
       var uid = ME.uid;

@@ -1148,3 +1148,14 @@ a.fr{color:inherit;text-decoration:none}
 .cv .art{background-size:auto 100%;background-position:right bottom}
 .grid2>a .cv,.grid2 .covbtn .cv{width:100%}
 a.pp{color:inherit;text-decoration:none}
+
+/* nagłówek zeszytu: cały rysunek miejsca, bez ucinania */
+.nbhead .art{left:16px;right:0;width:auto;height:170px;background-size:contain;background-position:right bottom}
+.pcovers .covbtn.big .cv .art{background-size:auto 100%;background-position:right bottom}
+.ktabs{display:flex;gap:8px;overflow-x:auto;margin:22px -20px 0;padding:0 20px 2px;scrollbar-width:none}
+.ktabs::-webkit-scrollbar{display:none}
+.ktabs button{flex:none;height:38px;padding:0 15px;border-radius:19px;background:var(--paper);box-shadow:0 0 0 1px var(--line);font-weight:600;font-size:14.5px;color:var(--ink)}
+.ktabs button em{font-style:normal;color:var(--mut);font-weight:500;margin-left:3px}
+.ktabs button.on{background:var(--ink);color:#fff;box-shadow:none}
+.ktabs button.on em{color:#C9C6B8}
+.lgrp[hidden]{display:none}
