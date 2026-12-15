@@ -305,7 +305,7 @@
 
   // ---------- moje zeszyty (start aplikacji z ekranu początkowego) ----------
   function shelfScreen(dir, asTab) {
-    var items = lib().items.filter(function (it) { return !it.hidden && (it.kind === "p" || it.kind === "n" || it.kind === "u"); });
+    var items = lib().items.filter(function (it) { return !it.hidden && (it.kind === "p" || it.kind === "n"); });
     var taken = {};
     var cards = items.map(function (it) {
       var subject = it.subject || it.nickname || "Zeszyt";
@@ -321,7 +321,7 @@
       '<h1 class="d" style="font-size:34px;margin-top:8px">Zeszyty</h1>' +
       '<a class="card loginc press" href="/zeszyty/#zaloguj" data-link data-dir="up"><span><b>Zaloguj się</b><span class="mut small">Twoje zeszyty z Maca i iPada, fiszki i Duo</span></span><span class="pill m sm">Zaloguj</span></a>' +
       (items.length ? '<div class="mut small" style="margin-top:6px">Z linków od ludzi z roku · ' + plural(items.length, "zeszyt", "zeszyty", "zeszytów") + '</div><div class="grid2">' + cards + "</div>"
-        : '<div class="emptyz">' + cover("Twój pierwszy zeszyt", "paris", 0.7) + '<p>Otwórz link do notatki albo zeszytu od kogoś z roku.<br>Zapisz go zakładką, a będzie tutaj.</p><a class="pill w press" style="margin-top:18px" href="/n/#przyklad" data-link>Zobacz przykładową notatkę</a></div>'), dir);
+        : '<div class="emptyz">' + cover("Twój pierwszy zeszyt", "paris", 0.7) + '<p>Otwórz link do notatki albo zeszytu od kogoś z roku.<br>Zapisz go zakładką, a będzie tutaj.</p><a class="pill w press" style="margin-top:18px" href="/n/#przyklad" data-link>Zobacz przykładową notatkę</a></div>') + peopleSection(), dir);
   }
 
   // ---------- profil ----------
@@ -633,6 +633,8 @@
 
   // ---------- konto: Twoje zeszyty z Maca i iPada (te same dane co w aplikacji, przez synchronizację) ----------
   var AU = window.eduAuth, SY = window.eduSync;
+  // adres podglądu (Cloudflare): Apple i Google przyjmują logowanie tylko z edunote.pl
+  var PREVIEW = /\.pages\.dev$/.test(location.hostname);
   var ME = { m: null, uid: "", pulled: false, pulling: null, duo: null };
   var PREF_PLACES = "7e5c0001-0000-4000-8000-000000000005", PREF_PARITY = "7e5c0001-0000-4000-8000-000000000001";
   function signedIn() { return !!(AU && AU.peek()); }
@@ -780,17 +782,27 @@
     }).catch(function () { lost("net"); });
   }
 
+  // zapisane profile ludzi z roku: w Duo (osoby), nie w Zeszytach
+  function savedPeople() {
+    return lib().items.filter(function (it) { return !it.hidden && it.kind === "u"; }).map(function (it) {
+      var n = it.nickname || it.subject || "?";
+      return '<a class="pp press" href="/u/#' + esc(it.code) + '" data-link><span class="av">' + mono(n, 52) + "</span><span>" + esc(String(n).split(" ")[0]) + "</span></a>";
+    }).join("");
+  }
+  // osobna półka „Ludzie z roku” pod zeszytami (profil to osoba, nie zeszyt)
+  function peopleSection() { var p = savedPeople(); return p ? '<div class="sec"><h2 class="d">Ludzie z roku</h2></div><div class="ppl">' + p + "</div>" : ""; }
   // gość: Dziś, Nauka i Duo pokazują, co da logowanie (jedno zdanie) i od razu przyciski
   function loginCard(tab, dir) {
     var t = { dzis: ["Dziś", "Twoje zajęcia, kolokwia i fiszki na dziś"], nauka: ["Nauka", "Fiszki i zaliczenia z Twoich notatek"], duo: ["Duo", "Notatki osób, z którymi się uczysz"] }[tab] || ["Zeszyty", ""];
-    screen("pad", tabTop() + h1(t[0], t[1]) + '<div class="lcard" style="margin-top:22px">' + loginButtons() + "</div>", dir);
+    var ppl = tab === "duo" ? savedPeople() : "";
+    screen("pad", tabTop() + h1(t[0], t[1]) + (ppl ? '<div class="ppl">' + ppl + "</div>" : "") + '<div class="lcard" style="margin-top:22px">' + loginButtons() + "</div>", dir);
     wireLogin();
   }
 
   // ---------- logowanie: Apple, Google, kod z e-maila (te same konta co na Macu i iPadzie) ----------
   function loginButtons() {
     // Apple i Google przyjmują logowanie tylko z edunote.pl (adres podglądu zostaje przy kodzie z e-maila)
-    var inapp = AU && AU.inApp() || /\.pages\.dev$/.test(location.hostname);
+    var inapp = AU && AU.inApp();
     return (inapp ? "" : '<button class="lbtn apl press" data-act="apple">' + I.apple.replace(/fill="[^"]*"/, 'fill="#fff"') + "Kontynuuj, używając konta Apple</button>" +
       '<div class="gglhost" id="ggl"><button class="lbtn ggl press" data-act="googlewait"><img src="/app/m/google.svg" width="18" height="18" alt="">Kontynuuj z Google</button></div>' +
       '<div class="albo"><span>albo</span></div>') +
@@ -830,7 +842,7 @@
         AU.ready().then(function () { return AU.verifyCode(sent, code.value.trim()); }).then(signedInDone, function (e2) { btn.textContent = "Zaloguj się"; fail(e2); });
       }
     });
-    if (!AU || AU.inApp()) return;
+    if (!AU || AU.inApp() || PREVIEW) return;
     AU.ready().then(function () {
       AU.prepareApple(location.origin + "/zaloguj/").catch(function () {});
       var host = $("#ggl");
@@ -846,7 +858,7 @@
   // ---------- Zeszyty (zalogowany) ----------
   function myShelf(m, dir) {
     var subs = m.subjects.filter(function (s) { return s.notes.length; }).concat(m.subjects.filter(function (s) { return !s.notes.length; }));
-    var saved = lib().items.filter(function (it) { return !it.hidden && (it.kind === "p" || it.kind === "u" || it.kind === "n"); });
+    var saved = lib().items.filter(function (it) { return !it.hidden && (it.kind === "p" || it.kind === "n"); });
     var taken = {};
     var friends = saved.map(function (it) {
       var subject = it.subject || it.nickname || "Zeszyt", place = it.place || placeFor(subject, taken);
@@ -859,7 +871,7 @@
         return '<a class="press" href="/zeszyty/#z/' + s.id8 + '" data-link>' + cover(s.name, s.place, 0.7, s.notes.length ? '<span class="mchip">' + s.notes.length + "</span>" : "") + "</a>";
       }).join("") + "</div>"
         : '<div class="emptyz">' + cover("Twój pierwszy zeszyt", "paris", 0.7) + "<p>Zeszyty pojawią się tu same, gdy zanotujesz zajęcia w EduNote na Macu albo iPadzie.</p></div>") +
-      (friends ? '<div class="sec"><h2 class="d">Od znajomych</h2></div><div class="car">' + friends + "</div>" : ""), dir);
+      (friends ? '<div class="sec"><h2 class="d">Od znajomych</h2></div><div class="car">' + friends + "</div>" : "") + peopleSection(), dir);
   }
 
   // ---------- mój zeszyt, notatka, fiszki, quiz ----------
@@ -990,7 +1002,7 @@
     screen("pad", tabTop() + h1("Duo") + '<div class="sk" style="height:84px;margin-top:20px"></div><div class="sk" style="height:120px;margin-top:14px"></div>', dir);
     return duoData().then(function (du) {
       var ppl = '<button class="pp add press" data-act="invite"><span class="av" style="font-size:26px;font-weight:400">+</span><span>Zaproś</span></button>' +
-        du.pairs.map(function (p) { return '<span class="pp"><span class="av">' + mono(p.name || "?", 52) + "</span><span>" + esc(String(p.name || "").split(" ")[0]) + "</span></span>"; }).join("");
+        du.pairs.map(function (p) { return '<span class="pp"><span class="av">' + mono(p.name || "?", 52) + "</span><span>" + esc(String(p.name || "").split(" ")[0]) + "</span></span>"; }).join("") + savedPeople();
       var lastDay = "";
       var feed = du.notes.slice(0, 30).map(function (n) {
         var day = String(n.date || n.ready_at || "").slice(0, 10), sep = "";
@@ -1074,6 +1086,7 @@
     if (!a) return;
     var act = a.dataset.act, cur = current && current._profile;
     if (act === "install") installSheet();
+    else if ((act === "apple" || act === "googlewait") && PREVIEW) toast("Apple i Google działają na edunote.pl. Tutaj zaloguj się kodem z e-maila.");
     else if (act === "apple") {
       AU.signInApple(location.origin + "/zaloguj/").then(function (s) { if (s) signedInDone(s); }).catch(function (er) { var el = $("#lerr"); if (el && er && er.message) el.textContent = er.message; });
     }

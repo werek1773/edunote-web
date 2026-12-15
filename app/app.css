@@ -1144,3 +1144,7 @@ a.fr{color:inherit;text-decoration:none}
 .me{text-align:center;margin-top:10px}.me .av62{display:inline-block}.me h1{font-size:26px;margin-top:12px}
 #app{overflow-x:clip}
 .dlis .go{white-space:nowrap}
+/* rysunek miejsca zawsze do prawej krawędzi okładki, także gdy okładka wypełnia kolumnę */
+.cv .art{background-size:auto 100%;background-position:right bottom}
+.grid2>a .cv,.grid2 .covbtn .cv{width:100%}
+a.pp{color:inherit;text-decoration:none}

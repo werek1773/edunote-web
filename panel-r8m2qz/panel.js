@@ -47,8 +47,12 @@
 
   function load() {
     $("reload").classList.add("busy");
-    var job = DEMO ? Promise.resolve(demoOverview()) :
-      A.client().rpc("admin_przeglad").then(function (r) { if (r.error) throw r.error; return r.data; });
+    // zgłoszenia osobno (admin_zgloszenia), bo mają pole contact: formularz „Chcę więcej podcastów” zapisuje
+    // tam własne słowa osoby; bez tej funkcji zostaje lista z przeglądu
+    var job = DEMO ? Promise.resolve(demoOverview()) : Promise.all([
+      A.client().rpc("admin_przeglad").then(function (r) { if (r.error) throw r.error; return r.data; }),
+      A.client().rpc("admin_zgloszenia").then(function (r) { return r.error ? null : r.data; }, function () { return null; })
+    ]).then(function (x) { if (x[1]) x[0].zgloszenia = x[1]; return x[0]; });
     return job.then(function (d) {
       data = d;
       data.osoby.forEach(function (p) {
@@ -214,9 +218,18 @@
       meta.appendChild(el("span", null, dateTime(f.created_at) + (f.app_version ? " · " + f.app_version : "")));
       var p = data.osoby.find(function (o) { return o.id === f.user_id; });
       if (p) { var a = el("a", null, label(p)); a.href = "#"; a.addEventListener("click", function (e) { e.preventDefault(); openPerson(p); }); meta.appendChild(a); }
-      li.appendChild(meta); li.appendChild(el("p", null, f.message));
+      li.appendChild(meta); fillFeedback(li, f);
       ul.appendChild(li);
     });
+  }
+
+  // Treść zgłoszenia: własne słowa osoby (pole contact w prośbie o podcasty) na górze, tekst automatyczny niżej,
+  // bez linii technicznych („Konto: …”, „Aby dać więcej: …”)
+  function fillFeedback(li, f) {
+    var msg = String(f.message || "").split("\n").filter(function (l) { return !/^(Konto:|Aby dać więcej:)/.test(l); }).join("\n").trim();
+    var own = String(f.contact || "").trim();
+    if (own) { var q = el("p", "own", own); li.appendChild(q); }
+    if (msg) li.appendChild(el("p", own ? "auto" : null, msg));
   }
 
   // MARK: szczegóły osoby
@@ -305,14 +318,17 @@
       duo.push(["Wiadomości wysłane", int(d.duo_wiadomosci)]);
       s.appendChild(rowsList(duo));
 
-      if ((d.zgloszenia || []).length) {
+      var mine = (data.zgloszenia || []).filter(function (x) { return x.user_id === p.id; });
+      if (!mine.length && !DEMO) mine = d.zgloszenia || [];
+      if (DEMO) mine = d.zgloszenia || [];
+      if (mine.length) {
         s = section("Zgłoszenia"); body.appendChild(s);
         var ul = el("ul", "feedback");
-        d.zgloszenia.forEach(function (x) {
+        mine.forEach(function (x) {
           var li = el("li"), meta = el("div", "meta");
           meta.appendChild(el("span", "kind " + x.kind, x.kind === "problem" ? "Problem" : "Pomysł"));
           meta.appendChild(el("span", null, dateTime(x.created_at)));
-          li.appendChild(meta); li.appendChild(el("p", null, x.message)); ul.appendChild(li);
+          li.appendChild(meta); fillFeedback(li, x); ul.appendChild(li);
         });
         s.appendChild(ul);
       }
@@ -379,6 +395,7 @@
       tygodnie: weeks.map(function (w) { return { tydzien: w[0], osoby: w[1], zapytania: w[2], koszt: w[3] }; }),
       nowe_dni: days, osoby: osoby,
       zgloszenia: [
+        { id: 3, user_id: osoby[2].id, kind: "pomysl", message: "Chcę więcej podcastów z lektorką (wykorzystano 1 z 1 w 7 dni).\nKonto: 0000\nAby dać więcej: tabela podcast_bonus (extra_units).", contact: "Super aplikacja, słucham w tramwaju!", app_version: "1.1.0", created_at: new Date(now - 3600000).toISOString() },
         { id: 1, user_id: osoby[1].id, kind: "pomysl", message: "Fajnie by było, gdyby fiszki dało się powtarzać też na telefonie w autobusie.", app_version: "1.1.0", created_at: new Date(now - 2 * DAY).toISOString() },
         { id: 2, user_id: null, kind: "problem", message: "Po zmianie planu zajęć jedna notatka trafiła do złego przedmiotu.", app_version: "1.0.6", created_at: new Date(now - 6 * DAY).toISOString() }
       ]
