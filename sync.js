@@ -40,7 +40,8 @@
   function tx(db, store, mode, fn) {
     return new Promise(function (resolve, reject) {
       var t = db.transaction(store, mode), s = t.objectStore(store), out = fn(s);
-      t.oncomplete = function () { resolve(out && out.result !== undefined ? out.result : out); };
+      // zapytanie (get) bez wyniku daje undefined, a nie sam obiekt zapytania (wtedy „od numeru” było „[object IDBRequest]”)
+      t.oncomplete = function () { resolve(typeof IDBRequest !== "undefined" && out instanceof IDBRequest ? out.result : out); };
       t.onerror = t.onabort = function () { reject(t.error); };
     });
   }
