@@ -174,8 +174,14 @@
       if (s) return { page: "subject", code: s[1], sub: "n/" + s[2] + (q[1] ? "/" + q[1] : "") };
       return { page: "note", code: c, sub: q.slice(1).join("/") };
     }
-    if (/^\/zeszyty\/?$/.test(path)) return { page: "shelf" };
-    return { page: standalone() ? "shelf" : "home" };
+    if (/^\/zeszyty\/?$/.test(path)) {
+      var z = hash.split("/");
+      if (z[0] === "z" && z[1]) return { page: "mine", sid: z[1].toLowerCase(), sub: z.slice(2).join("/") };
+      if (z[0] === "duo" && z[1] === "n" && z[2]) return { page: "duonote", id: z[2], sub: z[3] || "" };
+      if (["zaloguj", "szukaj", "ja", "fiszki"].indexOf(z[0]) >= 0) return { page: z[0] };
+      return { page: "tab", tab: ["dzis", "nauka", "duo"].indexOf(z[0]) >= 0 ? z[0] : "zeszyty" };
+    }
+    return standalone() || signedIn() ? { page: "tab", tab: "zeszyty" } : { page: "home" };
   }
   var depth = (history.state && history.state.d) || 0;
   function nav(url, dir) {
@@ -200,6 +206,13 @@
   function recall(k) { try { return sessionStorage.getItem("edunote.from." + k) || ""; } catch (e) { return ""; } }
 
   function parentOf(r) {
+    if (r.page === "mine") {
+      var mm = /^n\/([0-9a-f]{8})(\/.*)?$/.exec(r.sub || "");
+      if (mm && mm[2]) return "/zeszyty/#z/" + r.sid + "/n/" + mm[1];
+      return r.sub ? "/zeszyty/#z/" + r.sid : "/zeszyty/";
+    }
+    if (r.page === "duonote") return r.sub ? "/zeszyty/#duo/n/" + r.id : "/zeszyty/#duo";
+    if (["zaloguj", "szukaj", "ja", "fiszki"].indexOf(r.page) >= 0) return "/zeszyty/";
     if (r.page === "subject" && r.sub) return "/p/" + r.code + (/^n\/[0-9a-f]{8}\/(fiszki|quiz)$/.test(r.sub) ? "#" + r.sub.split("/").slice(0, 2).join("/") : "");
     if (r.page === "note" && r.sub) return "/n/" + r.code;
     if (r.page === "subject") { var u = recall("p." + r.code); return u || (standalone() ? "/zeszyty/" : "/"); }
@@ -217,7 +230,7 @@
     var s = document.createElement("section");
     s.className = "scr " + (cls || "pad");
     s.innerHTML = html;
-    if (!SHOT && dir) s.classList.add(dir === "back" ? "in-back" : dir === "up" ? "in-up" : "in-push");
+    if (!SHOT && dir) s.classList.add(dir === "back" ? "in-back" : dir === "up" ? "in-up" : dir === "fade" ? "in-fade" : "in-push");
     APP.innerHTML = "";
     APP.appendChild(s);
     current = s;
@@ -228,8 +241,15 @@
     var r = parse(location);
     document.body.classList.toggle("is-app", standalone());
     var p;
+    if (r.page !== "tab") tabBar(null);
     if (r.page === "home") p = homeScreen(dir);
-    else if (r.page === "shelf") p = shelfScreen(dir);
+    else if (r.page === "tab") p = tabScreen(r, dir);
+    else if (r.page === "mine") p = mineScreen(r, dir);
+    else if (r.page === "duonote") p = duoNote(r.id, r.sub, dir);
+    else if (r.page === "zaloguj") p = loginScreen(dir);
+    else if (r.page === "szukaj") p = searchScreen(dir);
+    else if (r.page === "ja") p = meScreen(dir);
+    else if (r.page === "fiszki") p = dueScreen(dir);
     else if (r.page === "profile") p = profileScreen(r, dir);
     else if (r.page === "subject") p = subjectScreen(r, dir);
     else if (r.page === "note") p = noteScreen(r, dir);
@@ -284,7 +304,7 @@
   }
 
   // ---------- moje zeszyty (start aplikacji z ekranu początkowego) ----------
-  function shelfScreen(dir) {
+  function shelfScreen(dir, asTab) {
     var items = lib().items.filter(function (it) { return !it.hidden && (it.kind === "p" || it.kind === "n" || it.kind === "u"); });
     var taken = {};
     var cards = items.map(function (it) {
@@ -299,6 +319,7 @@
     screen("pad", openBar() +
       '<div class="top"><img src="/app/m/logo.svg" alt="EduNote" style="height:30px;margin-left:-6px">' + (standalone() ? "" : '<a class="pill w sm press" href="/" data-link>O EduNote</a>') + "</div>" +
       '<h1 class="d" style="font-size:34px;margin-top:8px">Zeszyty</h1>' +
+      '<a class="card loginc press" href="/zeszyty/#zaloguj" data-link data-dir="up"><span><b>Zaloguj się</b><span class="mut small">Twoje zeszyty z Maca i iPada, fiszki i Duo</span></span><span class="pill m sm">Zaloguj</span></a>' +
       (items.length ? '<div class="mut small" style="margin-top:6px">Z linków od ludzi z roku · ' + plural(items.length, "zeszyt", "zeszyty", "zeszytów") + '</div><div class="grid2">' + cards + "</div>"
         : '<div class="emptyz">' + cover("Twój pierwszy zeszyt", "paris", 0.7) + '<p>Otwórz link do notatki albo zeszytu od kogoś z roku.<br>Zapisz go zakładką, a będzie tutaj.</p><a class="pill w press" style="margin-top:18px" href="/n/#przyklad" data-link>Zobacz przykładową notatkę</a></div>'), dir);
   }
@@ -382,26 +403,28 @@
     var groups = {};
     notes.forEach(function (n) { var t = typeOf(n.type)[1]; (groups[t] = groups[t] || []).push(n); });
     var counts = Object.keys(groups).map(function (g) { return groups[g].length + " " + g.toLowerCase(); }).join(", ");
-    var cards = allCards(notes).length, qs = notes.reduce(function (a, n) { return a + (((n.content || {}).quiz) || []).length; }, 0);
+    var cards = c.kind === "m" ? cardsFor(c.subj).length : allCards(notes).length, qs = notes.reduce(function (a, n) { return a + (((n.content || {}).quiz) || []).length; }, 0);
     var saved = libHas("p", c.code);
     var lists = Object.keys(groups).map(function (g) {
       return '<div class="lec-h"><h2 class="d">' + g + "</h2><span>" + groups[g].length + '</span></div><div style="--k:' + P[0] + '">' + groups[g].map(function (n) {
         var cc = V.cardsOf(n.content || {}).length;
-        return '<a class="lec press" href="/p/' + c.code + "#n/" + n._id8 + '" data-link><span class="n">' + n._no + "</span><span><b>" + esc(n.topic || typeOf(n.type)[2]) + '</b><span class="meta">' +
+        return '<a class="lec press" href="' + noteHref(c, n) + '" data-link><span class="n">' + n._no + "</span><span><b>" + esc(n.topic || typeOf(n.type)[2]) + '</b><span class="meta">' +
           [dayShort(n.lesson_date), cc ? "fiszki " + cc : "", (n.content && n.content.quiz && n.content.quiz.length) ? "pytania " + n.content.quiz.length : ""].filter(Boolean).join(" · ") + '</span></span><span class="go">' + I.chev + "</span></a>";
       }).join("") + "</div>";
     }).join("");
     screen("pad web", openBar() +
-      topBar({ back: true, title: "Zeszyt" + (c.author ? " · <b>" + esc(c.author) + "</b>" : ""), right: '<button class="circ press" data-act="savesubject" aria-label="Zapisz w Zeszytach">' + bmIcon(saved) + "</button>" }) +
+      topBar({ back: true, title: "Zeszyt" + (c.author ? " · <b>" + esc(c.author) + "</b>" : ""), right: c.kind === "m" ? null : '<button class="circ press" data-act="savesubject" aria-label="Zapisz w Zeszytach">' + bmIcon(saved) + "</button>" }) +
       '<div class="nbhead" style="--k:' + P[0] + ";--img:url(/app/m/" + c.place + '.webp)"><div class="sp"></div><div class="art"></div>' +
       '<div class="tx"><h1 class="d">' + esc(c.subject) + '</h1><div class="sig" style="color:' + P[0] + ';margin-top:8px">' + P[1] + '</div><div class="mut small" style="margin-top:10px">' + plural(notes.length, "notatka", "notatki", "notatek") + (counts && Object.keys(groups).length > 1 ? " · " + counts : "") + "</div></div></div>" +
       '<div class="study2">' +
-      (cards ? '<a class="card press" href="/p/' + c.code + '#fiszki" data-link><b>' + cards + "</b><span>" + plural(cards, "fiszka", "fiszki", "fiszek").replace(/^\d+ /, "") + " z całego zeszytu · <em>Zacznij</em></span></a>" : "") +
-      (qs ? '<a class="card press" href="/p/' + c.code + '#quiz" data-link><b>' + Math.min(qs, 10) + "</b><span>pytań na sprawdzenie się · <em>Sprawdź się</em></span></a>" : "") +
-      "</div>" + lists +
+      (c.kind === "m" ? myExam(c) : "") + (cards ? '<a class="card press" href="' + subHref(c, "fiszki") + '" data-link><b>' + cards + "</b><span>" + plural(cards, "fiszka", "fiszki", "fiszek").replace(/^\d+ /, "") + " z całego zeszytu · <em>Zacznij</em></span></a>" : "") +
+      (qs ? '<a class="card press" href="' + subHref(c, "quiz") + '" data-link><b>' + Math.min(qs, 10) + "</b><span>pytań na sprawdzenie się · <em>Sprawdź się</em></span></a>" : "") +
+      "</div>" + lists + (c.kind === "m" ? '<div style="height:40px"></div>' :
       '<p class="pnote">' + I.ai + "<span>Nieoficjalne notatki z AI od kogoś z roku. Sprawdź z zajęciami i sylabusem.</span></p>" +
-      '<div class="nfoot"><span>Link działa do ' + until(c.expires_at) + '</span><a href="/zglos/#n=' + esc(c.code) + '">Zgłoś treść</a></div>', dir);
+      '<div class="nfoot"><span>Link działa do ' + until(c.expires_at) + '</span><a href="/zglos/#n=' + esc(c.code) + '">Zgłoś treść</a></div>'), dir);
   }
+  function noteHref(c, n, s) { return c.kind === "m" ? "/zeszyty/#z/" + (s || c.subj).id8 + "/n/" + n._id8 : "/p/" + c.code + "#n/" + n._id8; }
+  function subHref(c, what) { return c.kind === "m" || c.kind === "d" || (c.kind === "p" && c.note) ? c.base + "/" + what : c.kind === "p" ? "/p/" + c.code + "#" + what : c.base + "#" + what; }
   function bmIcon(on) { return on ? I.bm.replace('fill="none"', 'fill="#2A2A22"') : I.bm; }
 
   // ---------- notatka ----------
@@ -423,7 +446,7 @@
 
   function noteView(c, dir) {
     var n = c.note, co = n.content || {}, P = PLACES[c.place];
-    var cards = V.cardsOf(co).length, quiz = (co.quiz || []).length;
+    var cards = c.kind === "m" ? cardsFor(c.subj, n).length : V.cardsOf(co).length, quiz = (co.quiz || []).length;
     var t = typeOf(n.type);
     var cap = (n._no ? t[2] + " " + n._no + " z " + n._of : esc(c.subject)) + (n.lesson_date ? " · " + dayLong(n.lesson_date) : "");
     var concepts = (co.concepts || []).filter(function (k) { return k.important; }).concat((co.concepts || []).filter(function (k) { return !k.important; })).slice(0, 2);
@@ -432,21 +455,21 @@
     var nav2 = "";
     if (c.notes) {
       var i = c.notes.indexOf(n), older = c.notes[i + 1], newer = c.notes[i - 1];
-      nav2 = '<div class="nnav">' + (older ? '<a class="press" href="/p/' + c.code + "#n/" + older._id8 + '" data-link data-dir="back">‹ wcześniej<b>' + esc(older.topic || "") + "</b></a>" : "<span></span>") +
-        (newer ? '<a class="press nx" href="/p/' + c.code + "#n/" + newer._id8 + '" data-link>później ›<b>' + esc(newer.topic || "") + "</b></a>" : "<span></span>") + "</div>";
+      nav2 = '<div class="nnav">' + (older ? '<a class="press" href="' + noteHref(c, older) + '" data-link data-dir="back">‹ wcześniej<b>' + esc(older.topic || "") + "</b></a>" : "<span></span>") +
+        (newer ? '<a class="press nx" href="' + noteHref(c, newer) + '" data-link>później ›<b>' + esc(newer.topic || "") + "</b></a>" : "<span></span>") + "</div>";
     }
     var who = c.author ? mono(c.author, 24) + "<span>Notatka · <b>" + esc(c.author) + "</b></span>" : "<span>" + esc(c.subject) + "</span>";
     var s = screen("pad web", openBar() +
-      topBar({ back: true, stick: true, title: who, right: c.sample ? null : '<button class="circ press" data-act="' + (c.kind === "p" ? "savesubject" : "savenote") + '" aria-label="Zapisz w Zeszytach">' + bmIcon(saved) + "</button>" }) +
+      topBar({ back: true, stick: true, title: who, right: c.sample || c.kind === "m" || c.kind === "d" ? null : '<button class="circ press" data-act="' + (c.kind === "p" ? "savesubject" : "savenote") + '" aria-label="Zapisz w Zeszytach">' + bmIcon(saved) + "</button>" }) +
       '<div class="ncap" style="color:' + P[0] + '">' + cap + "</div>" +
       '<div class="nt">' + (n._no ? '<span class="d n" style="color:' + P[0] + '">' + n._no + "</span>" : "") + '<h1 class="d">' + esc(n.topic || c.subject) + "</h1></div>" +
-      ((quiz || cards) ? '<div class="nact">' + (quiz ? '<a class="pill m press" href="' + c.base + (c.kind === "p" ? "/quiz" : "#quiz") + '" data-link>' + I.quiz + "Sprawdź się · " + plural(Math.min(quiz, 10), "pytanie", "pytania", "pytań") + "</a>" : "") +
-        (cards ? '<a class="pill s press" href="' + c.base + (c.kind === "p" ? "/fiszki" : "#fiszki") + '" data-link>' + I.cards + "Fiszki " + cards + "</a>" : "") + "</div>" : "") +
+      ((quiz || cards) ? '<div class="nact">' + (quiz ? '<a class="pill m press" href="' + subHref(c, "quiz") + '" data-link>' + I.quiz + "Sprawdź się · " + plural(Math.min(quiz, 10), "pytanie", "pytania", "pytań") + "</a>" : "") +
+        (cards ? '<a class="pill s press" href="' + subHref(c, "fiszki") + '" data-link>' + I.cards + "Fiszki " + cards + "</a>" : "") + "</div>" : "") +
       (concepts.length ? '<div class="pair"><div class="cap">' + (concepts.length === 2 ? "Dwa pojęcia" : "Pojęcie") + "</div>" + concepts.map(function (k) { return '<div class="pi2"><h4>' + esc(k.term) + "</h4><p>" + esc(k.definition) + "</p></div>"; }).join("") + "</div>" : "") +
       (co.summary ? '<div class="card brief2"><div class="bh"><b>W skrócie</b><span class="ai" role="img" aria-label="Ułożone przez AI z tego, co padło na zajęciach">' + I.ai + "</span></div><p>" + esc(co.summary) + "</p></div>" : "") +
       '<div class="nb" id="nb" style="--k:' + P[0] + '"></div>' +
       '<img class="edge" src="/app/m/' + c.place + '.webp" alt="" loading="lazy">' + nav2 +
-      '<div class="nfoot"><span>' + (c.sample ? "Przykładowa notatka" : "Link działa do " + until(c.expires_at)) + "</span>" + (c.sample ? "" : '<a href="/zglos/#n=' + esc(c.code) + '">Zgłoś treść</a>') + "</div>", dir);
+      '<div class="nfoot"><span>' + (c.kind === "m" ? "Twoja notatka z EduNote" : c.kind === "d" ? "Notatka z Duo" : c.sample ? "Przykładowa notatka" : "Link działa do " + until(c.expires_at)) + "</span>" + (c.sample || c.kind === "m" || c.kind === "d" ? "" : '<a href="/zglos/#n=' + esc(c.code) + '">Zgłoś treść</a>') + "</div>", dir);
     var nb = $("#nb", s);
     // treść notatki z aplikacji, bez streszczenia (jest wyżej) i bez listy pojęć powtarzającej „Dwa pojęcia” (zostaje w Fiszkach)
     var body = Object.assign({}, co, { summary: "" });
@@ -466,7 +489,7 @@
   }
   function cardsScreen(c, cards, dir) {
     if (!cards.length) return lost("note");
-    var Q = cards.map(function (k) { return { q: k.front, a: k.back, from: k._from }; });
+    var Q = cards.map(function (k) { return { q: k.front, a: k.back, from: k._from, s: k._s }; });
     var total = Q.length, qi = 0, doneN = 0, first = 0, answered = false;
     var s = screen("pad web flexs", openBar() +
       '<div class="shd"><button class="circ press" data-back aria-label="Zamknij">' + I.close + '</button><div class="c"><b id="sTitle"></b><div class="dots2" id="sProg"></div></div><span style="width:44px"></span></div>' +
@@ -482,7 +505,7 @@
       var it = Q[qi], B = $("#sBody", s);
       if (!it) return end();
       prog();
-      var src = it.from ? '<a class="press" href="/p/' + c.code + "#n/" + it.from._id8 + '" data-link>' + I.note + "Pokaż w notatce</a>" : "";
+      var src = it.from && (c.kind === "p" || c.kind === "m") ? '<a class="press" href="' + noteHref(c, it.from, it.s) + '" data-link>' + I.note + "Pokaż w notatce</a>" : "";
       B.innerHTML = '<div class="fc" id="qc"><div class="fl">Pojęcie · co to znaczy?' + (it.again ? '<span class="tg2">wraca</span>' : "") + '</div><h2 class="ft">' + esc(it.q) + "</h2>" +
         '<div class="fy">' + I.pen + 'Twoja odpowiedź</div><textarea class="fla" rows="3" aria-label="Twoja odpowiedź"></textarea>' +
         '<div class="fans"><div class="fl">Odpowiedź</div><p>' + esc(it.a) + "</p>" + (src ? '<div class="fbt">' + src + "</div>" : "") + "</div>" +
@@ -608,6 +631,435 @@
     });
   }
 
+  // ---------- konto: Twoje zeszyty z Maca i iPada (te same dane co w aplikacji, przez synchronizację) ----------
+  var AU = window.eduAuth, SY = window.eduSync;
+  var ME = { m: null, uid: "", pulled: false, pulling: null, duo: null };
+  var PREF_PLACES = "7e5c0001-0000-4000-8000-000000000005", PREF_PARITY = "7e5c0001-0000-4000-8000-000000000001";
+  function signedIn() { return !!(AU && AU.peek()); }
+  function isoDay(dt) { return dt ? dt.getFullYear() + "-" + ("0" + (dt.getMonth() + 1)).slice(-2) + "-" + ("0" + dt.getDate()).slice(-2) : ""; }
+  function short8(id) { return String(id || "").replace(/-/g, "").slice(0, 8).toLowerCase(); }
+  function hm(min) { return Math.floor(min / 60) + ":" + ("0" + (min % 60)).slice(-2); }
+  function dayStart(x) { var t = new Date(x); t.setHours(0, 0, 0, 0); return t; }
+  function daysTo(dt) { return Math.round((dayStart(dt) - dayStart(new Date())) / 864e5); }
+  function inDays(n) { return n <= 0 ? "dziś" : n === 1 ? "jutro" : "za " + n + " dni"; }
+  function typeKey(t) {
+    t = String(t || "").toLowerCase();
+    if (/wyk/.test(t)) return "wykład"; if (/ćw|cw|konw/.test(t)) return "ćwiczenia"; if (/lab/.test(t)) return "laboratorium"; if (/sem|lekt/.test(t)) return "seminarium";
+    return t;
+  }
+
+  // Model z synchronizacji → przedmioty z notatkami, kolokwia, plan i fiszki, w kształcie, który rysują ekrany linków
+  function build(m) {
+    var assigned = {}, a = (m.prefs[PREF_PLACES] || {}).assigned || {};
+    Object.keys(a).forEach(function (k) { assigned[k.toLowerCase()] = a[k]; });
+    var subs = Object.keys(m.subjects).map(function (id) { return m.subjects[id]; }).sort(function (x, y) { return (x.sortIndex || 0) - (y.sortIndex || 0) || String(x.name).localeCompare(String(y.name), "pl"); });
+    var taken = {}, byId = {};
+    subs.forEach(function (s) { var p = assigned[s.id]; if (PLACES[p]) taken[p] = 1; });
+    var out = subs.map(function (s) {
+      var p = assigned[s.id]; if (!PLACES[p]) p = placeFor(s.name, taken);
+      var x = { id: s.id, id8: short8(s.id), name: String(s.name || "Przedmiot").trim(), place: p, notes: [], cards: [] };
+      byId[s.id] = x; return x;
+    });
+    Object.keys(m.notes).forEach(function (id) {
+      var n = m.notes[id], s = n.subjectID && byId[n.subjectID];
+      if (!s) return;
+      var dt = SY.date(n.date);
+      s.notes.push({ id: n.id, topic: String(n.topic || "").trim(), type: typeKey(n.lessonType), lesson_date: isoDay(dt), at: dt ? dt.getTime() + (n.startMinute || 0) * 6e4 : 0, raw: n });
+    });
+    out.forEach(function (s) {
+      s.notes.sort(function (x, y) { return y.at - x.at; });
+      s.notes.forEach(function (n) { n.content = SY.noteContent(n.raw, m); });
+      subjectNotes(s).forEach(function () {});
+    });
+    var now = Date.now();
+    Object.keys(m.cards).forEach(function (id) {
+      var c = m.cards[id], s = c.subjectID && byId[c.subjectID];
+      if (!s || !c.front || !c.back || c.image) return;
+      var due = SY.date(c.due);
+      s.cards.push({ front: String(c.front).replace(/\{\{c\d+::([^}:]*)(::[^}]*)?\}\}/g, "$1"), back: c.back, due: due ? due.getTime() : 0, isDue: !due || due.getTime() <= now + 864e5 / 2, from: c.sourceNoteID });
+    });
+    var exams = Object.keys(m.exams).map(function (id) { var e = m.exams[id], dt = SY.date(e.date); return { id: e.id, title: String(e.title || "Kolokwium").trim(), subject: byId[e.subjectID], date: dt, noteIDs: (e.noteIDs || []).map(function (x) { return String(x).toLowerCase(); }) }; })
+      .filter(function (e) { return e.subject && e.date && daysTo(e.date) >= 0; }).sort(function (x, y) { return x.date - y.date; });
+    var slots = Object.keys(m.slots).map(function (id) { var x = m.slots[id]; return Object.assign({}, x, { subject: byId[x.subjectID] }); }).filter(function (x) { return x.subject; });
+    return { subjects: out, byId: byId, exams: exams, slots: slots, parity: m.prefs[PREF_PARITY] || null, name: m.personName || "" };
+  }
+  // najbliższe kolokwium z tego przedmiotu, ciemna karta jak w Nauce
+  function myExam(c) {
+    var ex = ME.m && ME.m.exams.filter(function (e) { return e.subject === c.subj; })[0];
+    if (!ex) return "";
+    return '<a class="exam press" href="' + c.base + '/fiszki" data-link style="margin:0 0 12px"><div><div class="k">' + esc(ex.title.toUpperCase()) + " " + inDays(daysTo(ex.date)).toUpperCase() + "</div><b>" + ex.date.getDate() + " " + MONTHS[ex.date.getMonth()] + '</b></div><span class="pill y">Ucz się</span></a>';
+  }
+  function noteBy(s, id8) { return s && s.notes.filter(function (n) { return n._id8 === id8; })[0]; }
+  function subjBy(id8) { return ME.m && ME.m.subjects.filter(function (s) { return s.id8 === id8; })[0]; }
+
+  // zajęcia danego dnia z planu: dzień tygodnia (ISO), tydzień parzysty/nieparzysty, „tylko w dniach”, od–do
+  function slotsOn(day) {
+    if (!ME.m) return [];
+    var wd = (day.getDay() + 6) % 7 + 1, d0 = dayStart(day).getTime(), par = ME.m.parity, even = null;
+    if (par && typeof par.referenceMonday === "number") {
+      var ref = dayStart(SY.date(par.referenceMonday)).getTime(), mon = d0 - (wd - 1) * 864e5;
+      var weeks = Math.round((mon - ref) / (7 * 864e5));
+      even = (Math.abs(weeks) % 2 === 0) === !!par.referenceIsEven;
+    }
+    return ME.m.slots.filter(function (x) {
+      if (x.onlyDates && x.onlyDates.length) return x.onlyDates.some(function (o) { return dayStart(SY.date(o)).getTime() === d0; });
+      if (x.weekday !== wd) return false;
+      if (x.validFrom && dayStart(SY.date(x.validFrom)).getTime() > d0) return false;
+      if (x.validUntil && dayStart(SY.date(x.validUntil)).getTime() < d0) return false;
+      if (even !== null && x.parityRaw === "even" && !even) return false;
+      if (even !== null && x.parityRaw === "odd" && even) return false;
+      return true;
+    }).sort(function (x, y) { return x.startMinute - y.startMinute; });
+  }
+
+  function myData() {
+    if (!signedIn() || !SY) return Promise.resolve(null);
+    if (ME.m) return Promise.resolve(ME.m);
+    return AU.session().then(function (s) {
+      if (!s) return null;
+      ME.uid = s.user.id;
+      return SY.model(ME.uid).then(function (m) {
+        if (Object.keys(m.subjects).length) { ME.m = build(m); setTimeout(refresh, 400); return ME.m; }
+        return SY.pull(AU.client(), ME.uid).then(function () { ME.pulled = true; return SY.model(ME.uid); }).then(function (m2) { ME.m = build(m2); return ME.m; });
+      });
+    });
+  }
+  // w tle: to, co doszło na Macu i iPadzie od ostatniego otwarcia
+  function refresh() {
+    if (ME.pulled || ME.pulling) return;
+    ME.pulling = SY.pull(AU.client(), ME.uid).then(function (n) {
+      ME.pulled = true; ME.pulling = null;
+      if (!n) return;
+      return SY.model(ME.uid).then(function (m) { ME.m = build(m); var r = parse(location); if (r.page === "tab" || r.page === "mine") render(null, window.scrollY); });
+    }).catch(function () { ME.pulling = null; });
+  }
+
+  // ---------- pasek kart: Zeszyty, Dziś, Nauka, Duo ----------
+  var TABS = [["zeszyty", "Zeszyty", '<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 3.5h9.5a2 2 0 012 2V17H6.5a2 2 0 01-2-2z"/><path d="M4.5 15a2 2 0 012-2H16"/></svg>'],
+    ["dzis", "Dziś", '<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10" cy="10" r="3.4"/><path d="M10 2.2v1.8M10 16v1.8M2.2 10H4M16 10h1.8M4.5 4.5l1.3 1.3M14.2 14.2l1.3 1.3M4.5 15.5l1.3-1.3M14.2 5.8l1.3-1.3"/></svg>'],
+    ["nauka", "Nauka", '<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="6.5" width="11" height="10.5" rx="2.5"/><path d="M7 3.5h7.5A2.5 2.5 0 0117 6v7.5"/></svg>'],
+    ["duo", "Duo", '<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="7.5" cy="7" r="2.8"/><circle cx="14" cy="8" r="2.3"/><path d="M2.8 16.5c.5-3 2.4-4.6 4.7-4.6s4.2 1.6 4.7 4.6M12.6 12.2c2.4-.3 4.2 1.2 4.6 4.3"/></svg>']];
+  var tabsEl = null;
+  function tabBar(on) {
+    if (!tabsEl) {
+      tabsEl = document.createElement("nav");
+      tabsEl.className = "tabs"; tabsEl.setAttribute("aria-label", "Karty");
+      tabsEl.innerHTML = '<span class="capsule"></span>' + TABS.map(function (t) { return '<a href="/zeszyty/' + (t[0] === "zeszyty" ? "" : "#" + t[0]) + '" data-link data-dir="tab" data-tab="' + t[0] + '">' + t[2] + t[1] + "</a>"; }).join("");
+      document.body.appendChild(tabsEl);
+    }
+    tabsEl.classList.toggle("on", !!on);
+    document.body.classList.toggle("has-tabs", !!on);
+    if (!on) return;
+    var b = tabsEl.querySelector('[data-tab="' + on + '"]'), cap = tabsEl.querySelector(".capsule");
+    $$("a", tabsEl).forEach(function (x) { x.classList.toggle("on", x === b); });
+    requestAnimationFrame(function () { cap.style.left = b.offsetLeft + "px"; cap.style.width = b.offsetWidth + "px"; });
+  }
+  var SEARCH = '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#2A2A22" stroke-width="1.9" stroke-linecap="round"><circle cx="7.8" cy="7.8" r="5.3"/><path d="M11.8 11.8l4 4"/></svg>';
+  function tabTop() {
+    var who = AU && AU.peek();
+    return '<div class="top"><img src="/app/m/logo.svg" alt="EduNote" style="height:28px;margin-left:-6px"><span style="display:flex;gap:10px">' +
+      (who ? '<a class="circ press" href="/zeszyty/#szukaj" data-link aria-label="Szukaj">' + SEARCH + "</a>" : "") +
+      (who ? '<a class="circ press" href="/zeszyty/#ja" data-link aria-label="Twoje konto">' + mono(ME.m && ME.m.name || who.name || who.email || "?", 26) + "</a>" : (standalone() ? "" : '<a class="pill w sm press" href="/" data-link>O EduNote</a>')) + "</span></div>";
+  }
+  function h1(t, sub) { return '<h1 class="d" style="font-size:32px;margin-top:6px">' + t + "</h1>" + (sub ? '<div class="mut small" style="margin-top:6px">' + sub + "</div>" : ""); }
+
+  function tabScreen(r, dir) {
+    tabBar(r.tab);
+    var tdir = dir === "tab" ? "fade" : dir;
+    if (!signedIn()) {
+      if (r.tab === "zeszyty") return shelfScreen(tdir, true);
+      return loginCard(r.tab, tdir);
+    }
+    if (!ME.m) screen("pad", tabTop() + '<div class="sk" style="height:34px;width:50%;margin-top:14px"></div><div class="grid2" style="margin-top:22px"><div class="sk" style="height:220px"></div><div class="sk" style="height:220px"></div><div class="sk" style="height:220px"></div><div class="sk" style="height:220px"></div></div>');
+    return myData().then(function (m) {
+      if (!m) return loginCard(r.tab, tdir);
+      if (r.tab === "dzis") return dzisScreen(m, tdir);
+      if (r.tab === "nauka") return naukaScreen(m, tdir);
+      if (r.tab === "duo") return duoScreen(m, tdir);
+      return myShelf(m, tdir);
+    }).catch(function () { lost("net"); });
+  }
+
+  // gość: Dziś, Nauka i Duo pokazują, co da logowanie (jedno zdanie) i od razu przyciski
+  function loginCard(tab, dir) {
+    var t = { dzis: ["Dziś", "Twoje zajęcia, kolokwia i fiszki na dziś"], nauka: ["Nauka", "Fiszki i zaliczenia z Twoich notatek"], duo: ["Duo", "Notatki osób, z którymi się uczysz"] }[tab] || ["Zeszyty", ""];
+    screen("pad", tabTop() + h1(t[0], t[1]) + '<div class="lcard" style="margin-top:22px">' + loginButtons() + "</div>", dir);
+    wireLogin();
+  }
+
+  // ---------- logowanie: Apple, Google, kod z e-maila (te same konta co na Macu i iPadzie) ----------
+  function loginButtons() {
+    // Apple i Google przyjmują logowanie tylko z edunote.pl (adres podglądu zostaje przy kodzie z e-maila)
+    var inapp = AU && AU.inApp() || /\.pages\.dev$/.test(location.hostname);
+    return (inapp ? "" : '<button class="lbtn apl press" data-act="apple">' + I.apple.replace(/fill="[^"]*"/, 'fill="#fff"') + "Kontynuuj, używając konta Apple</button>" +
+      '<div class="gglhost" id="ggl"><button class="lbtn ggl press" data-act="googlewait"><img src="/app/m/google.svg" width="18" height="18" alt="">Kontynuuj z Google</button></div>' +
+      '<div class="albo"><span>albo</span></div>') +
+      '<form id="lform" autocomplete="on"><input class="lmail" id="lmail" type="email" inputmode="email" placeholder="Twój e-mail, np. ze studiów" autocomplete="email" required>' +
+      '<input class="lmail lcode" id="lcode" inputmode="numeric" autocomplete="one-time-code" placeholder="Kod z e-maila" maxlength="8" hidden>' +
+      '<button class="lsend press" id="lsend" type="submit">Wyślij kod na e-mail</button></form><p class="lerr" id="lerr" role="alert"></p>' +
+      '<p class="terms">Logując się, akceptujesz <a href="/regulamin/">regulamin</a> i&nbsp;<a href="/prywatnosc/">politykę prywatności</a>.</p>';
+  }
+  function loginScreen(dir) {
+    tabBar(null);
+    if (signedIn()) { replaceTo("/zeszyty/", "fade"); return; }
+    screen("lgs", '<div class="lg"><div class="top pad"><button class="circ press" data-back aria-label="Zamknij">' + I.close + '</button><span></span><span style="width:44px"></span></div>' +
+      '<div class="lgc pad"><div class="lgmark"><img src="/app/m/logo.svg" alt="EduNote"></div><h1 class="d lgh">Zaloguj się,<br>ucz się dalej</h1><p class="mut lgp">Twoje zeszyty z Maca i iPada, fiszki i Duo na telefonie.</p>' +
+      '<div class="lcard">' + loginButtons() + '</div></div><div class="lart" aria-hidden="true"></div></div>', dir || "up");
+    wireLogin();
+  }
+  function wireLogin() {
+    var f = $("#lform"), mail = $("#lmail"), code = $("#lcode"), btn = $("#lsend"), err = $("#lerr"), sent = "";
+    if (!f) return;
+    function fail(e) { err.textContent = (e && e.message) || "Nie udało się. Spróbuj jeszcze raz."; btn.disabled = false; btn.classList.add("on"); }
+    mail.addEventListener("input", function () { btn.classList.toggle("on", /.+@.+\..+/.test(mail.value)); });
+    f.addEventListener("submit", function (e) {
+      e.preventDefault(); err.textContent = "";
+      if (!sent) {
+        if (!/.+@.+\..+/.test(mail.value)) { err.textContent = "Wpisz e-mail."; return; }
+        btn.disabled = true; btn.textContent = "Wysyłam…";
+        AU.sendCode(mail.value.trim()).then(function () {
+          sent = mail.value.trim(); mail.hidden = true; code.hidden = false; code.focus();
+          btn.disabled = false; btn.textContent = "Zaloguj się"; btn.classList.add("on");
+          err.textContent = ""; $(".albo") && ($(".albo").nextSibling, 0);
+          toast("Kod wysłany na " + sent);
+        }, function (e2) { btn.textContent = "Wyślij kod na e-mail"; fail(e2); });
+      } else {
+        code.value = code.value.replace(/[\s-]/g, "");
+        if (!/^\d{6}$/.test(code.value)) { err.textContent = "Wpisz kod z e-maila."; return; }
+        btn.disabled = true; btn.textContent = "Loguję…";
+        AU.ready().then(function () { return AU.verifyCode(sent, code.value.trim()); }).then(signedInDone, function (e2) { btn.textContent = "Zaloguj się"; fail(e2); });
+      }
+    });
+    if (!AU || AU.inApp()) return;
+    AU.ready().then(function () {
+      AU.prepareApple(location.origin + "/zaloguj/").catch(function () {});
+      var host = $("#ggl");
+      if (host) AU.mountGoogle(host, { onDone: function (e, s) { if (e) fail(e); else signedInDone(s); } }).then(function (ok) { if (ok) host.classList.add("live"); }).catch(function () {});
+    });
+  }
+  function signedInDone() {
+    ME.m = null; ME.pulled = false;
+    toast("Zalogowano. Wczytuję Twoje zeszyty…");
+    replaceTo("/zeszyty/", "fade");
+  }
+
+  // ---------- Zeszyty (zalogowany) ----------
+  function myShelf(m, dir) {
+    var subs = m.subjects.filter(function (s) { return s.notes.length; }).concat(m.subjects.filter(function (s) { return !s.notes.length; }));
+    var saved = lib().items.filter(function (it) { return !it.hidden && (it.kind === "p" || it.kind === "u" || it.kind === "n"); });
+    var taken = {};
+    var friends = saved.map(function (it) {
+      var subject = it.subject || it.nickname || "Zeszyt", place = it.place || placeFor(subject, taken);
+      var href = it.kind === "u" ? "/u/#" + it.code : "/" + it.kind + "/" + it.code;
+      return '<a class="press" href="' + href + '" data-link>' + (it.kind === "u" ? '<div class="cv" style="--s:.64;--k:#6A3357;display:grid;place-items:center">' + mono(subject, 80) + "</div>" : cover(subject, place, 0.64)) +
+        '<div class="cnt">' + esc(it.kind === "u" ? "profil" : it.author ? "od " + it.author : it.topic || "") + "</div></a>";
+    }).join("");
+    screen("pad", tabTop() + h1("Zeszyty", subs.length ? "Z Twojego planu · " + plural(subs.length, "przedmiot", "przedmioty", "przedmiotów") : "") +
+      (subs.length ? '<div class="grid2 mine">' + subs.map(function (s) {
+        return '<a class="press" href="/zeszyty/#z/' + s.id8 + '" data-link>' + cover(s.name, s.place, 0.7, s.notes.length ? '<span class="mchip">' + s.notes.length + "</span>" : "") + "</a>";
+      }).join("") + "</div>"
+        : '<div class="emptyz">' + cover("Twój pierwszy zeszyt", "paris", 0.7) + "<p>Zeszyty pojawią się tu same, gdy zanotujesz zajęcia w EduNote na Macu albo iPadzie.</p></div>") +
+      (friends ? '<div class="sec"><h2 class="d">Od znajomych</h2></div><div class="car">' + friends + "</div>" : ""), dir);
+  }
+
+  // ---------- mój zeszyt, notatka, fiszki, quiz ----------
+  function mineScreen(r, dir) {
+    tabBar(null);
+    if (!signedIn()) { replaceTo("/zeszyty/#zaloguj", "up"); return; }
+    if (!ME.m) loading();
+    return myData().then(function (m) {
+      if (!m) return lost("subject");
+      var s = subjBy(r.sid);
+      if (!s) return lost("subject");
+      var base = "/zeszyty/#z/" + s.id8;
+      var ctx = { kind: "m", subject: s.name, place: s.place, notes: s.notes, base: base, subj: s };
+      var mm = /^n\/([0-9a-f]{8})(?:\/(fiszki|quiz))?$/.exec(r.sub || "");
+      if (mm) {
+        var n = noteBy(s, mm[1]);
+        if (!n) return lost("note");
+        var c2 = Object.assign({}, ctx, { note: n, base: base + "/n/" + mm[1] });
+        if (mm[2] === "fiszki") return cardsScreen(c2, cardsFor(s, n), dir);
+        if (mm[2] === "quiz") return quizScreen(c2, (n.content || {}).quiz || [], dir);
+        return noteView(c2, dir);
+      }
+      if (r.sub === "fiszki") return cardsScreen(ctx, cardsFor(s), dir);
+      if (r.sub === "quiz") return quizScreen(ctx, allQuiz(s.notes), dir);
+      return subjectView(ctx, dir);
+    }).catch(function () { lost("net"); });
+  }
+  // fiszki z aplikacji (te same, które powtarzasz na Macu i iPadzie); bez nich z notatek
+  function cardsFor(s, n) {
+    var own = s.cards.filter(function (c) { return !n || c.from === String(n.id).toLowerCase(); });
+    if (own.length) {
+      var byId = {}; s.notes.forEach(function (x) { byId[String(x.id).toLowerCase()] = x; });
+      return own.sort(function (a, b) { return (b.isDue - a.isDue) || (a.due - b.due); }).map(function (c) { return { front: c.front, back: c.back, _from: byId[c.from] }; });
+    }
+    return n ? V.cardsOf(n.content || {}) : allCards(s.notes);
+  }
+  function dueCards(m, subj) {
+    var out = [];
+    m.subjects.forEach(function (s) {
+      if (subj && s !== subj) return;
+      var byId = {}; s.notes.forEach(function (x) { byId[String(x.id).toLowerCase()] = x; });
+      s.cards.forEach(function (c) { if (c.isDue) out.push({ front: c.front, back: c.back, _from: byId[c.from], _s: s, due: c.due }); });
+    });
+    return out.sort(function (a, b) { return a.due - b.due; });
+  }
+
+  // ---------- Dziś ----------
+  function dzisScreen(m, dir) {
+    var now = new Date(), mins = now.getHours() * 60 + now.getMinutes();
+    var today = slotsOn(now), ex = m.exams[0];
+    var next = today.filter(function (x) { return x.endMinute > mins; })[0];
+    var nextSubj = next ? next.subject : (function () { for (var i = 1; i < 8; i++) { var d2 = new Date(now.getTime() + i * 864e5), l = slotsOn(d2); if (l.length) return l[0].subject; } return ex ? ex.subject : m.subjects[0]; })();
+    var subLine = [today.length ? plural(today.length, "zajęcia", "zajęcia", "zajęć") : "Dziś bez zajęć", ex ? ex.title.toLowerCase() + " " + inDays(daysTo(ex.date)) : ""].filter(Boolean).join(" · ");
+    var plan = today.length ? '<div class="rail" style="margin-top:18px">' + today.map(function (x) {
+      var done = x.endMinute <= mins, isNow = x === next, k = PLACES[x.subject.place][0];
+      var last = x.subject.notes[0], when = x.startMinute > mins ? (x.startMinute - mins <= 90 ? "za " + plural(x.startMinute - mins, "minutę", "minuty", "minut") : "") : (done ? "" : "trwa");
+      var t = typeOf(typeKey(x.lessonType));
+      return '<div class="tcol"><div class="tax' + (done ? " done" : "") + '"><i class="' + (done ? "" : "o") + '"></i>' + hm(x.startMinute) + (isNow && x.startMinute <= mins ? "<em>teraz</em>" : "") + '<span class="ln' + (done ? "" : " dash") + '"></span></div>' +
+        '<a class="slot press' + (done ? " done" : isNow ? " now" : "") + '" href="/zeszyty/#z/' + x.subject.id8 + '" data-link><div class="' + (done ? "s" : "h") + '"><span class="stk" style="background:' + k + '"></span>' + esc(x.subject.name) + "</div>" +
+        '<div class="s">' + [t[0] !== "inne" ? t[0] : x.lessonType, x.room, done ? "skończone" : when].filter(Boolean).map(esc).join(" · ") + "</div>" +
+        (isNow && last ? '<span class="pill m sm" style="margin-top:12px;height:34px">' + esc(typeOf(last.type)[2] + " " + last._no) + "</span>" : "") + "</a></div>";
+    }).join("") + "</div>" : "";
+    var exCard = "";
+    if (ex) {
+      var scope = ex.subject.notes.filter(function (n) { return !ex.noteIDs.length || ex.noteIDs.indexOf(String(n.id).toLowerCase()) >= 0; });
+      var cards = dueCards(m, ex.subject).length || cardsFor(ex.subject).length;
+      exCard = '<div class="card exd"><a class="exh press" href="/zeszyty/#z/' + ex.subject.id8 + '" data-link><span class="k">' + esc(ex.title) + " · " + dayLong(isoDay(ex.date)) + '</span><span class="r"><b>' + esc(ex.subject.name) + '</b><span class="mut small">' + inDays(daysTo(ex.date)) + "</span></span>" +
+        '<span class="sq">' + scope.slice(0, 6).map(function () { return "<i></i>"; }).join("") + "<span>" + plural(scope.length, "notatka", "notatki", "notatek") + " w zakresie</span></span></a>" +
+        (scope[0] ? '<a class="dlis press" href="/zeszyty/#z/' + ex.subject.id8 + "/n/" + scope[0]._id8 + '" data-link><span>Ostatnio: ' + esc(scope[0].topic || typeOf(scope[0].type)[2]) + '</span><span class="go">Czytaj ›</span></a>' : "") +
+        (cards ? '<a class="dlis press" href="/zeszyty/#z/' + ex.subject.id8 + '/fiszki" data-link><span>' + plural(cards, "fiszka", "fiszki", "fiszek") + " z tego przedmiotu</span><span class=\"go\">Ucz się ›</span></a>" : "") + "</div>";
+    }
+    var due = dueCards(m), dueSubj = {}, seenT = {}, chips = due.filter(function (c) { var k = SY.fold(c.front); if (seenT[k]) return false; seenT[k] = 1; return true; }); due.forEach(function (c) { dueSubj[c._s.id] = c._s; });
+    var dsn = Object.keys(dueSubj).map(function (k) { return dueSubj[k]; });
+    var fc = due.length ? '<a class="card dfc press" href="/zeszyty/#fiszki" data-link><span class="dfh"><b>' + plural(due.length, "fiszka", "fiszki", "fiszek") + " na dziś" + (dsn.length === 1 ? " z " + esc(shortName(dsn[0].name)) : "") + '</b><span class="mut small">' + Math.max(1, Math.round(due.length * 0.25)) + " min</span></span>" +
+      '<span class="dch">' + chips.slice(0, 4).map(function (c) { return "<i>" + esc(trimTerm(c.front)) + "</i>"; }).join("") + (chips.length > 4 ? "<i>+" + (chips.length - 4) + "</i>" : "") + "</span>" +
+      '<span class="dff"><span class="mut small">' + (dsn.length > 1 ? "z " + plural(dsn.length, "przedmiotu", "przedmiotów", "przedmiotów") : "Wracają, kiedy przychodzi pora") + '</span><span class="pill m sm">Zacznij</span></span></a>' : "";
+    var recent = [];
+    m.subjects.forEach(function (s) { s.notes.slice(0, 3).forEach(function (n) { recent.push({ s: s, n: n }); }); });
+    recent.sort(function (a, b) { return b.n.at - a.n.at; });
+    var rec = recent.slice(0, 3).map(function (x) {
+      return '<a class="fr press" href="/zeszyty/#z/' + x.s.id8 + "/n/" + x.n._id8 + '" data-link><span class="stk2" style="background:' + PLACES[x.s.place][0] + '"></span><span style="flex:1;min-width:0"><b>' + esc(x.n.topic || typeOf(x.n.type)[2]) + '</b><div class="s">' + esc(x.s.name) + ", " + esc(typeOf(x.n.type)[2].toLowerCase() + " " + x.n._no) + '</div></span><span class="mut small">' + esc(dayShort(x.n.lesson_date)) + "</span></a>";
+    }).join("");
+    var art = nextSubj ? nextSubj.place : "paris", kol = { paris: 1, giza: 1, rome: 1, london: 1, athens: 1 }[art] ? art + "-kolor" : art;
+    var title = DAYS[now.getDay()].charAt(0).toUpperCase() + DAYS[now.getDay()].slice(1) + ", " + now.getDate() + "&nbsp;" + MONTHS[now.getMonth()];
+    screen("pad dzis", tabTop() + h1(title, subLine) + plan + exCard + fc + (rec ? '<div class="sec"><h2 class="d">Ostatnie notatki</h2></div>' + rec : "") +
+      '<img class="edge dbg" src="/app/m/' + kol + '.webp" alt="">', dir);
+  }
+  function shortName(n) { n = String(n || ""); return n.length > 14 ? n.split(/\s+/)[0].toLowerCase().slice(0, 12) : n.toLowerCase(); }
+  function trimTerm(t) { t = String(t || "").replace(/\s+/g, " ").trim(); return t.length > 22 ? t.slice(0, 20) + "…" : t; }
+
+  // ---------- Nauka ----------
+  function naukaScreen(m, dir) {
+    var ex = m.exams[0], due = dueCards(m), subjN = {};
+    due.forEach(function (c) { subjN[c._s.id] = 1; });
+    var head = ex ? '<a class="exam press" href="/zeszyty/#z/' + ex.subject.id8 + '/fiszki" data-link style="margin-top:18px"><div><div class="k">' + esc(ex.title.toUpperCase()) + " " + inDays(daysTo(ex.date)).toUpperCase() + "</div><b>" + esc(ex.subject.name) + '</b><div class="sq"><span>' + dayLong(isoDay(ex.date)) + '</span></div></div><span class="pill y">Ucz się</span></a>' : "";
+    var rev = '<div class="card rev"><div><div class="mut small">Fiszki na dziś</div><div><span class="d big">' + due.length + '</span> <span style="font-weight:600">' + plural(due.length, "fiszka", "fiszki", "fiszek").replace(/^\d+ /, "") + '</span></div><div class="mut small">' + (due.length ? "z " + plural(Object.keys(subjN).length, "przedmiotu", "przedmiotów", "przedmiotów") : "Na dziś wszystko powtórzone") + "</div></div>" +
+      (due.length ? '<a class="pill m press" href="/zeszyty/#fiszki" data-link style="margin-left:auto">Zacznij</a>' : "") + "</div>";
+    var zal = m.exams.slice(0, 8).map(function (e) {
+      return '<a class="zrow press" href="/zeszyty/#z/' + e.subject.id8 + '" data-link><span style="flex:1"><b>' + esc(e.subject.name) + '</b><div class="mut small">' + esc(e.title.toLowerCase()) + " · " + e.date.getDate() + " " + MONTHS[e.date.getMonth()] + " · " + inDays(daysTo(e.date)) + "</div></span>" + I.chev + "</a>";
+    }).join("");
+    var subjCards = m.subjects.filter(function (s) { return cardsFor(s).length; }).slice(0, 8).map(function (s) {
+      return '<a class="press" href="/zeszyty/#z/' + s.id8 + '/fiszki" data-link>' + cover(s.name, s.place, 0.5) + '<div class="cnt">' + plural(cardsFor(s).length, "fiszka", "fiszki", "fiszek") + "</div></a>";
+    }).join("");
+    screen("pad", tabTop() + h1("Nauka") + head + rev +
+      (subjCards ? '<div class="sec"><h2 class="d">Fiszki z zeszytów</h2></div><div class="car">' + subjCards + "</div>" : "") +
+      (zal ? '<div class="sec" style="margin-top:20px"><h2 class="d">Zaliczenia</h2></div><div class="card" style="padding:4px 16px">' + zal + "</div>" : ""), dir);
+  }
+  function dueScreen(dir) {
+    tabBar(null);
+    if (!signedIn()) { replaceTo("/zeszyty/#zaloguj", "up"); return; }
+    return myData().then(function (m) {
+      var due = dueCards(m), first = due[0] && due[0]._s;
+      if (!due.length) { toast("Na dziś wszystko powtórzone"); replaceTo("/zeszyty/#nauka", "back"); return; }
+      return cardsScreen({ kind: "m", subject: "Fiszki na dziś", place: first.place, base: "/zeszyty/#fiszki" }, due, dir);
+    });
+  }
+
+  // ---------- Duo: osoby, z którymi się uczysz (te same pary co na Macu i iPadzie) ----------
+  function duoData() {
+    if (ME.duo) return Promise.resolve(ME.duo);
+    var c = AU.client();
+    return Promise.all([c.rpc("duo_pairs"), c.rpc("duo_partner_notes", { p_limit: 30 })]).then(function (r) {
+      ME.duo = { pairs: (r[0] && r[0].data) || [], notes: (r[1] && r[1].data) || [] };
+      return ME.duo;
+    });
+  }
+  function duoScreen(m, dir) {
+    screen("pad", tabTop() + h1("Duo") + '<div class="sk" style="height:84px;margin-top:20px"></div><div class="sk" style="height:120px;margin-top:14px"></div>', dir);
+    return duoData().then(function (du) {
+      var ppl = '<button class="pp add press" data-act="invite"><span class="av" style="font-size:26px;font-weight:400">+</span><span>Zaproś</span></button>' +
+        du.pairs.map(function (p) { return '<span class="pp"><span class="av">' + mono(p.name || "?", 52) + "</span><span>" + esc(String(p.name || "").split(" ")[0]) + "</span></span>"; }).join("");
+      var lastDay = "";
+      var feed = du.notes.slice(0, 30).map(function (n) {
+        var day = String(n.date || n.ready_at || "").slice(0, 10), sep = "";
+        if (day && day !== lastDay) { lastDay = day; var dd = daysTo(d(day) || new Date()); sep = '<div class="day">' + (dd === 0 ? "dziś" : dd === -1 ? "wczoraj" : dayLong(day)) + "</div>"; }
+        return sep + '<a class="dpost press" href="/zeszyty/#duo/n/' + esc(n.id) + '" data-link>' + mono(n.owner_name || "?", 40) + '<span class="dpb"><span class="dpw"><b>' + esc(String(n.owner_name || "").split(" ")[0]) + "</b> " + (n.start_minute ? hm(n.start_minute) : "") + '</span><span class="dps"><i style="background:' + PLACES[placeFor(n.subject_name || "", {})][0] + '"></i>' + esc(n.subject_name || "") + (n.lesson_type ? " · " + esc(n.lesson_type) : "") + "</span>" +
+          '<b class="d dpt">' + esc(n.topic || "Notatka z zajęć") + "</b>" + (n.summary ? '<span class="dpx">' + esc(String(n.summary).slice(0, 160)) + "</span>" : "") + "</span></a>";
+      }).join("");
+      screen("pad", tabTop() + h1("Duo") + '<div class="ppl">' + ppl + "</div>" +
+        (feed || '<div class="emptyz"><p>' + (du.pairs.length ? "Gdy ktoś z Duo zanotuje zajęcia, notatka pojawi się tutaj." : "Duo to osoba z roku, z którą wymieniasz się notatkami. Zaproś kogoś, a jej notatki będą tutaj.") + "</p></div>"), null);
+    }).catch(function () { lost("net"); });
+  }
+  function duoNote(id, sub, dir) {
+    tabBar(null);
+    loading();
+    return AU.ready().then(function () { return AU.client().rpc("duo_partner_note", { p_note: id }); }).then(function (r) {
+      var n = r && r.data;
+      if (!n) return lost("note");
+      var co = { summary: "", sections: [], concepts: [], exam: [], questions: [], homework: [], own: [], quiz: [], cards: [], images: [], boards: [], transcripts: [], figures: [] };
+      (n.blocks || []).forEach(function (b) {
+        var t = String(b.text || "").trim(), i = t.indexOf("\n");
+        if (!t) return;
+        if (b.role === "summary") co.summary = [co.summary, t].filter(Boolean).join(" ");
+        else if (b.role === "section") co.sections.push({ heading: (i < 0 ? t : t.slice(0, i)).trim(), body: i < 0 ? "" : t.slice(i + 1).trim() });
+        else if (b.role === "concepts") t.split("\n").slice(1).forEach(function (l) { var j = l.indexOf(" :: "); if (j > 0) co.concepts.push({ term: l.slice(0, j).trim(), definition: l.slice(j + 4).trim() }); });
+        else if (b.role === "exam" || b.role === "homework") co[b.role] = co[b.role].concat(t.split("\n").slice(1).map(function (l) { return l.replace(/^[•\s]+/, "").trim(); }).filter(Boolean));
+      });
+      var place = placeFor(n.subject_name || "", {});
+      var note = { topic: n.topic, lesson_date: String(n.date || "").slice(0, 10), content: co, type: typeKey(n.lesson_type) };
+      var dctx = { kind: "d", subject: n.subject_name || "", author: String(n.owner_name || "").split(" ")[0], place: place, note: note, base: "/zeszyty/#duo/n/" + id };
+      if (sub === "fiszki") return cardsScreen(dctx, V.cardsOf(co), dir);
+      return noteView(dctx, dir);
+    }).catch(function () { lost("net"); });
+  }
+
+  // ---------- szukaj, konto ----------
+  function searchScreen(dir) {
+    tabBar(null);
+    return myData().then(function (m) {
+      var s = screen("pad", topBar({ back: true, title: "Szukaj" }) + '<input class="lmail" id="sq" type="search" placeholder="Temat, pojęcie, przedmiot" autocomplete="off" style="margin-top:8px"><div id="sres" style="margin-top:14px"></div>', dir);
+      var q = $("#sq", s), res = $("#sres", s);
+      function run() {
+        var t = SY.fold(q.value);
+        if (t.length < 2) { res.innerHTML = ""; return; }
+        var hits = [];
+        m.subjects.forEach(function (sb) {
+          sb.notes.forEach(function (n) {
+            var co = n.content || {}, hay = SY.fold([sb.name, n.topic, co.summary].concat((co.concepts || []).map(function (k) { return k.term; })).join(" "));
+            if (hay.indexOf(t) >= 0) hits.push('<a class="fr press" href="/zeszyty/#z/' + sb.id8 + "/n/" + n._id8 + '" data-link><span class="stk2" style="background:' + PLACES[sb.place][0] + '"></span><span style="flex:1;min-width:0"><b>' + esc(n.topic || typeOf(n.type)[2]) + '</b><div class="s">' + esc(sb.name) + " · " + esc(dayShort(n.lesson_date)) + "</div></span></a>");
+          });
+        });
+        res.innerHTML = hits.slice(0, 40).join("") || '<p class="mut">Nic nie znalazłem.</p>';
+      }
+      q.addEventListener("input", run);
+      if (!SHOT) setTimeout(function () { q.focus(); }, 300);
+    });
+  }
+  function meScreen(dir) {
+    tabBar(null);
+    var who = AU && AU.peek();
+    if (!who) { replaceTo("/zeszyty/#zaloguj", "up"); return; }
+    var name = (ME.m && ME.m.name) || who.name || "";
+    screen("pad", topBar({ back: true, title: "Konto" }) + '<div class="me"><div class="av62">' + mono(name || who.email, 62) + '</div><h1 class="d">' + esc(name || "Twoje konto") + '</h1><div class="mut small">' + esc(/@privaterelay\.appleid\.com$/i.test(who.email) ? "konto Apple" : who.email) + "</div></div>" +
+      '<div class="card" style="padding:4px 16px;margin-top:22px"><a class="zrow press" href="/konto/"><span style="flex:1"><b>Konto i urządzenia</b><div class="mut small">Profil z linkiem, usunięcie konta</div></span>' + I.chev + '</a><a class="zrow press" href="/" data-link><span style="flex:1"><b>O EduNote</b></span>' + I.chev + "</a></div>" +
+      '<button class="pill w full press" data-act="signout" style="margin-top:22px">Wyloguj się</button>', dir);
+  }
+  function inviteSheet() {
+    sheet('<h3 class="d">Zaproś do Duo</h3><p class="mut">Wyślij link do EduNote osobie z roku. Parę łączycie w aplikacji na Macu albo iPadzie, a jej notatki zobaczysz tutaj.</p><button class="pill m full press" data-act="sharelink">Wyślij link</button>');
+  }
+
   // ---------- kliknięcia ----------
   document.addEventListener("click", function (e) {
     var bk = e.target.closest("[data-back]"), a = e.target.closest("[data-act]"), ln = e.target.closest("a[data-link]");
@@ -622,6 +1074,16 @@
     if (!a) return;
     var act = a.dataset.act, cur = current && current._profile;
     if (act === "install") installSheet();
+    else if (act === "apple") {
+      AU.signInApple(location.origin + "/zaloguj/").then(function (s) { if (s) signedInDone(s); }).catch(function (er) { var el = $("#lerr"); if (el && er && er.message) el.textContent = er.message; });
+    }
+    else if (act === "googlewait") toast("Chwila, wczytuję logowanie Google");
+    else if (act === "invite") inviteSheet();
+    else if (act === "sharelink") { sheet(null); share("EduNote", "Uczę się z EduNote. Dołącz, wymienimy się notatkami:", location.origin + "/"); }
+    else if (act === "signout") {
+      var uid = ME.uid;
+      AU.signOut().then(function () { return uid ? SY.clear(uid) : null; }).then(function () { ME.m = null; ME.duo = null; replaceTo("/zeszyty/", "back"); toast("Wylogowano"); });
+    }
     else if (act === "closesheet") { sheet(null); $("#arrowhint").classList.remove("on"); }
     else if (act === "openbrowser") openBrowser();
     else if (act === "copylink") { copy(location.href.replace(/[?&]inapp\b/, "")); }

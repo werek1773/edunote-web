@@ -2,7 +2,7 @@
 // żeby aplikacja z ekranu początkowego otwierała się od razu i bez sieci pokazywała zapisane zeszyty.
 // Nie trzyma odpowiedzi Supabase (notatki są czytane na żywo; zapisane zeszyty trzyma app.js w localStorage).
 // Strony HTML: najpierw sieć (świeża wersja po publikacji), bez sieci kopia. Reszta: kopia, w tle odświeżenie.
-const CACHE = "edunote-v1";
+const CACHE = "edunote-v2";
 const SHELL = ["/zeszyty/", "/app/app.css", "/app/tresc.css", "/app/app.js", "/study.js", "/note.js",
   "/fonts/archivo-latin.woff2", "/fonts/archivo-latin-ext.woff2", "/app/m/logo.svg", "/app/ikona-192.png"];
 
@@ -29,7 +29,7 @@ self.addEventListener("fetch", (e) => {
     }).catch(() => caches.match(app ? "/zeszyty/" : req).then((r) => r || caches.match("/zeszyty/"))));
     return;
   }
-  const mine = /^\/(app\/|fonts\/|vendor\/katex|study\.js|note\.js)/.test(url.pathname);
+  const mine = /^\/(app\/|fonts\/|vendor\/|study\.js|note\.js|auth\.js|sync\.js)/.test(url.pathname);
   if (!mine) return;
   // style i skrypty mają ?v=wersja (zmienia się przy każdej publikacji): z kopii od razu, a nowa wersja pod nowym
   // adresem idzie z sieci i wypiera z kopii starsze wersje tego samego pliku

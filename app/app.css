@@ -1092,3 +1092,55 @@ a.pill,a.circ{text-decoration:none}
 .pcovers .grid2{margin-top:18px}
 .nb .toc{margin:20px 0 0;padding:0 0 4px;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
 .nb .eyebrow,.nb .ex-label{margin-top:14px}
+
+/* ---------- aplikacja dla zalogowanych: karty, logowanie, Dziś, Nauka, Duo (15.12) ---------- */
+.tabs.on{display:flex;position:fixed;z-index:40}
+.tabs a{height:46px;border-radius:23px;padding:0 13px;font-weight:600;font-size:14px;display:flex;gap:6px;align-items:center;position:relative;z-index:1;transition:color .3s;color:var(--ink);text-decoration:none}
+.tabs a.on{color:#fff}
+.tabs a svg{transition:transform .35s var(--spring)}
+.tabs a.on svg{transform:scale(1.08)}
+body.has-tabs #app{padding-bottom:120px}
+.in-fade{animation:fadein .22s ease-out both}
+a.circ{display:grid;place-items:center}
+.circ .mono{pointer-events:none}
+.grid2.mine{margin-top:18px}
+.mchip{padding:3px 9px;min-width:26px;justify-content:center}
+.study2 .exam{grid-column:1/-1}
+.loginc{display:flex;align-items:center;gap:12px;padding:15px 16px;margin-top:18px;text-decoration:none;color:inherit}
+.loginc>span:first-child{flex:1;display:flex;flex-direction:column;gap:2px;text-align:left}
+.loginc b{font-weight:700;font-size:16px}
+.scr.lgs{padding:0}
+.lgh{font-size:30px;line-height:1.08;margin-top:18px}
+.lgp{font-size:15px;margin-top:8px}
+.lart{background-image:url(/app/m/athens-kolor.webp)}
+.lcard form{margin:0}
+.lcode{text-align:center;letter-spacing:.3em;font-size:20px}
+.lerr{color:#B04A24;font-size:13.5px;min-height:0;margin-top:8px}
+.lerr:empty{display:none}
+.gglhost{margin-top:10px;display:flex;justify-content:center;min-height:50px}
+.gglhost.live>button{display:none}
+.lsend:disabled{opacity:.7}
+.scr.dzis>*:not(.dbg){position:relative;z-index:1}
+.scr.dzis>.dbg{position:relative;z-index:0;margin-top:-30px;opacity:.2;filter:saturate(1.2);pointer-events:none}
+a.slot{display:block;color:inherit;text-decoration:none}
+.exd a,.dfc{text-decoration:none;color:inherit}
+a.dfc{display:block}
+.stk2{width:4px;align-self:stretch;border-radius:2px;flex:none}
+a.fr{color:inherit;text-decoration:none}
+.fr b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zrow{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);width:100%;text-align:left;color:inherit;text-decoration:none}
+.zrow:last-child{border-bottom:0}
+.zrow b{font-weight:600}
+.pp{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;font-weight:600;flex:none;width:64px}
+.pa{width:56px;height:56px;border-radius:50%;display:grid;place-items:center}
+.pa.add{background:var(--paper);box-shadow:0 0 0 1.5px var(--line);font-size:26px;font-weight:400}
+.dday{text-align:center;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:22px 0 6px}
+.dpost{display:flex;gap:12px;padding:12px 0;color:inherit;text-decoration:none;border-bottom:1px solid var(--line)}
+.dpb{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.dpw{font-size:14px;color:var(--mut)}.dpw b{color:var(--ink);font-weight:700}
+.dps{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:6px}.dps i{width:3px;height:13px;border-radius:2px}
+.dpt{font-size:19px;line-height:1.15;margin-top:4px}
+.dpx{font-size:14.5px;color:#4A473E;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.me{text-align:center;margin-top:10px}.me .av62{display:inline-block}.me h1{font-size:26px;margin-top:12px}
+#app{overflow-x:clip}
+.dlis .go{white-space:nowrap}
