@@ -1274,3 +1274,9 @@ a.pp{color:inherit;text-decoration:none}
 /* 15.12 noc: Kto co widzi */
 .chooser button.on{background:var(--paper);box-shadow:0 1px 3px rgba(0,0,0,.14)}
 .set .r .stk{width:4px;height:18px;border-radius:2px;flex:none}
+
+/* „na żywo” tylko z prawdziwego notowania (duo_live_now): obramówka z przelewem jak w prototypie v3 */
+.mono.lv{overflow:visible;--ringc:var(--bg)}
+.pp .lvs{display:block;margin-top:-2px;font-size:11.5px;font-weight:700;color:var(--mossd)}
+.hdr .lvn{margin-top:6px;font-size:13.5px;font-weight:600;color:var(--mossd)}
+.hdr .mono.lv{transform:scale(.8)}.pp .mono.lv{transform:scale(.86)}

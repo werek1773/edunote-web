@@ -87,7 +87,7 @@
     A: ["M6 26.4c2.8-6.8 5.6-13.4 9.6-20.6 3.6 6.8 6.8 13.6 10 20.4", "M10.2 18.6c4-.4 8-.5 11.8-.2"] };
   var PCOLS = ["#6A3357", "#E2725B", "#9DB35A", "#3F7FBF", "#D6A12B", "#2F527A", "#B04A24"];
   function hash(s) { var h = 2166136261; s = String(s || ""); for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
-  function mono(name, size) {
+  function mono(name, size, live) {
     var L = (String(name || "?").trim().charAt(0) || "?").toUpperCase();
     var col = PCOLS[hash(L) % PCOLS.length];
     var dark = col === "#6A3357" || col === "#3F7FBF" || col === "#2F527A" || col === "#B04A24";
@@ -96,7 +96,11 @@
     var letter = LET[L]
       ? '<g transform="translate(9 9) scale(1.4375)" fill="none" stroke="' + ink + '" stroke-width="' + ((size < 30 ? 6.1 : 4.5) / 1.4375).toFixed(2) + '" stroke-linecap="round" stroke-linejoin="round">' + LET[L].map(function (p) { return '<path d="' + p + '"/>'; }).join("") + "</g>"
       : '<text x="32" y="44" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="800" font-size="32" fill="' + ink + '">' + esc(L) + "</text>";
-    return '<svg class="mono" viewBox="0 0 64 64" width="' + size + '" height="' + size + '" aria-hidden="true">' + smudge + letter + "</svg>";
+    // „na żywo”: obramówka z przelewem kolorów wokół plamy, tylko gdy osoba naprawdę notuje (duo_live_now)
+    var gid = "lg" + Math.random().toString(36).slice(2, 7);
+    var ring = live ? '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6B8131"/><stop offset=".5" stop-color="#F2C12E"/><stop offset="1" stop-color="#E2725B"/><animateTransform attributeName="gradientTransform" type="rotate" from="0 .5 .5" to="360 .5 .5" dur="4s" repeatCount="indefinite"/></linearGradient></defs>' +
+      '<g transform="rotate(-3 32 32)" fill="none" stroke-linecap="round"><g stroke="url(#' + gid + ')" stroke-width="38">' + SMUDGE.map(function (p) { return '<path d="' + p + '"/>'; }).join("") + '</g><g stroke="var(--ringc,#FFFEFA)" stroke-width="26">' + SMUDGE.map(function (p) { return '<path d="' + p + '"/>'; }).join("") + "</g></g>" : "";
+    return '<svg class="mono' + (live ? " lv" : "") + '" viewBox="0 0 64 64" width="' + size + '" height="' + size + '" aria-hidden="true">' + ring + smudge + letter + "</svg>";
   }
 
   // ---------- miejsca (okładki zeszytów, jak w aplikacji) ----------
@@ -1742,9 +1746,10 @@
   }
   function duoScreen(m, dir) {
     screen("pad", tabTop() + h1("Duo") + '<div class="sk" style="height:84px;margin-top:20px"></div><div class="sk" style="height:120px;margin-top:14px"></div>', dir);
-    return duoData().then(function (du) {
+    return Promise.all([duoData(), duoLive()]).then(function (rr) {
+      var du = rr[0], lv = rr[1];
       var ppl = '<button class="pp add press" data-act="invite"><span class="av" style="font-size:26px;font-weight:400">+</span><span>Zaproś</span></button>' +
-        du.pairs.map(function (p) { return '<a class="pp press" href="/zeszyty/#duo/o/' + esc(p.partner_id) + '" data-link><span class="av">' + mono(p.name || "?", 52) + "</span><span>" + esc(String(p.name || "").split(" ")[0]) + "</span></a>"; }).join("") + savedPeople();
+        du.pairs.map(function (p) { return '<a class="pp press" href="/zeszyty/#duo/o/' + esc(p.partner_id) + '" data-link><span class="av">' + mono(p.name || "?", 52, !!lv[String(p.partner_id)]) + "</span><span>" + esc(String(p.name || "").split(" ")[0]) + "</span>" + (lv[String(p.partner_id)] ? '<span class="lvs">notuje</span>' : "") + "</a>"; }).join("") + savedPeople();
       var lastDay = "";
       var feed = du.notes.slice(0, 30).map(function (n) {
         var day = duoIso(n), sep = "";
@@ -1786,6 +1791,15 @@
     return AU.ready().then(function () { return AU.client().rpc("duo_exams_of", { p_partner: id }); }).then(function (r) { ME.duoEx[id] = (r && !r.error && r.data) || []; return ME.duoEx[id]; }, function () { return []; });
   }
   // wszystko o jednej osobie z Duo: profil (kierunek, rok, uczelnia), jej plan i notatki, które widzisz
+  // kto z Duo naprawdę teraz notuje (duo_live_now: ping z Maca/iPada co minutę, zgoda obu stron); nigdy z planu,
+  // bo zajęcia bywają odwołane. Brak funkcji albo błąd = nikt.
+  function duoLive() {
+    if (ME.live && Date.now() - ME.live.t < 30000) return Promise.resolve(ME.live.by);
+    return AU.ready().then(function () { return AU.client().rpc("duo_live_now"); }).then(function (r) {
+      var by = {}; ((r && !r.error && r.data && r.data.live) || []).forEach(function (x) { by[String(x.user_id)] = { my: x.my_subject_id ? String(x.my_subject_id).toLowerCase() : null }; });
+      ME.live = { t: Date.now(), by: by }; return by;
+    }, function () { return {}; });
+  }
   function duoPersonData(id) {
     ME.duoP = ME.duoP || {};
     if (ME.duoP[id]) return Promise.resolve(ME.duoP[id]);
@@ -1883,7 +1897,7 @@
       var evs = list.map(function (x, j) {
         var top = Math.round((x.startMinute - lo) * PX), ht = Math.max(34, Math.round((x.endMinute - x.startMinute) * PX) - 3);
         var k2 = PLACES[x.subject.place || "paris"][0], t = typeOf(typeKey(x.lessonType)), href = o.href(x, sel);
-        var past = sel.getTime() < today || (sel.getTime() === today && x.endMinute <= nm), live = sel.getTime() === today && x.startMinute <= nm && x.endMinute > nm;
+        var past = sel.getTime() < today || (sel.getTime() === today && x.endMinute <= nm), live = st.o.live && sel.getTime() === today && x.startMinute <= nm && x.endMinute > nm;
         var w = 100 / ncol, tag = href ? "a" : "div";
         return "<" + tag + ' class="cev' + (href ? " press" : "") + (past ? " past" : "") + (live ? " live2" : "") + '"' + (href ? ' href="' + href + '" data-link' : "") + ' style="top:' + top + "px;height:" + ht + "px;left:calc(" + (cols[j] * w) + "% + 52px);width:calc(" + w + "% - 54px - " + (ncol > 1 ? 0 : 0) + "px);--k:" + k2 + '">' +
           "<b>" + esc(x.subject.name) + "</b><span>" + esc([t[0] !== "inne" ? t[0] : x.lessonType, x.room].filter(Boolean).join(" · ")) + "</span>" + (ht > 60 ? "<em>" + hm(x.startMinute) + "–" + hm(x.endMinute) + "</em>" : "") + "</" + tag + ">";
@@ -1898,7 +1912,8 @@
     tabBar(null);
     if (!signedIn()) { replaceTo("/zeszyty/#zaloguj", "up"); return; }
     if (!sub) loading();
-    return duoPersonData(id).then(function (P) {
+    return Promise.all([duoPersonData(id), duoLive()]).then(function (rr) {
+      var P = rr[0], L = rr[1][id] || null;
       if (!P) return lost("subject");
       var zm = /^z\/([0-9a-f]{8})$/.exec(sub || "");
       if (zm) return duoSubject(P, zm[1], dir);
@@ -1932,11 +1947,15 @@
       // plan: jak Kalendarz na iPhonie; teraz trwające zajęcia na górze
       var now = new Date(), mins = now.getHours() * 60 + now.getMinutes(), par = m && m.parity;
       function on(day) { return slotsFilter(P.slots, day, par); }
-      var cur = on(now).filter(function (x) { return x.startMinute <= mins && x.endMinute > mins; })[0];
+      // „teraz” tylko z prawdziwego notowania; przedmiot: Twój dopięty, a bez tego ten z jej planu na tę godzinę
+      var cur = null;
+      if (L) {
+        var mineS = L.my && m ? myById(L.my) : null, slotS = on(now).filter(function (x) { return x.startMinute <= mins && x.endMinute > mins; })[0];
+        cur = { name: mineS ? mineS.name : slotS ? slotS.subject.name : "", room: !mineS && slotS ? slotS.room : "" };
+      }
       var byDay = {};
       P.notes.forEach(function (n) { byDay[duoIso(n) + "|" + String(n.subject_id || n.subject_name).toLowerCase()] = n; });
       var planHtml = P.slots.length || P.exams.length ? '<div class="sec"><h2 class="d">Plan</h2><span class="more">' + esc(first) + "</span></div>" +
-        (cur ? '<div class="card nowc"><span class="live"></span><div style="flex:1"><b style="font-weight:600">Teraz na zajęciach</b><div class="mut small">' + esc([cur.subject.name, cur.room, "do " + hm(cur.endMinute)].filter(Boolean).join(" · ")) + "</div></div></div>" : "") +
         '<div class="cal"></div>' : "";
       // semestr: jej notatki po kolei, najnowsze u góry
       var tl = P.notes.slice(0, 8).map(function (n, i) {
@@ -1946,8 +1965,9 @@
           '<div class="card">' + cover(s.name, s.place, 0.2) + '<div><div class="subj" style="--k:' + k + '">' + esc(s.name) + '</div><div class="ttl">' + esc(n.topic || t[2]) + '</div><div class="chips"><span class="chip">' + esc(t[0] !== "inne" ? t[2] : n.lesson_type || "zajęcia") + "</span>" + (n.start_minute >= 0 ? '<span class="chip">' + hm(n.start_minute) + "</span>" : "") + "</div></div></div></a>";
       }).join("");
       var s = screen("pad web", topBar({ back: true, title: "Duo" }) +
-        '<div class="hdr"><div class="who"><div class="av62">' + mono(P.name, 72) + "</div>" +
-        '<div><h1 class="d' + (P.name.length > 16 ? " long" : "") + '">' + esc(P.name) + '</h1><div class="nick">' + esc(line) + "</div></div></div>" +
+        '<div class="hdr"><div class="who"><div class="av62">' + mono(P.name, 72, !!cur) + "</div>" +
+        '<div><h1 class="d' + (P.name.length > 16 ? " long" : "") + '">' + esc(P.name) + '</h1><div class="nick">' + esc(line) + "</div>" +
+        (cur ? '<div class="lvn">Notuje teraz' + (cur.name ? " · " + esc([cur.name, cur.room].filter(Boolean).join(" · ")) : "") + "</div>" : "") + "</div></div>" +
         '<div class="meta1"><b>' + P.notes.length + "</b> " + plural(P.notes.length, "notatka", "notatki", "notatek").replace(/^\d+ /, "") + " · <b>" + P.subs.length + "</b> " + plural(P.subs.length, "przedmiot", "przedmioty", "przedmiotów").replace(/^\d+ /, "") + "</div>" +
         '<div class="acts"><button class="pill w grow press fr" data-act="duomenu">' + I.ok.replace('class="tick"', 'class="tk"').replace(/width="22" height="22"/, 'width="18" height="18"') + "<span>W Duo</span></button>" +
         '<button class="circ press" data-act="duomenu" aria-label="Więcej">' + I.dots + "</button></div></div>" +
@@ -1957,7 +1977,7 @@
         (!withNotes.length && P.subs.length ? '<p class="mut" style="margin-top:14px">Notatki ' + esc(first) + " zobaczysz, gdy połączycie przedmioty w aplikacji na Macu albo iPadzie.</p>" : "") +
         '<div style="height:40px"></div>', dir);
       s._duo = { id: id, name: P.name, kind: P.pair.kind };
-      calMount($(".cal", s), { sel: now, on: on, top: function (day) {
+      calMount($(".cal", s), { sel: now, on: on, live: !!cur, top: function (day) {
         return P.exams.filter(function (e) { return isoDay(e.date) === isoDay(day); }).map(function (e) { return { t: e.title + " · " + e.subject.name, k: PLACES[e.subject.place || "paris"][0] }; });
       }, href: function (x, day) {
         var n = byDay[isoDay(day) + "|" + String(x.subject.id || x.subject.name).toLowerCase()];
