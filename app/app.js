@@ -245,9 +245,35 @@
     current = s;
     return s;
   }
+  // gość z linku (prototyp v3, wybór Marcina 15.12): jedna notatka albo jedne fiszki za darmo, potem konto.
+  // Ta sama notatka otwiera się dalej; zeszyty, profil i lista notatek zostają otwarte dla każdego.
+  var GATE_KEY = "edunote.gosc.v1", AFTER_KEY = "edunote.po.zalogowaniu";
+  function gateOf(r) {
+    if (signedIn()) return null;
+    var key = null, kind = "gate", sub = String(r.sub || "");
+    if (r.page === "subject") {
+      var mm = /^n\/([0-9a-f]{8})(?:\/(fiszki|quiz))?$/.exec(sub);
+      if (mm) { key = "p/" + r.code + "/" + mm[1] + (mm[2] ? "/" + mm[2] : ""); if (mm[2]) kind = "gateS"; }
+      else if (/^(fiszki|quiz)$/.test(sub)) { key = "p/" + r.code + "/" + sub; kind = "gateS"; }
+    } else if (r.page === "note") {
+      var nn = /^(fiszki|quiz)$/.exec(sub.split("/")[0]);
+      key = "n/" + r.code + (nn ? "/" + nn[1] : ""); if (nn) kind = "gateS";
+    }
+    if (!key) return null;
+    var g = {}; try { g = JSON.parse(localStorage.getItem(GATE_KEY) || "{}"); } catch (e) {}
+    if (!g.free) { g.free = key; try { localStorage.setItem(GATE_KEY, JSON.stringify(g)); } catch (e) {} return null; }
+    return g.free === key ? null : kind;
+  }
   function render(dir, y) {
     sheet(null);
     var r = parse(location);
+    // po zalogowaniu wracamy tam, gdzie zatrzymała bramka
+    if (signedIn()) { var back = ""; try { back = localStorage.getItem(AFTER_KEY) || ""; localStorage.removeItem(AFTER_KEY); } catch (e) {} if (back && back !== location.pathname + location.hash) { replaceTo(back, "fade"); return; } }
+    var gk = gateOf(r);
+    if (gk) {
+      try { localStorage.setItem(AFTER_KEY, location.pathname + location.hash); } catch (e) {}
+      tabBar(null); loginScreen(dir, gk); return;
+    }
     document.body.classList.toggle("is-app", standalone());
     var p;
     if (r.page !== "tab") tabBar(null);
@@ -843,11 +869,12 @@
       '<button class="lsend press" id="lsend" type="submit">Wyślij kod na e-mail</button></form><p class="lerr" id="lerr" role="alert"></p>' +
       '<p class="terms">Logując się, akceptujesz <a href="/regulamin/">regulamin</a> i&nbsp;<a href="/prywatnosc/">politykę prywatności</a>.</p>';
   }
-  function loginScreen(dir) {
+  function loginScreen(dir, kind) {
     tabBar(null);
     if (signedIn()) { replaceTo("/zeszyty/", "fade"); return; }
+    var T = { gate: ["Załóż konto,<br>czytaj dalej", "Te notatki zostaną z Tobą na telefonie, iPadzie i Macu."], gateS: ["Załóż konto,<br>ucz się dalej", "Fiszki same wrócą, kiedy przyjdzie pora."] }[kind] || ["Zaloguj się,<br>ucz się dalej", "Twoje zeszyty z Maca i iPada, fiszki i Duo na telefonie."];
     screen("lgs", '<div class="lg"><div class="top pad"><button class="circ press" data-back aria-label="Zamknij">' + I.close + '</button><span></span><span style="width:44px"></span></div>' +
-      '<div class="lgc pad"><div class="lgmark"><img src="/app/m/logo.svg" alt="EduNote"></div><h1 class="d lgh">Zaloguj się,<br>ucz się dalej</h1><p class="mut lgp">Twoje zeszyty z Maca i iPada, fiszki i Duo na telefonie.</p>' +
+      '<div class="lgc pad"><div class="lgmark"><img src="/app/m/logo.svg" alt="EduNote"></div><h1 class="d lgh">' + T[0] + '</h1><p class="mut lgp">' + T[1] + "</p>" +
       '<div class="lcard">' + loginButtons() + '</div></div><div class="lart" aria-hidden="true"></div></div>', dir || "up");
     wireLogin();
   }
@@ -883,8 +910,9 @@
   }
   function signedInDone() {
     ME.m = null; ME.pulled = false;
-    toast("Zalogowano. Wczytuję Twoje zeszyty…");
-    replaceTo("/zeszyty/", "fade");
+    var back = ""; try { back = localStorage.getItem(AFTER_KEY) || ""; localStorage.removeItem(AFTER_KEY); } catch (e) {}
+    toast(back ? "Zalogowano." : "Zalogowano. Wczytuję Twoje zeszyty…");
+    replaceTo(back || "/zeszyty/", "fade");
   }
 
   // ---------- Zeszyty (zalogowany) ----------
