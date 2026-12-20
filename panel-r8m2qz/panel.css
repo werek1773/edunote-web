@@ -41,6 +41,8 @@ h2 { font-size: 15px; }
 .pill:active { transform: scale(.97); }
 .pill-main { background: var(--moss); border-color: var(--moss); color: #FFFEFA; padding: 10px 18px; }
 .pill-main:hover { background: var(--moss-dark); }
+.pill.quiet { color: var(--muted); }
+.pill.quiet[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #FFFEFA; }
 #reload.busy { color: var(--muted); }
 
 .wrap { max-width: 1320px; margin: 0 auto; padding: 20px 24px 48px; }
@@ -95,6 +97,9 @@ h2 { font-size: 15px; }
 .who b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; display: block; }
 .who small { color: var(--muted); font-size: 11px; display: block; }
 .tag { display: inline-block; font-size: 11px; padding: 2px 7px; border-radius: 999px; background: var(--sunk); color: var(--muted); margin-right: 4px; }
+.tag.test { background: #F3E3D8; color: #8A4B2A; margin: 0 0 0 7px; vertical-align: 1px; }
+tr.is-test td { opacity: .62; }
+tr.is-test td:first-child { opacity: 1; }
 .tag.mac { background: var(--mat); color: var(--moss-dark); }
 
 .meter { display: inline-flex; align-items: center; gap: 8px; justify-content: flex-end; }

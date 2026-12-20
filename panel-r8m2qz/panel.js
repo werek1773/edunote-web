@@ -5,7 +5,7 @@
   "use strict";
   var A = window.eduAuth;
   var DEMO = location.hash.indexOf("#demo") === 0;
-  var data = null, filter = "all", sortKey = "last_active", sortAsc = false, query = "", shown = 60;
+  var data = null, tests = false, filter = "all", sortKey = "last_active", sortAsc = false, query = "", shown = 60;
 
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -29,6 +29,9 @@
   function dateTime(iso) { return iso ? new Date(iso).toLocaleString("pl-PL", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "—"; }
   function shortWeek(k) { var p = String(k).split("-"); return p.length === 3 ? (+p[2]) + "." + p[1] : k; }
 
+  // Konta testowe (serwer: admin_powod_testu) są domyślnie ukryte; przycisk „Pokaż testowe” je dokłada z powodem.
+  var TEST = { ty: "Ty", test: "konto testowe", skrypt: "skrypt", urzadzenie: "Twoje urządzenie" };
+
   var VIA = { apple: "Apple", google: "Google", email: "e‑mail", anonymous: "bez konta" };
   var PLATFORM = { mac: "Mac", ipad: "iPad", iphone: "iPhone", web: "Strona" };
   var KIND = { lesson: "z zajęć", free: "własna", inbox: "do rozłożenia", "?": "inna" };
@@ -50,8 +53,8 @@
     // zgłoszenia osobno (admin_zgloszenia), bo mają pole contact: formularz „Chcę więcej podcastów” zapisuje
     // tam własne słowa osoby; bez tej funkcji zostaje lista z przeglądu
     var job = DEMO ? Promise.resolve(demoOverview()) : Promise.all([
-      A.client().rpc("admin_przeglad").then(function (r) { if (r.error) throw r.error; return r.data; }),
-      A.client().rpc("admin_zgloszenia").then(function (r) { return r.error ? null : r.data; }, function () { return null; })
+      A.client().rpc("admin_przeglad", tests ? { p_wszyscy: true } : undefined).then(function (r) { if (r.error) throw r.error; return r.data; }),
+      A.client().rpc("admin_zgloszenia", tests ? { p_wszyscy: true } : undefined).then(function (r) { return r.error ? null : r.data; }, function () { return null; })
     ]).then(function (x) { if (x[1]) x[0].zgloszenia = x[1]; return x[0]; });
     return job.then(function (d) {
       data = d;
@@ -60,6 +63,10 @@
         p.study = n(p.tutor) + n(p.mocks);
         p.devices = n(p.devices);
       });
+      var hid = n(d.ukryte);
+      $("tests").textContent = tests ? "Ukryj testowe" : "Pokaż testowe" + (hid ? " (" + int(hid) + ")" : "");
+      $("tests").setAttribute("aria-pressed", tests ? "true" : "false");
+      $("tests").title = hid ? Object.keys(d.ukryte_powody || {}).map(function (k) { return (TEST[k] || k) + ": " + int(d.ukryte_powody[k]); }).join(" · ") : "";
       $("stamp").textContent = "stan na " + new Date(d.teraz).toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit" });
       $("gate").classList.add("hidden");
       $("app").classList.remove("hidden"); $("tools").classList.remove("hidden");
@@ -185,9 +192,11 @@
     body.textContent = "";
     $("people-count").textContent = int(list.length);
     list.slice(0, shown).forEach(function (p) {
-      var tr = el("tr"); tr.tabIndex = 0;
+      var tr = el("tr" , p.test ? "is-test" : null); tr.tabIndex = 0;
       var td = el("td"), who = el("div", "who"), av = el("span", "av" + (p.is_anonymous ? " anon" : ""), initial(p)), txt = el("div");
-      txt.appendChild(el("b", null, label(p)));
+      var name = el("b", null, label(p));
+      if (p.test) name.appendChild(el("span", "tag test", TEST[p.test] || p.test));
+      txt.appendChild(name);
       txt.appendChild(el("small", null, (p.is_anonymous ? "bez konta" : (p.providers || "").split(",").map(function (v) { return VIA[v] || v; }).join(", ")) + " · od " + date(p.created_at)));
       who.appendChild(av); who.appendChild(txt); td.appendChild(who); tr.appendChild(td);
       cell(tr, ago(p.last_active), p.last_active ? "" : "zero");
@@ -342,6 +351,7 @@
   $("drawer").addEventListener("click", function (e) { if (e.target === $("drawer")) closeDrawer(); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeDrawer(); });
   $("reload").addEventListener("click", function () { load(); });
+  $("tests").addEventListener("click", function () { tests = !tests; shown = 60; load(); });
   $("more").addEventListener("click", function () { shown += 100; renderPeople(); });
   $("search").addEventListener("input", function () { query = this.value.trim().toLowerCase(); shown = 60; renderPeople(); });
   Array.prototype.forEach.call(document.querySelectorAll(".chip"), function (c) {
@@ -387,10 +397,15 @@
         duo: acct && i % 3 === 1 ? 1 : 0, links: acct && i % 4 === 2 ? 2 : 0, views: acct && i % 4 === 2 ? 17 + i : 0, feedback: i === 1 ? 1 : 0
       });
     }
+    if (tests) [["ty", "twoje.konto@example.com"], ["test", "konto-b@test.example.invalid"], ["urzadzenie", null], ["urzadzenie", null], ["skrypt", null]].forEach(function (t, j) {
+      osoby.splice(j * 2, 0, { id: "t" + j + "00e7f2-0000-4000-8000-000000000000", email: t[1], is_anonymous: !t[1], providers: t[1] ? "email" : null, test: t[0],
+        created_at: new Date(now - (10 + j) * DAY).toISOString(), last_active: new Date(now - j * 3600000).toISOString(), micro_week: 40000 * (j + 1), req_week: 3, micro_all: 300000 * (j + 1), req_all: 30, limit_micro: 500000,
+        devices: t[1] ? 1 : 0, platforms: t[1] ? "mac" : null, notes: t[1] ? 12 : 0 });
+    });
     var weeks = [["2026-11-16", 6, 69, 553544], ["2026-11-23", 18, 134, 2505215], ["2026-11-30", 38, 732, 5047313], ["2026-12-07", 61, 930, 2742727], ["2026-12-14", 20, 247, 325759]];
     var days = []; for (var k = 29; k >= 0; k--) { var d = new Date(now - k * DAY); var inst = Math.round(rnd(k + 40) * (k < 9 ? 14 : 4)); days.push({ dzien: d.toISOString().slice(0, 10), instalacje: inst, konta: Math.round(inst * rnd(k + 2) * .4) }); }
     return {
-      teraz: new Date().toISOString(), tydzien: "2026-12-14",
+      teraz: new Date().toISOString(), tydzien: "2026-12-14", ukryte: 513, ukryte_powody: { ty: 1, test: 2, skrypt: 8, urzadzenie: 502 },
       razem: { instalacje: 495, konta: 13, aktywni_7d: 64, aktywni_ai_tydzien: 20, koszt_tydzien: 325759, koszt_razem: 7582699, notatki: 102, fiszki: 142, podcasty: 8, kredyty_podcastow: 9120, duo_pary: 4, linki: 11, wyswietlenia: 213 },
       tygodnie: weeks.map(function (w) { return { tydzien: w[0], osoby: w[1], zapytania: w[2], koszt: w[3] }; }),
       nowe_dni: days, osoby: osoby,

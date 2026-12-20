@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#F7F5EE">
 <title>Panel · EduNote</title>
 <link rel="icon" href="../favicon.png" type="image/png">
-<link rel="stylesheet" href="panel.css?v=2ec6516a9a">
+<link rel="stylesheet" href="panel.css?v=20261220a">
 </head>
 <!-- Panel admina tylko dla Marcina. Adres nie jest nigdzie podlinkowany, ale ochroną jest serwer: funkcje
      admin_przeglad i admin_osoba (migracja 20261215200000_admin_panel.sql) sprawdzają ID konta i każdemu innemu
@@ -20,6 +20,7 @@
     <div class="brand"><img src="../icon.png" width="28" height="28" alt=""><span>EduNote</span><em>panel</em></div>
     <div class="top-tools hidden" id="tools">
       <span class="muted small" id="stamp"></span>
+      <button class="pill quiet" id="tests" type="button" aria-pressed="false">Pokaż testowe</button>
       <button class="pill" id="reload" type="button">Odśwież</button>
     </div>
   </div>
@@ -98,6 +99,6 @@
 
 <script src="../vendor/supabase-2.119.0.js"></script>
 <script src="../auth.js?v=2ec6516a9a"></script>
-<script src="panel.js?v=2ec6516a9a"></script>
+<script src="panel.js?v=20261220a"></script>
 </body>
 </html>
