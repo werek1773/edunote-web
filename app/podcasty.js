@@ -445,7 +445,6 @@
 
   // ---------- odcinek z notatki: karta i robienie ----------
   var JOBS = POD.jobs = {};
-  function holiday() { var n = new Date(); return n >= new Date("2026-12-21T00:00:00+01:00") && n < new Date("2026-12-30T00:00:00+01:00"); }
   function tts(path, body) {
     var e = E();
     return e.AU.ready().then(function () { return e.AU.session(); }).then(function (sess) {
@@ -453,14 +452,8 @@
       return fetch(e.SUPABASE + "/functions/v1/tts" + path, { method: "POST", headers: { "Content-Type": "application/json", apikey: e.KEY, Authorization: "Bearer " + sess.access_token }, body: JSON.stringify(body || {}) });
     });
   }
-  function quotaLine(el) {
-    if (holiday()) { el.textContent = "Bez limitów do 29 grudnia"; return; }
-    tts("/quota").then(function (r) { return r.ok ? r.json() : null; }).then(function (q) {
-      if (!q) return;
-      var left = Math.max(0, Math.floor(((q.limit || 0) + (q.bonus || 0) - (q.used || 0)) / 0.5 + 0.001));
-      el.textContent = left ? E().plural(left, "odcinek został", "odcinki zostały", "odcinków zostało") + " w tym tygodniu" : "Limit odcinków na ten tydzień się skończył";
-    }).catch(function () {});
-  }
+  // Odcinki bez limitu na stałe (Marcin 21.12): licznika nie ma, granicę wspólnej puli lektorów trzyma serwer
+  function quotaLine(el) { el.textContent = "Bez limitów"; }
   // Karta „Odcinek z tej notatki”: jedno pole i jeden przycisk; potem linia tuszu i „Słuchaj”
   POD.noteSheet = function (sub, note) {
     var e = E();
