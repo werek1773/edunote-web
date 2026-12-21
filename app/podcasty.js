@@ -187,7 +187,9 @@
   function rowHtml(t) {
     var cur = PL.cur && t.ep && PL.cur.id === t.ep.id, job = JOBS[t.key];
     var right, num = '<span class="pn">' + t.no + "</span>", cls = "";
-    if (job) { right = '<span class="pmk"><i></i>' + esc(job.msg) + "</span>"; num = '<span class="pn dash">' + t.no + "</span>"; cls = " miss"; }
+    // błąd: pełny tekst jest w dymku, w wierszu tylko krótko i od razu ponowienie
+    if (job && job.state === "blad") { right = '<button class="pill s sm key press" data-pact="make" data-k="' + esc(t.key) + '">Jeszcze raz</button>'; num = '<span class="pn dash">' + t.no + "</span>"; cls = " miss"; }
+    else if (job) { right = '<span class="pmk"><i></i>' + esc(job.msg) + "</span>"; num = '<span class="pn dash">' + t.no + "</span>"; cls = " miss"; }
     else if (cur) { num = '<span class="pn">' + BARS + "</span>"; cls = " cur"; right = '<span class="pr on">' + minLeft((PL.dur() || 0) - (PL.a.currentTime || 0)) + "</span>"; }
     else if (t.ep && done(t.ep.id)) right = '<span class="pr">' + OK_S + "wysłuchany</span>";
     else if (t.ep && pos(t.ep.id) > 5) right = '<span class="pr">' + minLeft((t.ep.seconds || t.ep.min * 60) - pos(t.ep.id)) + "</span>";
@@ -486,6 +488,7 @@
   // Odcinek robi serwer (tts /make): strona wysyła wiadomość dla przepisu, dostaje od razu odpowiedź i dalej tylko
   // pokazuje stan kolejki (/tts/jobs). Kartę i telefon można zamknąć; odcinki jednej osoby idą po kolei.
   var SAY = { czeka: "Czeka w kolejce", pisze: "Piszę rozmowę", glos: "Weronika i Wiktor nagrywają" };
+  var FAILED = "Nie udało się zrobić odcinka. Spróbuj jeszcze raz.";
   function failed(t, msg) {
     JOBS[t.key] = { state: "blad", msg: msg }; refreshRows();
     var sh = $("#sh.on .pmake"); if (sh && POD._sheetTopic === t) sheetFor(t); else E().toast(msg);
@@ -546,13 +549,16 @@
     e.ME.pods = null;
     return e.podList().then(function (list) {
       var s = e.current(); if (s && s._album) albumDraw(s._album.sub, e.ME.pods, null, window.scrollY);
+      var lost = 0;
       keys.forEach(function (k) {
         var item = list.filter(function (p) { return p.id === k; })[0];
-        if (!item) return;
+        // zlecenie zniknęło z kolejki, a odcinka nie ma: mówimy o tym, zamiast po cichu wracać do „Dorób”
+        if (!item) { lost++; JOBS[k] = { state: "blad", msg: FAILED }; setTimeout(function () { if (JOBS[k] && JOBS[k].state === "blad") { delete JOBS[k]; refreshRows(); } }, 15000); return; }
         var sh = $("#sh.on .pmake");
         if (sh && POD._sheetTopic && POD._sheetTopic.key === k) e.sheet('<div class="pmake"><h2 class="d">Odcinek gotowy</h2><p class="mut">' + esc(item.title) + '</p><a class="pill m full key press" href="/zeszyty/#sluchaj/' + esc(item.id) + '" data-link data-dir="up">Słuchaj</a></div>');
         else e.toast("Odcinek gotowy: " + item.title);
       });
+      if (lost) { refreshRows(); e.toast(lost > 1 ? "Nie udało się zrobić " + lost + " odcinków. Spróbuj jeszcze raz." : FAILED); }
     });
   }
 
