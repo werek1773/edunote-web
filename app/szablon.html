@@ -8,7 +8,7 @@
 <title>{{TITLE}}</title>
 <meta name="description" content="{{DESC}}">
 {{ROBOTS}}
-<meta name="color-scheme" content="light">
+{{HEAD}}<meta name="color-scheme" content="light">
 <meta name="theme-color" content="#F7F5EE">
 <!-- podgląd na czacie; pod krótkimi adresami /n/KOD i /p/KOD funkcja web-functions/functions/[kind]/[code].js wpisuje tu przedmiot i dzień -->
 <meta property="og:title" content="{{TITLE}}">
@@ -32,7 +32,7 @@
 <link rel="stylesheet" href="/app/app.css?v={{V}}">
 </head>
 <body>
-<div id="app"><section class="scr pad"><div class="top"><img src="/app/m/logo.svg" alt="EduNote" style="height:30px;margin-left:-6px"></div><div class="sk" style="height:220px;margin-top:20px"></div><div class="sk" style="height:60px;margin-top:14px"></div></section></div>
+<div id="app">{{BODY}}</div>
 <div class="dim" id="dim"></div>
 <div class="sh" id="sh" role="dialog" aria-modal="true"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>

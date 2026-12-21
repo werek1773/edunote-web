@@ -325,7 +325,7 @@
     screen("pad land", openBar() +
       '<div class="top"><img src="/app/m/logo.svg" alt="EduNote" style="height:30px;margin-left:-6px">' + (lib().items.some(function (it) { return !it.hidden; }) ? '<a class="pill w sm press" href="/zeszyty/" data-link>Moje zeszyty</a>' : "") + '</div>' +
       '<div class="hero"><h1 class="d">Ty słuchasz.<br>EduNote notuje.</h1>' +
-      '<p class="lead">Notatki z każdych zajęć w zeszytach z Twojego planu. Na telefonie uczysz się z nich i z notatek ludzi z roku: fiszki, pytania, powtórki.</p>' +
+      '<p class="lead">EduNote to aplikacja dla studentów: słucha zajęć i od razu robi z nich notatki w zeszytach z Twojego planu. Na telefonie uczysz się z nich i z notatek ludzi z roku: fiszki, pytania, powtórki i podcasty.</p>' +
       '<div class="ctas"><button class="pill m full press" data-act="install">Dodaj EduNote do ekranu</button>' +
       '<a class="pill w full press" href="/n/#przyklad" data-link>Zobacz przykładową notatkę</a></div></div>' +
       '<div class="shelf" aria-hidden="true">' + shelf + "</div>" +
@@ -334,7 +334,7 @@
       row3(I.cards.replace('stroke="#2A2A22"', 'stroke="#2A2A22"'), "Fiszki i pytania", "Z notatki od razu fiszki i „Sprawdź się”, a trudne wracają, aż je zapamiętasz.") +
       row3('<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#2A2A22" stroke-width="1.8" stroke-linecap="round"><circle cx="7.5" cy="7" r="2.8"/><circle cx="14" cy="8" r="2.3"/><path d="M2.8 16.5c.5-3 2.4-4.6 4.7-4.6s4.2 1.6 4.7 4.6M12.6 12.2c2.4-.3 4.2 1.2 4.6 4.3"/></svg>', "Z ludźmi z roku", "Link do zeszytu albo profilu otwiera się w przeglądarce, bez instalowania.") +
       "</div>" +
-      '<h2 class="d">Notujesz na Macu albo iPadzie</h2><p class="mut" style="font-size:15.5px">Notowanie zajęć jest w aplikacji na Maca i iPada. Telefon służy do nauki.</p>' +
+      '<h2 class="d">Notujesz na Macu albo iPadzie</h2><p class="mut" style="font-size:15.5px">Notowanie zajęć jest w aplikacji EduNote na Maca i iPada (App Store). Telefon służy do nauki.</p>' +
       '<div class="stores"><a class="pill k press" href="' + APP_STORE + '" rel="noopener">' + I.apple + " App Store</a></div>" +
       '<div class="legal"><a href="/prywatnosc/">Polityka prywatności</a><a href="/regulamin/">Regulamin</a><a href="/skad-to-wiemy/">Skąd wiemy, że tak można</a></div>', dir);
     function row3(ic, t, s) { return '<div class="row3"><span class="ic">' + ic + "</span><div><b>" + t + "</b><span>" + s + "</span></div></div>"; }
