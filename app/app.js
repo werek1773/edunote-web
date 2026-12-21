@@ -13,6 +13,8 @@
   var KEY = "sb_publishable_XtknqXVtb-T-5Wd-oKFxEA_NINWbDsE"; // klucz publiczny, nie sekret
   var APP_STORE = "https://apps.apple.com/app/id6824044215";
   var V = window.eduNoteView, ST = window.eduStudy;
+  // odtwarzacz, płyty i robienie odcinków: web/app/podcasty.js (window.EDUPOD, ładuje się przed app.js)
+  var POD = window.EDUPOD;
   var APP = document.getElementById("app");
   var SHOT = /[?&]shot\b/.test(location.search); // zrzuty: bez animacji
   if (SHOT) document.documentElement.classList.add("shot");
@@ -169,6 +171,9 @@
     if ((m = /^\/u\/([A-Za-z0-9]+)\/?$/.exec(path))) return { page: "profile", code: m[1] };
     if (/^\/u\/?$/.test(path)) return { page: "profile", code: hash.split("/")[0].replace(/[^A-Za-z0-9]/g, "") };
     if ((m = /^\/p\/([A-Za-z0-9]+)\/?$/.exec(path))) return { page: "subject", code: m[1], sub: hash };
+    // podcasty udostępnione z aplikacji albo ze strony: /s/KOD (płyta), /s/KOD#odcinek (odtwarzacz); stare /s/#KOD
+    if ((m = /^\/s\/([A-Za-z0-9]+)\/?$/.exec(path))) return { page: "series", code: m[1], ep: hash.replace(/[^a-z0-9-]/gi, "").toLowerCase() };
+    if (/^\/s\/?$/.test(path)) { var sp = hash.split("/"); return { page: "series", code: sp[0].replace(/[^A-Za-z0-9]/g, ""), ep: (sp[1] || "").replace(/[^a-z0-9-]/gi, "").toLowerCase() }; }
     if (/^\/p\/?$/.test(path)) { var p = hash.split("/"); return { page: "subject", code: p[0].replace(/[^A-Za-z0-9]/g, ""), sub: p.slice(1).join("/") }; }
     if ((m = /^\/n\/([A-Za-z0-9]+)\/?$/.exec(path))) return { page: "note", code: m[1], sub: hash };
     if (/^\/n\/?$/.test(path)) {
@@ -184,8 +189,9 @@
       if (z[0] === "duo" && z[1] === "o" && z[2]) return { page: "duoosoba", id: z[2], sub: z.slice(3).join("/") };
       if (z[0] === "duo" && z[1] === "n" && z[2]) return { page: "duonote", id: z[2], sub: z[3] || "" };
       if (z[0] === "sluchaj" && z[1]) return { page: "sluchaj", id: z[1].replace(/[^a-z0-9-]/gi, "").toLowerCase() };
+      if (z[0] === "podcasty" && z[1]) return { page: "podalbum", sid: z[1].toLowerCase() };
       if (["zaloguj", "szukaj", "ja", "fiszki"].indexOf(z[0]) >= 0) return { page: z[0] };
-      return { page: "tab", tab: ["dzis", "nauka", "duo"].indexOf(z[0]) >= 0 ? z[0] : "zeszyty" };
+      return { page: "tab", tab: ["dzis", "nauka", "duo", "podcasty"].indexOf(z[0]) >= 0 ? z[0] : "zeszyty" };
     }
     return standalone() || signedIn() ? { page: "tab", tab: "zeszyty" } : { page: "home" };
   }
@@ -220,7 +226,9 @@
     }
     if (r.page === "duonote") return r.sub ? "/zeszyty/#duo/n/" + r.id : "/zeszyty/#duo";
     if (r.page === "duoosoba") return r.sub ? "/zeszyty/#duo/o/" + r.id : "/zeszyty/#duo";
-    if (r.page === "sluchaj") return "/zeszyty/#nauka";
+    if (r.page === "sluchaj") return "/zeszyty/#podcasty";
+    if (r.page === "podalbum") return "/zeszyty/#podcasty";
+    if (r.page === "series") return r.ep ? "/s/" + r.code : "/";
     if (["zaloguj", "szukaj", "ja", "fiszki"].indexOf(r.page) >= 0) return "/zeszyty/";
     if (r.page === "subject" && r.sub) return "/p/" + r.code + (/^n\/[0-9a-f]{8}\/(fiszki|quiz)$/.test(r.sub) ? "#" + r.sub.split("/").slice(0, 2).join("/") : "");
     if (r.page === "note" && r.sub) return "/n/" + r.code;
@@ -275,6 +283,7 @@
       tabBar(null); loginScreen(dir, gk); return;
     }
     document.body.classList.toggle("is-app", standalone());
+    document.body.classList.toggle("wide", r.page === "home");
     var p;
     if (r.page !== "tab") tabBar(null);
     if (r.page === "home") p = homeScreen(dir);
@@ -286,11 +295,13 @@
     else if (r.page === "szukaj") p = searchScreen(dir);
     else if (r.page === "ja") p = meScreen(dir);
     else if (r.page === "fiszki") p = dueScreen(dir);
-    else if (r.page === "sluchaj") p = playerScreen(r.id, dir);
+    else if (r.page === "sluchaj") p = POD.ownPlayer(r.id, dir);
+    else if (r.page === "podalbum") p = POD.album(r.sid, dir);
+    else if (r.page === "series") p = POD.series(r.code, r.ep, dir);
     else if (r.page === "profile") p = profileScreen(r, dir);
     else if (r.page === "subject") p = subjectScreen(r, dir);
     else if (r.page === "note") p = noteScreen(r, dir);
-    Promise.resolve(p).then(function () { window.scrollTo(0, y || 0); });
+    Promise.resolve(p).then(function () { window.scrollTo(0, y || 0); POD.mini(); });
   }
 
   function topBar(opts) {
@@ -318,26 +329,17 @@
   }
 
   // ---------- strona główna ----------
+  // Strona startowa jest w samym HTML (web/app/start.html, czyta ją Google); tu tylko ją pokazujemy. Gdy ktoś wszedł
+  // innym adresem i wraca na start w aplikacji, pobieramy ją z „/”.
+  var LANDING = (function () { var st = APP.querySelector("section.start"); return st ? st.innerHTML : ""; })();
   function homeScreen(dir) {
-    var shelf = ["paris", "giza", "rome", "london", "wawel"].map(function (p, i) {
-      return cover(["Makroekonomia", "Statystyka", "Bazy danych", "Angielski B2", "Analiza"][i], p, 0.62);
-    }).join("");
-    screen("pad land", openBar() +
-      '<div class="top"><img src="/app/m/logo.svg" alt="EduNote" style="height:30px;margin-left:-6px">' + (lib().items.some(function (it) { return !it.hidden; }) ? '<a class="pill w sm press" href="/zeszyty/" data-link>Moje zeszyty</a>' : "") + '</div>' +
-      '<div class="hero"><h1 class="d">Ty słuchasz.<br>EduNote notuje.</h1>' +
-      '<p class="lead">EduNote to aplikacja dla studentów: słucha zajęć i od razu robi z nich notatki w zeszytach z Twojego planu. Na telefonie uczysz się z nich i z notatek ludzi z roku: fiszki, pytania, powtórki i podcasty.</p>' +
-      '<div class="ctas"><button class="pill m full press" data-act="install">Dodaj EduNote do ekranu</button>' +
-      '<a class="pill w full press" href="/n/#przyklad" data-link>Zobacz przykładową notatkę</a></div></div>' +
-      '<div class="shelf" aria-hidden="true">' + shelf + "</div>" +
-      '<div class="why"><h2 class="d" style="margin-top:18px">Co jest w środku</h2>' +
-      row3(I.note, "Notatka z każdych zajęć", "Streszczenie, pojęcia, wzory i rysunki z tablicy, gotowe po wykładzie.") +
-      row3(I.cards.replace('stroke="#2A2A22"', 'stroke="#2A2A22"'), "Fiszki i pytania", "Z notatki od razu fiszki i „Sprawdź się”, a trudne wracają, aż je zapamiętasz.") +
-      row3('<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#2A2A22" stroke-width="1.8" stroke-linecap="round"><circle cx="7.5" cy="7" r="2.8"/><circle cx="14" cy="8" r="2.3"/><path d="M2.8 16.5c.5-3 2.4-4.6 4.7-4.6s4.2 1.6 4.7 4.6M12.6 12.2c2.4-.3 4.2 1.2 4.6 4.3"/></svg>', "Z ludźmi z roku", "Link do zeszytu albo profilu otwiera się w przeglądarce, bez instalowania.") +
-      "</div>" +
-      '<h2 class="d">Notujesz na Macu albo iPadzie</h2><p class="mut" style="font-size:15.5px">Notowanie zajęć jest w aplikacji EduNote na Maca i iPada (App Store). Telefon służy do nauki.</p>' +
-      '<div class="stores"><a class="pill k press" href="' + APP_STORE + '" rel="noopener">' + I.apple + " App Store</a></div>" +
-      '<div class="legal"><a href="/prywatnosc/">Polityka prywatności</a><a href="/regulamin/">Regulamin</a><a href="/skad-to-wiemy/">Skąd wiemy, że tak można</a></div>', dir);
-    function row3(ic, t, s) { return '<div class="row3"><span class="ic">' + ic + "</span><div><b>" + t + "</b><span>" + s + "</span></div></div>"; }
+    if (LANDING) return screen("pad land start", openBar() + LANDING, dir);
+    loading();
+    return fetch("/").then(function (r) { return r.text(); }).then(function (t) {
+      var st = new DOMParser().parseFromString(t, "text/html").querySelector("section.start");
+      LANDING = st ? st.innerHTML : "";
+      if (parse(location).page === "home") screen("pad land start", openBar() + LANDING, dir);
+    }).catch(function () { lost("net"); });
   }
 
   // ---------- moje zeszyty (start aplikacji z ekranu początkowego) ----------
@@ -513,6 +515,7 @@
       (co.summary ? '<div class="card brief2"><div class="bh"><b>W skrócie</b><span class="ai" role="img" aria-label="Ułożone przez AI z tego, co padło na zajęciach">' + I.ai + "</span></div><p>" + esc(co.summary) + "</p></div>" : "") +
       '<div class="nb" id="nb" style="--k:' + P[0] + '"></div>' +
       '<img class="edge" src="/app/m/' + c.place + '.webp" alt="" loading="lazy">' + nav2 +
+      (c.kind === "m" && (c.subj || {}).id8 ? '<div class="npill"><a class="press" href="' + subHref(c, "fiszki") + '" data-link>' + I.cards + 'Fiszki</a><a class="press" href="' + subHref(c, "quiz") + '" data-link>' + I.quiz + 'Quiz</a><button class="press" data-pact="notepod" data-s="' + c.subj.id8 + '" data-n="' + n._id8 + '">' + POD.icon + "Odcinek</button></div>" : "") +
       '<div class="nfoot"><span>' + (c.kind === "m" ? "Twoja notatka z EduNote" : c.kind === "d" ? "Notatka z Duo" : c.sample ? "Przykładowa notatka" : "Link działa do " + until(c.expires_at)) + "</span>" + (c.sample || c.kind === "m" || c.kind === "d" ? "" : '<a href="/zglos/#n=' + esc(c.code) + '">Zgłoś treść</a>') + "</div>", dir);
     var nb = $("#nb", s);
     // treść notatki z aplikacji, bez streszczenia (jest wyżej) i bez listy pojęć powtarzającej „Dwa pojęcia” (zostaje w Fiszkach)
@@ -735,12 +738,16 @@
       var c = m.cards[id], s = c.subjectID && byId[c.subjectID];
       if (!s || !c.front || !c.back || c.image) return;
       var due = SY.date(c.due);
-      s.cards.push({ front: String(c.front).replace(/\{\{c\d+::([^}:]*)(::[^}]*)?\}\}/g, "$1"), back: c.back, due: due ? due.getTime() : 0, isDue: !due || due.getTime() <= now + 864e5 / 2, from: c.sourceNoteID });
+      s.cards.push({ front: String(c.front).replace(/\{\{c\d+::([^}:]*)(::[^}]*)?\}\}/g, "$1"), back: c.back, due: due ? due.getTime() : 0, isDue: !due || due.getTime() <= now + 864e5 / 2, from: c.sourceNoteID, lapses: c.lapses || 0 });
     });
     var exams = Object.keys(m.exams).map(function (id) { var e = m.exams[id], dt = SY.date(e.date); return { id: e.id, title: String(e.title || "Kolokwium").trim(), subject: byId[e.subjectID], date: dt, noteIDs: (e.noteIDs || []).map(function (x) { return String(x).toLowerCase(); }) }; })
       .filter(function (e) { return e.subject && e.date && daysTo(e.date) >= 0; }).sort(function (x, y) { return x.date - y.date; });
     var slots = Object.keys(m.slots).map(function (id) { var x = m.slots[id]; return Object.assign({}, x, { subject: byId[x.subjectID] }); }).filter(function (x) { return x.subject; });
-    return { subjects: out, byId: byId, exams: exams, slots: slots, parity: m.prefs[PREF_PARITY] || null, name: m.personName || "" };
+    // wszystkie terminy, także minione: części płyty w Podcastach („Część 1 · do kolokwium …”)
+    var allExams = Object.keys(m.exams).map(function (id) { var e = m.exams[id], dt = SY.date(e.date); return { id: e.id, title: String(e.title || "Kolokwium").trim(), subject: byId[e.subjectID], date: dt }; })
+      .filter(function (e) { return e.subject && e.date; });
+    return { subjects: out, byId: byId, exams: exams, allExams: allExams, slots: slots, parity: m.prefs[PREF_PARITY] || null, name: m.personName || "",
+      podGroups: m.prefs[POD.topicsPref] || null };
   }
   // najbliższe kolokwium z tego przedmiotu, ciemna karta jak w Nauce
   function myExam(c, href) {
@@ -799,6 +806,7 @@
     ["dzis", "Dziś", '<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10" cy="10" r="3.4"/><path d="M10 2.2v1.8M10 16v1.8M2.2 10H4M16 10h1.8M4.5 4.5l1.3 1.3M14.2 14.2l1.3 1.3M4.5 15.5l1.3-1.3M14.2 5.8l1.3-1.3"/></svg>'],
     ["nauka", "Nauka", '<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="6.5" width="11" height="10.5" rx="2.5"/><path d="M7 3.5h7.5A2.5 2.5 0 0117 6v7.5"/></svg>'],
     ["duo", "Duo", '<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="7.5" cy="7" r="2.8"/><circle cx="14" cy="8" r="2.3"/><path d="M2.8 16.5c.5-3 2.4-4.6 4.7-4.6s4.2 1.6 4.7 4.6M12.6 12.2c2.4-.3 4.2 1.2 4.6 4.3"/></svg>']];
+  TABS.push(["podcasty", "Podcasty", POD.icon]);
   var tabsEl = null;
   function tabBar(on) {
     if (!tabsEl) {
@@ -836,6 +844,7 @@
       if (r.tab === "dzis") return dzisScreen(m, tdir);
       if (r.tab === "nauka") return naukaScreen(m, tdir);
       if (r.tab === "duo") return duoScreen(m, tdir);
+      if (r.tab === "podcasty") return POD.tab(m, tdir);
       return myShelf(m, tdir);
     }).catch(function () { lost("net"); });
   }
@@ -1638,7 +1647,8 @@
     var title = String(row.title || (note && note.topic) || meta.topic || "Podcast").trim();
     return { id: id, title: title, subject: subj ? subj.name : String(meta.subject || "").trim(), subj: subj, note: note,
       place: subj ? subj.place : placeFor(meta.subject || title, {}), lesson: meta.lesson || (note && note.lesson_date) || "",
-      min: words ? Math.max(1, Math.round(words / 150)) : 0, script: row.script || "" };
+      min: meta.seconds ? Math.max(1, Math.round(meta.seconds / 60)) : words ? Math.max(1, Math.round(words / 150)) : 0, script: row.script || "",
+      meta: meta, summary: String(meta.summary || ""), format: String(meta.format || ""), seconds: +meta.seconds || 0, created: row.created_at };
   }
   function podCard(p) {
     var d = p.lesson ? new Date(p.lesson + "T12:00:00") : null;
@@ -1670,69 +1680,7 @@
     });
   }
 
-  var PL = { audio: null, id: "", rate: 1 };
-  var BOAT = '<svg viewBox="0 0 46 26" width="46" height="26" fill="none" stroke="#2F527A" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15h40l-5 7H9z" fill="#FFFEFA"/><path d="M10 15v-5h20v5M14 10V7h10v3"/><path d="M33 15V4l6 2.5-6 2.5" fill="#D6A12B" stroke-width="1.3"/><path d="M14.5 12.5h2M19.5 12.5h2M24.5 12.5h2"/></svg>';
-  var PLAY_I = '<svg width="24" height="26" viewBox="0 0 12 14"><path d="M2 1.2l9 5.8-9 5.8z" fill="#fff"/></svg>', PAUSE_I = '<svg width="22" height="24" viewBox="0 0 22 24" fill="#fff"><rect x="3" y="2" width="5.5" height="20" rx="1.5"/><rect x="13.5" y="2" width="5.5" height="20" rx="1.5"/></svg>';
   function mmss(s) { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2); }
-  function firstSentence(t) { var m = /^(.{20,180}?[.!?])(\s|$)/.exec(String(t || "").trim()); return m ? m[1] : ""; }
-  function playerScreen(id, dir) {
-    tabBar(null);
-    if (!signedIn()) { replaceTo("/zeszyty/#zaloguj", "up"); return; }
-    if (!ME.m) loading();
-    return myData().then(function () { return podList(); }).then(function (list) {
-      var i = list.map(function (x) { return x.id; }).indexOf(id), p = list[i];
-      if (!p) return lost("note");
-      var next = list[i + 1], c = p.note && p.note.content, rem = c ? firstSentence(c.summary) || (c.exam || [])[0] || "" : "";
-      var s = screen("pad sheet web plr",
-        '<div class="top"><button class="circ press" data-back aria-label="Zamknij"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#2A2A22" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7l5.5 5.5L14.5 7"/></svg></button><span class="mut small">Powtórka' + (p.subject ? " · " + esc(p.subject) : "") + '</span><span style="width:44px"></span></div>' +
-        '<div class="pl-art"><img src="/app/m/' + p.place + (["paris", "giza", "rome", "london", "athens"].indexOf(p.place) >= 0 ? "-kolor" : "") + '.webp" alt="">' +
-        '<div class="track" id="track"><div class="ln"></div><div class="dn" id="dn"></div><div class="here" id="here">' + (p.min ? p.min + " min" : "") + '</div><div class="boat" id="boat">' + BOAT + "</div></div></div>" +
-        '<div class="times" style="margin-top:8px"><span id="t0">0:00</span><span id="t1">' + (p.min ? p.min + ":00" : "") + "</span></div>" +
-        '<div class="cap" style="text-align:center;margin-top:18px">' + esc([p.subject, p.note ? typeOf(p.note.type)[2].toLowerCase() + " " + (p.note._no || "") : ""].filter(Boolean).join(" · ")) + "</div>" +
-        '<h1 class="d" style="font-size:28px;text-align:center;margin-top:6px">' + esc(p.title) + "</h1>" +
-        '<div class="ctl"><button class="circ bare press" data-act="pl15" aria-label="Cofnij 15 sekund"><svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="#2A2A22" stroke-width="1.8" stroke-linecap="round"><path d="M8 9a10 10 0 11-2.5 7"/><path d="M8 4v5h5"/><text x="11" y="20" font-size="8.5" fill="#2A2A22" stroke="none" font-family="-apple-system,sans-serif" font-weight="700">15</text></svg></button>' +
-        '<button class="bigp press" id="pp" aria-label="Odtwarzaj">' + PLAY_I + '</button><button class="pill w sm press" id="spd" style="width:58px">' + String(PL.rate).replace(".", ",") + "×</button></div>" +
-        '<div id="plerr"></div>' +
-        (rem ? '<div class="card rem"><div class="cap">Zapamiętaj jedną rzecz</div><p style="font-size:16.5px;margin-top:6px">' + esc(rem) + "</p></div>" : "") +
-        (p.note && p.subj ? '<a class="row card press" href="/zeszyty/#z/' + p.subj.id8 + "/n/" + p.note._id8 + '" data-link style="margin-top:12px"><span class="mut small">Notatka</span><b style="font-weight:600;font-size:15px;line-height:1.3">' + esc(p.note.topic || p.title) + '</b><span style="margin-left:auto">' + I.chev + "</span></a>" : "") +
-        (next ? '<a class="row card press" href="/zeszyty/#sluchaj/' + esc(next.id) + '" data-link style="margin-top:12px"><span class="mut small">Potem</span><b style="font-weight:600;font-size:15px;line-height:1.3">' + esc(next.title) + '</b><span class="mut small" style="margin-left:auto;white-space:nowrap">' + (next.min ? next.min + " min" : "") + "</span></a>" : ""), dir || "up");
-      var a = PL.audio;
-      if (!a) { a = PL.audio = new Audio(); a.preload = "metadata"; }
-      var same = PL.id === id && a.src;
-      function dur() { return isFinite(a.duration) && a.duration > 0 ? a.duration : p.min * 60 || 1; }
-      function draw() {
-        if (!s.isConnected) return;
-        var tr = $("#track", s), w = tr.clientWidth; if (!w) return;
-        var pos = a.currentTime || 0, x = Math.max(23, Math.min(w - 23, pos / dur() * w));
-        $("#boat", s).style.left = x + "px"; $("#dn", s).style.width = x + "px";
-        var h = $("#here", s); h.style.left = Math.max(70, Math.min(w - 70, x)) + "px";
-        h.textContent = pos > 0 ? "tu jesteś · zostało " + mmss(dur() - pos) : (isFinite(a.duration) ? mmss(a.duration) : p.min ? p.min + " min" : "");
-        $("#t0", s).textContent = mmss(pos); if (isFinite(a.duration)) $("#t1", s).textContent = mmss(a.duration);
-        $("#pp", s).innerHTML = a.paused ? PLAY_I : PAUSE_I;
-      }
-      ["timeupdate", "play", "pause", "loadedmetadata", "ended"].forEach(function (ev) { a["on" + ev] = draw; });
-      a.playbackRate = PL.rate;
-      function load() {
-        if (same) return Promise.resolve();
-        return AU.ready().then(function () { return AU.session(); }).then(function (sess) {
-          return fetch(SUPABASE + "/functions/v1/podcast-play", { method: "POST", headers: { "Content-Type": "application/json", apikey: KEY, Authorization: "Bearer " + (sess ? sess.access_token : KEY) }, body: JSON.stringify({ mine: true, episode: id }) });
-        }).then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.url) throw new Error(j.error || "Nie udało się wczytać odcinka."); a.src = j.url; PL.id = id; same = true; }); });
-      }
-      function err(e) { $("#plerr", s).innerHTML = '<p class="mut small" style="text-align:center;margin-top:14px">' + esc((e && e.message) || "Nie udało się wczytać odcinka.") + "</p>"; }
-      $("#pp", s).onclick = function () {
-        if (!a.paused) { a.pause(); return; }
-        load().then(function () {
-          if ("mediaSession" in navigator) try { navigator.mediaSession.metadata = new MediaMetadata({ title: p.title, artist: p.subject || "EduNote", album: "EduNote", artwork: [{ src: "/app/m/" + p.place + ".webp", sizes: "512x512", type: "image/webp" }] }); } catch (e) {}
-          return a.play();
-        }).catch(err);
-      };
-      $("#spd", s).onclick = function () { PL.rate = PL.rate === 1 ? 1.25 : PL.rate === 1.25 ? 1.5 : 1; a.playbackRate = PL.rate; this.textContent = String(PL.rate).replace(".", ",") + "×"; };
-      s._pl = { back15: function () { a.currentTime = Math.max(0, (a.currentTime || 0) - 15); draw(); } };
-      if (window.ResizeObserver) new ResizeObserver(draw).observe($("#track", s));
-      requestAnimationFrame(draw);
-      return s;
-    }).catch(function () { lost("net"); });
-  }
 
   function naukaScreen(m, dir) {
     var ex = m.exams[0], due = dueCards(m), subjN = {};
@@ -2225,7 +2173,6 @@
     else if (act === "trtopic" && current && current._tr) current._tr.topic(a.dataset.k);
     else if (act === "tragain" && current && current._tr) current._tr.again();
     else if (act === "trretry" && current && current._tr) current._tr.retry();
-    else if (act === "pl15" && current && current._pl) current._pl.back15();
     else if (act === "pvplan") pvSave(function (pv) { pv.plan_hidden = a.dataset.v === "1"; });
     else if (act === "pvsub") pvSave(function (pv) { var id = a.dataset.id, i = pv.hidden_subjects.indexOf(id); if (i >= 0) pv.hidden_subjects.splice(i, 1); else pv.hidden_subjects.push(id); });
     else if (act === "share" && cur) share(cur.nick + " · EduNote", cur.nick + ": zeszyty i notatki z zajęć. Fiszki i pytania w przeglądarce:", location.origin + "/u/#" + cur.code);
@@ -2248,6 +2195,13 @@
   });
   function bump() { $$(".bm").forEach(function (b) { if (b.animate) b.animate([{ transform: "scale(1)" }, { transform: "scale(1.35)" }, { transform: "scale(1)" }], { duration: 320, easing: "ease-out" }); }); }
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") { if ($("#sh").classList.contains("on")) sheet(null); else goBack(); } });
+
+  // ---------- wspólne dla podcasty.js ----------
+  window.EDU = { esc: esc, screen: screen, tabTop: tabTop, tabBar: tabBar, h1: h1, subjectNotes: subjectNotes, ME: ME, PLACES: PLACES, d: d,
+    MONTHS: MONTHS, MON3: MON3, myData: myData, podList: podList, loading: loading, lost: lost, current: function () { return current; },
+    noteAIText: noteAIText, typeOf: typeOf, toast: toast, sheet: sheet, nav: nav, replaceTo: replaceTo, plural: plural, AU: AU,
+    SUPABASE: SUPABASE, KEY: KEY, daysTo: daysTo, parse: parse, signedIn: signedIn, share: share, rpc: rpc, placeFor: placeFor,
+    openBar: openBar, I: I, subjBy: subjBy, noteBy: noteBy };
 
   // ---------- start ----------
   // stare linki z kodem po „#” (/p/#KOD) dostają krótki adres, żeby odświeżenie i „wstecz” działały tak samo

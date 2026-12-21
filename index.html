@@ -5,8 +5,8 @@
 <script>/* przeprowadzka na edunote.pl (wstawia scripts/publish-web.sh): stara domena oddaje dane z przeglądarki raz, potem tylko przekierowuje */(function(l){if(l.hostname!=="edunote.rozycki.pro")return;var d={},n=0,to=l.pathname+l.search+l.hash;try{if(!localStorage.getItem("edunote.przeniesione")){for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf("edunote.")===0&&k!=="edunote.konto"){d[k]=localStorage.getItem(k);n++}}localStorage.setItem("edunote.przeniesione","1")}}catch(e){}l.replace("https://edunote.pl"+(n?"/przenies/#"+encodeURIComponent(JSON.stringify({to:to,d:d})):to))})(location)</script>
 
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>EduNote: notatki z zajęć, które robią się same</title>
-<meta name="description" content="EduNote słucha zajęć i od razu robi notatki, fiszki i powtórki. Na telefonie uczysz się z notatek swoich i ludzi z roku.">
+<title>EduNote: notatki z zajęć, które robią się same · iPad i Mac</title>
+<meta name="description" content="EduNote to aplikacja dla studentów na iPada i Maca: słucha zajęć i od razu robi notatki, fiszki, zadania i podcasty do nauki przed kolokwium.">
 
 <link rel="canonical" href="https://edunote.pl/">
 <meta property="og:url" content="https://edunote.pl/">
@@ -15,8 +15,8 @@
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#F7F5EE">
 <!-- podgląd na czacie; pod krótkimi adresami /n/KOD i /p/KOD funkcja web-functions/functions/[kind]/[code].js wpisuje tu przedmiot i dzień -->
-<meta property="og:title" content="EduNote: notatki z zajęć, które robią się same">
-<meta property="og:description" content="EduNote słucha zajęć i od razu robi notatki, fiszki i powtórki. Na telefonie uczysz się z notatek swoich i ludzi z roku.">
+<meta property="og:title" content="EduNote: notatki z zajęć, które robią się same · iPad i Mac">
+<meta property="og:description" content="EduNote to aplikacja dla studentów na iPada i Maca: słucha zajęć i od razu robi notatki, fiszki, zadania i podcasty do nauki przed kolokwium.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="EduNote">
 <meta property="og:image" content="https://edunote.pl/og.png">
@@ -32,20 +32,79 @@
 <link rel="apple-touch-icon" href="/app/ikona-180.png">
 <link rel="icon" href="/favicon.png" type="image/png">
 <link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/app/tresc.css?v=fbb01608d2">
-<link rel="stylesheet" href="/app/app.css?v=fbb01608d2">
+<link rel="stylesheet" href="/app/tresc.css?v=45e5a1c722">
+<link rel="stylesheet" href="/app/app.css?v=45e5a1c722">
 </head>
 <body>
-<div id="app"><section class="scr pad land"><div class="top"><img src="/app/m/logo.svg" alt="EduNote" style="height:30px;margin-left:-6px"></div><div class="hero"><h1 class="d">Ty słuchasz.<br>EduNote notuje.</h1><p class="lead">EduNote to aplikacja dla studentów: słucha zajęć i od razu robi z nich notatki w zeszytach z Twojego planu. Na telefonie uczysz się z nich i z notatek ludzi z roku: fiszki, pytania, powtórki i podcasty.</p></div><div class="why"><h2 class="d" style="margin-top:18px">Co jest w środku</h2><div class="row3"><span class="ic"></span><div><b>Notatka z każdych zajęć</b><span>Streszczenie, pojęcia, wzory i rysunki z tablicy, gotowe po wykładzie.</span></div></div><div class="row3"><span class="ic"></span><div><b>Fiszki i pytania</b><span>Z notatki od razu fiszki i „Sprawdź się”, a trudne wracają, aż je zapamiętasz.</span></div></div><div class="row3"><span class="ic"></span><div><b>Podcasty z Twoich notatek</b><span>Krótka rozmowa o temacie z zajęć do posłuchania w drodze.</span></div></div><div class="row3"><span class="ic"></span><div><b>Z ludźmi z roku</b><span>Link do zeszytu albo profilu otwiera się w przeglądarce, bez instalowania.</span></div></div></div><h2 class="d">Notujesz na Macu albo iPadzie</h2><p class="mut" style="font-size:15.5px">Notowanie zajęć jest w aplikacji EduNote na Maca i iPada (App Store). Telefon służy do nauki.</p><div class="stores"><a class="pill k press" href="https://apps.apple.com/app/id6824044215" rel="noopener">App Store</a></div><div class="legal"><a href="/prywatnosc/">Polityka prywatności</a><a href="/regulamin/">Regulamin</a><a href="/skad-to-wiemy/">Skąd wiemy, że tak można</a></div></section></div>
+<div id="app"><section class="scr pad land start">
+<div class="st-top"><a href="/" class="st-logo"><img src="/app/m/logo.svg" alt="EduNote" width="112" height="30"></a>
+<nav class="st-nav"><a href="#jak">Jak to działa</a><a href="#nauka">Nauka</a><a href="#podcasty">Podcasty</a><a class="pill w sm press" href="/zeszyty/" data-link>Moje zeszyty</a></nav></div>
+
+<header class="st-hero">
+<div class="st-copy">
+<div class="cap">Aplikacja dla studentów · iPad i Mac</div>
+<h1 class="d">Ty słuchasz.<br>EduNote notuje.</h1>
+<p class="lead">Włączasz EduNote na zajęciach, a kiedy się kończą, masz gotową notatkę: streszczenie, pojęcia, wzory i rysunki z tablicy. Z niej fiszki, zadania i krótkie podcasty do nauki przed kolokwium.</p>
+<div class="st-cta"><a class="pill k press st-store" href="https://apps.apple.com/app/id6824044215" rel="noopener"><svg width="17" height="20" viewBox="0 0 17 20" fill="currentColor" aria-hidden="true"><path d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.2-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.8-1.1-2.8-4.1zM11.6 3c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3-1.5z"/></svg><span>Pobierz na iPada i Maca</span></a>
+<a class="pill w press" href="/n/#przyklad" data-link>Zobacz przykładową notatkę</a></div>
+<p class="st-small">Za darmo w App Store. Dźwięk znika po kilku minutach, zostaje notatka.</p>
+</div>
+<figure class="st-shot st-hero-shot"><img src="/img/start/ipad-03-notatka.webp" width="1400" height="1050" alt="Notatka z wykładu w EduNote na iPadzie: streszczenie, pojęcia i schemat efektu mnożnikowego"></figure>
+</header>
+
+<section class="st-steps" id="jak">
+<h2 class="d">Jak to działa</h2>
+<ol>
+<li><b>Notuj zajęcia</b><span>Na Macu albo iPadzie stukasz „Notuj zajęcia”. EduNote słucha i od razu robi notatki. Na iPadzie możesz przy tym pisać Pencilem po swojemu.</span></li>
+<li><b>Notatka czeka po zajęciach</b><span>Najważniejsze na górze, potem pojęcia, schematy i wzory, w zeszycie przedmiotu z Twojego planu.</span></li>
+<li><b>Uczysz się do kolokwium</b><span>Fiszki, zadania z Twoich ćwiczeń, próbne kolokwium i podcast do posłuchania w drodze.</span></li>
+</ol>
+</section>
+
+<section class="st-row" id="nauka">
+<figure class="st-shot"><img src="/img/start/ipad-04-nauka.webp" loading="lazy" width="1200" height="900" alt="Zadanie z zajęć w EduNote: to samo zadanie na nowych liczbach"></figure>
+<div><div class="cap">Nauka</div><h2 class="d">Zadania z Twoich zajęć</h2><p>EduNote bierze zadanie z ćwiczeń i daje Ci je na nowych liczbach, aż rozwiązujesz je bez pomyłki. Fiszki z każdej notatki wracają wtedy, kiedy zaczynasz je zapominać.</p></div>
+</section>
+
+<section class="st-row st-rev">
+<figure class="st-shot"><img src="/img/start/ipad-06-probne-kolokwium.webp" loading="lazy" width="1200" height="900" alt="Próbne kolokwium w EduNote ułożone z tematów zajęć"></figure>
+<div><div class="cap">Przed kolokwium</div><h2 class="d">Próbne kolokwium</h2><p>Arkusz jak na prawdziwym kolokwium, ułożony z tematów, które mieliście na zajęciach. Po sprawdzeniu wiesz, co powtórzyć.</p></div>
+</section>
+
+<section class="st-row" id="podcasty">
+<figure class="st-shot"><img src="/img/start/ipad-podcast.webp" loading="lazy" width="1200" height="834" alt="Podcast w EduNote: odtwarzacz i tekst rozmowy"></figure>
+<div><div class="cap">Podcasty</div><h2 class="d">Twoje notatki jako rozmowa</h2><p>Kilka minut o temacie z zajęć: Weronika tłumaczy na przykładach, Wiktor dopytuje o to, o co zapytałby każdy z nas. Słuchasz w autobusie, a tekst przewija się razem z głosem.</p></div>
+</section>
+
+<section class="st-row st-rev">
+<figure class="st-shot"><img src="/img/start/ipad-07-duo.webp" loading="lazy" width="1200" height="900" alt="Duo w EduNote: notatki i kolokwia znajomego z roku"></figure>
+<div><div class="cap">Duo</div><h2 class="d">Razem z kimś z roku</h2><p>Łączysz się ze znajomym i widzicie nawzajem notatki z tych samych zajęć. Gdy kogoś nie było na wykładzie, nadrobi go z Twojego zeszytu.</p></div>
+</section>
+
+<section class="st-phone">
+<h2 class="d">Na telefonie uczysz się w przeglądarce</h2>
+<p>Zeszyty, fiszki, zadania i podcasty działają tutaj, na edunote.pl, bez instalowania. Dodaj stronę do ekranu początkowego, a otworzy się jak aplikacja.</p>
+<div class="st-cta"><button class="pill m press" data-act="install">Dodaj EduNote do ekranu</button><a class="pill w press" href="/zeszyty/" data-link>Otwórz moje zeszyty</a></div>
+</section>
+
+<section class="st-end">
+<h2 class="d">Notuj zajęcia na iPadzie albo Macu</h2>
+<p>Jedna aplikacja na oba urządzenia, za darmo w App Store.</p>
+<a class="pill k press st-store" href="https://apps.apple.com/app/id6824044215" rel="noopener"><svg width="17" height="20" viewBox="0 0 17 20" fill="currentColor" aria-hidden="true"><path d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.2-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.8-1.1-2.8-4.1zM11.6 3c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3-1.5z"/></svg><span>Pobierz z App Store</span></a>
+</section>
+
+<footer class="legal"><a href="/prywatnosc/">Polityka prywatności</a><a href="/regulamin/">Regulamin</a><a href="/skad-to-wiemy/">Skąd wiemy, że tak można</a><span>EduNote · edunote.pl</span></footer>
+</section></div>
 <div class="dim" id="dim"></div>
 <div class="sh" id="sh" role="dialog" aria-modal="true"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="arrowhint" id="arrowhint"><svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="#2A2A22" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 34C22 30 30 20 31 6"/><path d="M24 11l7-6 4 9"/></svg><div class="bub" id="arrowtxt"></div></div>
 <noscript><p style="padding:20px">EduNote potrzebuje włączonego JavaScriptu.</p></noscript>
-<script src="/study.js?v=fbb01608d2"></script>
-<script src="/note.js?v=fbb01608d2"></script>
-<script src="/auth.js?v=fbb01608d2"></script>
-<script src="/sync.js?v=fbb01608d2"></script>
-<script src="/app/app.js?v=fbb01608d2"></script>
+<script src="/study.js?v=45e5a1c722"></script>
+<script src="/note.js?v=45e5a1c722"></script>
+<script src="/auth.js?v=45e5a1c722"></script>
+<script src="/sync.js?v=45e5a1c722"></script>
+<script src="/app/podcasty.js?v=45e5a1c722"></script>
+<script src="/app/app.js?v=45e5a1c722"></script>
 </body>
 </html>
