@@ -121,7 +121,8 @@
     if (t.length < 200) t = ((n.raw && n.raw.blocks) || []).filter(function (b) { return b.text && b.kindRaw !== "transcript"; }).map(function (b) { return String(b.text).trim(); }).join("\n\n") || t;
     return t;
   }
-  function canMake(t) { return t.notes.reduce(function (a, n) { return a + noteText(n).length; }, 0) >= 200; }
+  // serwer robi rozmowę od 150 słów notatek (tts MIN_DIALOGUE_WORDS)
+  function canMake(t) { return words(t.notes.map(noteText).join("\n")) >= 150; }
 
   // ---------- lista odcinków konta ----------
   function load() {
@@ -154,6 +155,7 @@
   POD.album = function (sid, dir) {
     var e = E();
     e.tabBar("podcasty");
+    syncJobs();
     if (!e.ME.m) e.loading();
     return e.myData().then(function (m) {
       var sub = m && m.subjects.filter(function (x) { return x.id8 === sid; })[0];
@@ -163,17 +165,17 @@
   };
   function albumDraw(sub, list, dir, keepY) {
     var e = E(), tp = topicsOf(sub, list), parts = partsOf(sub, tp), heard = listenedOf(tp);
-    var missing = tp.filter(function (t) { return !t.ep && canMake(t); });
+    var missing = tp.filter(function (t) { return !t.ep && canMake(t); }), todo = missing.filter(function (t) { return !JOBS[t.key]; });
     var next = tp.filter(function (t) { return t.ep && !done(t.ep.id); })[0] || tp.filter(function (t) { return t.ep; })[0];
     var playing = PL.cur && PL.cur.subjId === sub.id && !PL.a.paused;
     var main = next ? '<button class="pill m key press" data-pact="albumplay">' + (playing ? PAUSE_S + "Pauza" : PLAY_S + (heard ? "Słuchaj dalej" : "Słuchaj")) + " · odcinek " + (playing && PL.cur.no ? PL.cur.no : next.no) + "</button>" : "";
     var html = '<div class="palb" style="--t:' + tint(sub.place, 0.2) + '">' +
       '<a class="pback press" href="/zeszyty/#podcasty" data-link data-dir="back">' + CHEV_L + "Podcasty</a>" +
       '<div class="phead">' + pcover(sub.name, sub.place, "big") + '<div class="pinfo"><div class="mut small" style="font-weight:600">' + semester() + '</div><h1 class="d">' + esc(sub.name) + '</h1><div class="mut">Wysłuchano ' + heard + " z " + tp.length + "</div></div></div>" +
-      '<div class="pbtns">' + main + (missing.length ? '<button class="pill s key press" data-pact="makeall">Dorób brakujące (' + missing.length + ")</button>" : "") +
+      '<div class="pbtns">' + main + (todo.length ? '<button class="pill s key press" data-pact="makeall">Dorób brakujące (' + todo.length + ")</button>" : "") +
       (tp.some(function (t) { return t.ep; }) ? '<button class="circ press" data-pact="sharealbum" aria-label="Udostępnij">' + e.I.share + "</button>" : "") + "</div></div>" +
       parts.map(function (p, pi) {
-        var h = p.exam ? '<div class="ppart"><span><b class="d">Część ' + (pi + 1) + "</b> · do " + esc(p.exam.title.toLowerCase()) + " " + p.exam.date.getDate() + " " + e.MONTHS[p.exam.date.getMonth()] + '</span><span class="mut">' + listenedOf(p.topics) + " z " + p.topics.length + "</span></div>"
+        var h = p.exam ? '<div class="ppart"><span><b class="d">Część ' + (pi + 1) + "</b> · " + esc(beforeExam(p.exam.title)) + " " + p.exam.date.getDate() + " " + e.MONTHS[p.exam.date.getMonth()] + '</span><span class="mut">' + listenedOf(p.topics) + " z " + p.topics.length + "</span></div>"
           : parts.length > 1 ? '<div class="ppart"><span><b class="d">Część ' + (pi + 1) + '</b></span><span class="mut">' + listenedOf(p.topics) + " z " + p.topics.length + "</span></div>" : "";
         return h + '<div class="plist">' + p.topics.map(rowHtml).join("") + "</div>";
       }).join("");
@@ -481,37 +483,78 @@
     quotaLine($("#pq"));
     POD._sheetTopic = t;
   }
+  // Odcinek robi serwer (tts /make): strona wysyła wiadomość dla przepisu, dostaje od razu odpowiedź i dalej tylko
+  // pokazuje stan kolejki (/tts/jobs). Kartę i telefon można zamknąć; odcinki jednej osoby idą po kolei.
+  var SAY = { czeka: "Czeka w kolejce", pisze: "Piszę rozmowę", glos: "Weronika i Wiktor nagrywają" };
+  function failed(t, msg) {
+    JOBS[t.key] = { state: "blad", msg: msg }; refreshRows();
+    var sh = $("#sh.on .pmake"); if (sh && POD._sheetTopic === t) sheetFor(t); else E().toast(msg);
+    setTimeout(function () { if (JOBS[t.key] && JOBS[t.key].state === "blad") { delete JOBS[t.key]; refreshRows(); } }, 15000);
+  }
   POD.make = function (t, focus) {
-    if (JOBS[t.key] && JOBS[t.key].state !== "blad") return JOBS[t.key].p;
-    var job = JOBS[t.key] = { state: "pisze", msg: "Piszę rozmowę" };
-    function step(state, msg) { job.state = state; job.msg = msg; refreshRows(); var sh = $("#sh.on .pmake"); if (sh && POD._sheetTopic === t) sheetFor(t); }
-    refreshRows();
-    job.p = writeTalk(t, focus).then(function (talk) {
-      step("glos", "Weronika i Wiktor nagrywają");
-      return speakTalk(t, talk);
-    }).then(function (item) {
-      delete JOBS[t.key];
-      E().ME.pods = null;
-      return E().podList().then(function () {
-        refreshRows();
-        var s = E().current(); if (s && s._album) albumDraw(s._album.sub, E().ME.pods, null, window.scrollY);
-        var ok = $("#sh.on .pmake");
-        if (ok && POD._sheetTopic === t) E().sheet('<div class="pmake"><h2 class="d">Odcinek gotowy</h2><p class="mut">' + esc(item.title) + '</p><a class="pill m full key press" href="/zeszyty/#sluchaj/' + esc(item.id) + '" data-link data-dir="up">Słuchaj</a></div>');
-        else E().toast("Odcinek gotowy: " + item.title);
-        return item;
+    if (JOBS[t.key] && JOBS[t.key].state !== "blad") return Promise.resolve();
+    JOBS[t.key] = { state: "czeka", msg: SAY.czeka, t: t }; refreshRows();
+    var e = E(), r;
+    try { r = request(t, focus); } catch (err) { failed(t, "Nie udało się przygotować notatki."); return Promise.resolve(); }
+    return tts("/make", { id: t.key, prompt: r.prompt, material: r.material, meta: r.meta }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (j) {
+        if (!res.ok) {
+          var m = (j && j.error && j.error.message) || "Nie udało się zlecić odcinka. Spróbuj za chwilę.";
+          if (res.status === 402 && j.next_free_at) { var nf = new Date(j.next_free_at); m += ". Kolejny: " + nf.getDate() + " " + e.MONTHS[nf.getMonth()] + "."; }
+          throw new Error(m);
+        }
+        if (j.state === "gotowe") { delete JOBS[t.key]; finished([t.key]); return; }
+        JOBS[t.key] = { state: j.state || "czeka", msg: SAY[j.state] || SAY.czeka, t: t }; refreshRows(); watch();
+        if ($("#sh.on .pmake") && POD._sheetTopic === t) sheetFor(t);
       });
-    }).catch(function (err) {
-      step("blad", (err && err.message) || "Nie udało się zrobić odcinka.");
-      setTimeout(function () { if (JOBS[t.key] && JOBS[t.key].state === "blad") { delete JOBS[t.key]; refreshRows(); } }, 8000);
-      E().toast(job.msg);
-      throw err;
-    });
-    return job.p;
+    }).catch(function (err) { failed(t, (err && err.message) || "Nie udało się zlecić odcinka."); });
   };
+  // „Dorób brakujące”: zlecenia po kolei (każde trwa chwilę), robi je serwer
   POD.makeAll = function (list) {
-    var i = 0;
-    (function next() { var t = list[i++]; if (!t) return; POD.make(t, "").then(next, function () {}); })();
+    return list.reduce(function (p, t) { return p.then(function () { return POD.make(t, ""); }); }, Promise.resolve());
   };
+  // Stan kolejki z serwera: co kilka sekund, gdy strona jest widoczna i coś się robi; po powrocie na stronę od razu
+  var watching = null;
+  function active() { return Object.keys(JOBS).some(function (k) { return JOBS[k].state !== "blad"; }); }
+  function watch() {
+    if (watching) return;
+    watching = setInterval(function () { if (!active()) { clearInterval(watching); watching = null; return; } if (!document.hidden) syncJobs(); }, 6000);
+  }
+  function syncJobs() {
+    var e = E(); if (!e || !e.signedIn()) return Promise.resolve();
+    return tts("/jobs", {}).then(function (res) { return res.ok ? res.json() : null; }).then(function (j) {
+      if (!j || !Array.isArray(j.jobs)) return;
+      var seen = {}, gone = [], added = false;
+      j.jobs.forEach(function (x) {
+        seen[x.id] = 1;
+        var mine = JOBS[x.id] || {}; if (!JOBS[x.id]) added = true;
+        if (x.state === "blad") { if (mine.state !== "blad") failed(mine.t || { key: x.id }, x.msg || "Nie udało się zrobić odcinka."); return; }
+        JOBS[x.id] = { state: x.state, msg: x.msg || SAY[x.state] || SAY.czeka, t: mine.t };
+      });
+      Object.keys(JOBS).forEach(function (k) { if (!seen[k] && JOBS[k].state !== "blad") { delete JOBS[k]; gone.push(k); } });
+      var cur = e.current();
+      if (added && cur && cur._album) albumDraw(cur._album.sub, e.ME.pods, null, window.scrollY); else refreshRows();
+      var sh = $("#sh.on .pmake"); if (sh && POD._sheetTopic && JOBS[POD._sheetTopic.key]) sheetFor(POD._sheetTopic);
+      if (gone.length) finished(gone);
+      if (active()) watch();
+    }).catch(function () {});
+  }
+  POD.syncJobs = syncJobs;
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && E() && E().signedIn()) syncJobs(); });
+  function finished(keys) {
+    var e = E();
+    e.ME.pods = null;
+    return e.podList().then(function (list) {
+      var s = e.current(); if (s && s._album) albumDraw(s._album.sub, e.ME.pods, null, window.scrollY);
+      keys.forEach(function (k) {
+        var item = list.filter(function (p) { return p.id === k; })[0];
+        if (!item) return;
+        var sh = $("#sh.on .pmake");
+        if (sh && POD._sheetTopic && POD._sheetTopic.key === k) e.sheet('<div class="pmake"><h2 class="d">Odcinek gotowy</h2><p class="mut">' + esc(item.title) + '</p><a class="pill m full key press" href="/zeszyty/#sluchaj/' + esc(item.id) + '" data-link data-dir="up">Słuchaj</a></div>');
+        else e.toast("Odcinek gotowy: " + item.title);
+      });
+    });
+  }
 
   // Nazwiska z zajęć nie wychodzą z przeglądarki: AI i lektorzy dostają „prowadzący” (jak PersonNames.spoken w aplikacji)
   function hideNames() {
@@ -540,13 +583,15 @@
   }
   function words(s) { return (String(s).replace(/\[[^\]\n]*\]/g, " ").match(/[\p{L}\p{N}]+/gu) || []).length; }
   function oneLine(s, n) { return String(s || "").split(/\s+/).filter(Boolean).join(" ").slice(0, n); }
-  function writeTalk(t, focus) {
+  // Wiadomość dla przepisu audioDialogue (jak PodcastDialogue.request w aplikacji): nazwiska już zamienione na role
+  function request(t, focus) {
     var e = E(), hide = hideNames(), mat = hide(material(t));
     var earlier = (e.ME.pods || []).filter(function (p) { return p.subj === t.s && p.id !== t.key; }).slice().reverse();
-    var head = ["Układ: " + (earlier.length % 6 + 1)];
-    var ex = e.ME.m.exams.filter(function (x) { return x.subject === t.s && e.daysTo(x.date) <= 14; })[0];
+    var layout = earlier.length % 6 + 1, head = ["Układ: " + layout];
+    var ex = e.ME.m.exams.filter(function (x) { return x.subject === t.s && e.daysTo(x.date) >= 0 && e.daysTo(x.date) <= 14; })[0];
     if (ex) head.push("Zaliczenie: " + oneLine(ex.title, 40));
     var ids = t.notes.map(function (n) { return String(n.id).toLowerCase(); });
+    // „Słuchacz myli” tylko z prawdziwych błędów w fiszkach z tej lekcji (zasada Marcina)
     var weak = (t.s.cards || []).filter(function (c) { return (c.lapses || 0) >= 2 && c.from && ids.indexOf(String(c.from).toLowerCase()) >= 0; })
       .sort(function (a, b) { return b.lapses - a.lapses; }).slice(0, 3).map(function (c) { return oneLine(hide(c.front), 160); });
     if (weak.length) head.push("Słuchacz myli: " + weak.join("; "));
@@ -555,125 +600,9 @@
     if (titles.length) head.push("Wcześniejsze odcinki: " + titles.join("; "));
     var opens = earlier.map(function (p) { return oneLine(String(p.script || "").split(/\n{2,}/)[0], 200); }).filter(Boolean).slice(-3);
     if (opens.length) head.push("Wcześniejsze początki: " + opens.join(" / "));
-    var prompt = head.join("\n") + "\n\n" + mat, best = null;
-    function attempt(extra) {
-      return ask(prompt + extra).then(function (raw) {
-        var d = readScript(raw, hide), bad = problems(d, mat);
-        if (!best || bad.length < best.bad) best = { d: d, bad: bad.length };
-        return bad;
-      });
-    }
-    return attempt("").then(function (bad) {
-      if (!bad.length) return best.d;
-      return attempt("\n\nPoprzednia wersja tej rozmowy miała " + words(best.d.script) + " słów (" + bad.join(", ") + "). Napisz ją od nowa: od 400 do 480 słów, a przy krótkich notatkach mniej, i same słowa, bez cyfr i znaków.")
-        .then(function () { return best.d; }, function () { return best.d; });
-    }).then(function (d) { d.layout = earlier.length % 6 + 1; d.lessons = ids; d.material = mat; return d; });
-  }
-  function ask(prompt) {
-    var e = E();
-    return e.AU.ready().then(function () { return e.AU.session(); }).then(function (sess) {
-      if (!sess) throw new Error("Zaloguj się ponownie.");
-      return fetch(e.SUPABASE + "/functions/v1/ai-proxy/v1/messages", {
-        method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + sess.access_token, apikey: e.KEY },
-        body: JSON.stringify({ task: "audioDialogue", fmt: 1, messages: [{ role: "user", content: [{ type: "text", text: prompt }] }],
-          max_tokens: 24000, stream: true, output_config: { effort: "high", format: { type: "json_schema", schema: SCHEMA } } })
-      });
-    }).then(function (r) {
-      return r.text().then(function (body) {
-        if (!r.ok) { var m = ""; try { m = JSON.parse(body).error.message; } catch (x) {} throw new Error(m || "Nie udało się połączyć z AI."); }
-        var text = "";
-        body.split("\n").forEach(function (line) {
-          if (line.indexOf("data:") !== 0) return;
-          var ev; try { ev = JSON.parse(line.slice(5)); } catch (x) { return; }
-          if (ev.type === "content_block_delta" && ev.delta && ev.delta.type === "text_delta") text += ev.delta.text;
-          if (ev.type === "error") throw new Error("AI przerwało odpowiedź.");
-        });
-        if (!text && body.trim().charAt(0) === "{") { try { text = (JSON.parse(body).content || []).map(function (c) { return c.text || ""; }).join(""); } catch (x) {} }
-        var a = text.indexOf("{"), b = text.lastIndexOf("}");
-        if (a < 0 || b < a) throw new Error("AI odpowiedziało nieczytelnie.");
-        return JSON.parse(text.slice(a, b + 1));
-      });
-    });
-  }
-  // ---- odczyt rozmowy: kopia _shared/dialogue_script.ts (readScript, dialogueProblems) ----
-  var SCHEMA = (function () {
-    function str(d) { return { type: "string", description: d }; }
-    function obj(p) { return { type: "object", properties: p, required: Object.keys(p), additionalProperties: false }; }
-    return obj({ title: str("Tytuł odcinka, 2–6 słów, konkretny, bez cudzysłowów"), summary: str("Jedno zdanie do 120 znaków: czego słuchacz się dowie"),
-      chapters: { type: "array", description: "Od 3 do 6 rozdziałów po kolei", items: obj({ title: str("O czym jest rozdział, do 6 słów"),
-        turns: { type: "array", description: "Kwestie rozmowy po kolei", items: obj({ speaker: { type: "string", enum: ["A", "B"], description: "Kto mówi" }, text: str("Kwestia, od jednego do czterech zdań") }) } }) } });
-  })();
-  var PAUSE = "[pauza]";
-  function cleanT(t) { return String(t || "").replace(/\p{Extended_Pictographic}/gu, "").split("\n").map(function (l) { return l.replace(/^\s*[#*\-•>]+\s*/, ""); }).join(" ").replace(/\*\*|__|`/g, "").split(/\s+/).filter(Boolean).join(" "); }
-  function tagged(t) {
-    return t.replace(/\[\s*(pauza|laughs softly)\s*\]|\[[^\]]*\]/gi, function (m, k) { return k ? "[" + k.toLowerCase() + "]" : " "; })
-      .replace(/(?!^)\[laughs softly\]/g, " ").replace(/\.{3,}/g, "…").replace(/\s*!+/g, ".").replace(/([.?…])\.+/g, "$1").replace(/\s+/g, " ").trim();
-  }
-  function split(t) { var parts = tagged(cleanT(t)).split(/\[\s*pauza\s*\]/i).map(function (p) { return p.trim(); }); return parts.map(function (p, i) { return { text: p, pause: i < parts.length - 1 }; }).filter(function (p) { return /[\p{L}\p{N}]/u.test(p.text); }); }
-  function heading(t) { return cleanT(t).replace(/\[[^\]]*\]/g, "").replace(/^[„”"\s]+|[„”"\s]+$/g, "").replace(/\.$/, ""); }
-  var HOSTS = /(?<![\p{L}\p{N}_])(?:Weronik(?:a|i|o|ę|ą)|Weronice|Wiktor(?:a|owi|em|ze)?)(?![\p{L}\p{N}_])(?!\s+\p{Lu})/gu;
-  function keepingHosts(text, change) { var found = text.match(HOSTS); if (!found) return change(text); var i = 0; return change(text.replace(HOSTS, "\uE000")).replace(/\uE000/g, function () { return found[i++] || ""; }); }
-  function readScript(raw, change) {
-    var turns = [], chapters = [], pauses = 0;
-    (raw && Array.isArray(raw.chapters) ? raw.chapters : []).forEach(function (c) {
-      var first = turns.length, joined = false;
-      (c && Array.isArray(c.turns) ? c.turns : []).forEach(function (t) {
-        var sp = String((t && t.speaker) || "").trim().toUpperCase();
-        if (sp !== "A" && sp !== "B") throw new Error("Nie udało się zrobić odcinka. Spróbuj jeszcze raz.");
-        split(typeof t.text === "string" ? t.text : "").forEach(function (part) {
-          var text = keepingHosts(part.text, change);
-          if (part.pause && pauses < 3) { text += " " + PAUSE; pauses++; }
-          var last = turns[turns.length - 1];
-          if (last && last.speaker === sp && !/\[pauza\]$/.test(last.text)) { last.text += " " + text; joined = true; }
-          else turns.push({ speaker: sp, text: text });
-        });
-      });
-      var title = change(heading(typeof c.title === "string" ? c.title : "")).slice(0, 80), prev = chapters[chapters.length - 1];
-      if (turns.length > first && title) chapters.push({ title: title, firstTurn: first });
-      else if (joined && title && prev) prev.title = (prev.title + " · " + title).slice(0, 80);
-    });
-    if (chapters.length) chapters[0].firstTurn = 0;
-    var script = turns.map(function (t) { return t.text; }).join("\n\n");
-    var who = {}; turns.forEach(function (t) { who[t.speaker] = 1; });
-    if (Object.keys(who).length !== 2 || words(script) < 150) throw new Error("Z tej notatki wyszła za krótka rozmowa. Dopisz więcej i spróbuj jeszcze raz.");
-    if (script.length > 7600) throw new Error("Wyszła za długa rozmowa. Spróbuj jeszcze raz.");
-    var tx = function (v) { return typeof v === "string" ? v : ""; };
-    return { title: change(heading(tx(raw.title))), summary: change(cleanT(tx(raw.summary))), turns: turns, chapters: chapters, script: script };
-  }
-  var BANNED = ["zdawałam", "na twoim roku", "młody,", "siostr", "po co mi to", "drodzy słuchacze", "w dzisiejszym odcinku"];
-  var SYMBOLS = /[0-9%§°=+×÷<>≤≥≠≈√∑²³€$]|\p{Script=Greek}|(?<![\p{L}\p{N}_])(?:II|III|IV|VI|VII|VIII|IX|XI|XII|XIII|XIV|XV|XVI|XVII|XVIII|XIX|XX|XXI)(?![\p{L}\p{N}_])/u;
-  function problems(d, mat) {
-    var out = [], text = d.script.replace(/\[[^\]\n]*\]/g, " "), n = words(d.script);
-    if (SYMBOLS.test(text)) out.push("cyfry albo znaki");
-    if (n > 520) out.push("za długa");
-    if (n < 250 && words(mat) >= 500) out.push("za krótka");
-    var low = text.toLowerCase(), notes = mat.toLowerCase();
-    if (BANNED.some(function (b) { return low.indexOf(b) >= 0 && notes.indexOf(b) < 0; })) out.push("zakazany zwrot");
-    return out;
-  }
-  function shown(t) { return t.replace(/\[[^\]]*\]/g, " ").replace(/\s*!+/g, ".").replace(/([.?…])\.+/g, "$1").replace(/\s+/g, " ").trim(); }
-  function speakTalk(t, d) {
-    var e = E();
-    return tts("", { id: t.key, turns: d.turns, chapters: d.chapters, score: -1, words: words(d.material) }).then(function (r) {
-      if (!r.ok) return r.json().catch(function () { return {}; }).then(function (j) {
-        var m = (j && j.error && j.error.message) || j.error || "";
-        if (r.status === 402 && j.next_free_at) { var nf = new Date(j.next_free_at); m = (m || "Limit odcinków się skończył") + ". Kolejny: " + nf.getDate() + " " + e.MONTHS[nf.getMonth()] + "."; }
-        throw new Error(m || "Lektorzy nie odpowiadają. Spróbuj za chwilę.");
-      });
-      return r.blob();
-    }).then(function (blob) {
-      return new Promise(function (res) {
-        var a = new Audio(), u = URL.createObjectURL(blob);
-        a.preload = "metadata"; a.onloadedmetadata = function () { res(isFinite(a.duration) ? a.duration : 0); URL.revokeObjectURL(u); }; a.onerror = function () { res(0); }; a.src = u;
-        setTimeout(function () { res(0); }, 4000);
-      });
-    }).then(function (seconds) {
-      var first = t.notes[0], meta = { subject: t.s.name, lesson: first ? first.lesson_date : null, topic: first && first.topic ? first.topic : null, format: DIALOGUE,
-        summary: d.summary || null, lessons: d.lessons, seconds: seconds ? Math.round(seconds * 10) / 10 : null, layout: d.layout };
-      var title = d.title || t.title;
-      return e.AU.client().from("podcasts").update({ title: title, script: d.turns.map(function (x) { return shown(x.text); }).join("\n\n"), meta: meta }).eq("episode_id", t.key)
-        .then(function () { return { id: t.key, title: title }; }, function () { return { id: t.key, title: title }; });
-    });
+    var first = t.notes[0];
+    return { prompt: head.join("\n") + "\n\n" + mat, material: mat,
+      meta: { subject: t.s.name, lesson: first ? first.lesson_date : null, topic: first && first.topic ? first.topic : t.title, lessons: ids, layout: layout } };
   }
 
   // ---------- udostępnianie: shared_series z jednym tematem albo całą płytą ----------
@@ -745,6 +674,14 @@
       (back ? '<div class="pmodes"><button class="pill w key press" data-pact="cnext" data-ok="0">Jeszcze nie</button><button class="pill m key press" data-pact="cnext" data-ok="1">Umiem</button></div>' : "") + "</div>");
   }
   function keyOf(set) { var k = ""; Object.keys(POD._cards || {}).forEach(function (x) { if (POD._cards[x] === set) k = x; }); return k; }
+
+  // „do kolokwium”, „do egzaminu”, „do projektu”; nieznana nazwa bez odmiany: „przed: Esej”
+  var GEN = { kolokwium: "kolokwium", egzamin: "egzaminu", projekt: "projektu", zaliczenie: "zaliczenia", kartkówka: "kartkówki", test: "testu", prezentacja: "prezentacji", referat: "referatu", esej: "eseju", sprawdzian: "sprawdzianu" };
+  function beforeExam(title) {
+    var t = String(title || "").trim(), w = t.split(/\s+/), first = (w[0] || "").toLowerCase();
+    if (GEN[first]) return "do " + [GEN[first]].concat(w.slice(1)).join(" ").toLowerCase();
+    return t ? "przed: " + t : "do zaliczenia";
+  }
 
   // ---------- kontekst odcinka z konta ----------
   function ctxOf(p, queue) {
@@ -823,7 +760,12 @@
       setTimeout(refreshRows, 50);
     }
     else if (act === "make" && s && s._album) { var t2 = s._album.tp.filter(function (x) { return x.key === a.dataset.k; })[0]; if (t2) { POD._sheetTopic = t2; sheetFor(t2); } }
-    else if (act === "makeall" && s && s._album) { POD.makeAll(s._album.missing); e.toast("Robię " + E().plural(s._album.missing.length, "odcinek", "odcinki", "odcinków") + " po kolei"); }
+    else if (act === "makeall" && s && s._album) {
+      var todo = s._album.missing.filter(function (x) { return !JOBS[x.key] || JOBS[x.key].state === "blad"; });
+      var al2 = s._album;
+      POD.makeAll(todo).then(function () { var c3 = e.current(); if (c3 && c3._album === al2) albumDraw(al2.sub, e.ME.pods, null, window.scrollY); });
+      e.toast(todo.length > 1 ? "Robię " + E().plural(todo.length, "odcinek", "odcinki", "odcinków") + " po kolei. Możesz zamknąć stronę." : todo.length ? "Robię odcinek. Możesz zamknąć stronę." : "Brakujące odcinki już się robią");
+    }
     else if (act === "go") {
       var t3 = POD._sheetTopic; if (!t3 || t3.key !== a.dataset.k) return;
       var focus = ($("#pfocus") || {}).value || "";
