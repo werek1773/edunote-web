@@ -1,0 +1,152 @@
+/* Strony z tekstem i formularzami poza aplikacją: konto, zgłoszenie treści, polityka prywatności, regulamin,
+   skąd to wiemy, 404. Ten sam wygląd co reszta edunote.pl (app.css), osobny plik, bo tamten układa ekrany. */
+@font-face{font-family:Archivo;src:url(/fonts/archivo-latin-ext.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap;unicode-range:U+0100-02AF,U+1E00-1EFF}
+@font-face{font-family:Archivo;src:url(/fonts/archivo-latin.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC,U+2122,U+2212}
+:root{color-scheme:light;--bg:#F7F5EE;--paper:#FFFEFA;--ink:#2A2A22;--mut:#6E6B5F;--cap:#5C594E;--line:#E2DFD3;--moss:#687D2F;--mossd:#4E5F22;--mat:#E3E9CF;--sand:#ECE8DA;--coral:#E2725B;--red:#A4402C;--ease:cubic-bezier(.2,.8,.2,1);--g:clamp(20px,2.8vw,40px)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:24px;-webkit-text-size-adjust:100%}
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:16.5px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}
+a{color:var(--mossd);text-underline-offset:3px}
+:focus-visible{outline:2px solid #3F7FBF;outline-offset:2px}
+.hidden{display:none!important}
+.muted{color:var(--mut)}.small{font-size:14px;line-height:1.45}
+h1,h2,h3{font-family:Archivo,"Arial Black",sans-serif;font-stretch:125%;font-weight:800;letter-spacing:-.01em;line-height:1.12;text-wrap:balance}
+h1{font-size:clamp(30px,4.4vw,44px);overflow-wrap:break-word}
+h2{font-size:22px}
+
+.sbar{display:flex;align-items:center;justify-content:space-between;height:76px;padding:0 var(--g)}
+.sbar img{height:30px;width:auto;display:block}
+main{flex:1;width:100%;max-width:760px;margin:0 auto;padding:22px 20px 64px}
+.sfoot{border-top:1px solid var(--line);padding:22px var(--g) 34px;display:flex;flex-wrap:wrap;gap:4px 20px;font-size:14px;color:var(--mut)}
+.sfoot a,.sfoot span{padding:8px 0;color:inherit;text-decoration:none}
+.sfoot a:hover{color:var(--mossd);text-decoration:underline}
+.sfoot span{margin-left:auto}
+
+.snav{display:none}
+@media (min-width:760px){
+  .sbar{position:relative}
+  .snav{position:absolute;left:50%;transform:translateX(-50%);display:flex;padding:4px;border-radius:26px;background:var(--paper);box-shadow:0 0 0 1px var(--line)}
+  .snav a{display:flex;align-items:center;gap:8px;height:44px;padding:0 17px;border-radius:22px;font-weight:600;font-size:15px;color:var(--ink);text-decoration:none}
+  .snav a:hover{color:var(--mossd)}
+}
+@media (min-width:760px) and (max-width:1023px){.snav a{padding:0 12px;gap:6px;font-size:14.5px}.snav a svg{display:none}}
+
+/* przyciski jak w aplikacji */
+.pill,.btn,.ink-btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border:0;border-radius:23px;font-weight:600;font-size:15.5px;text-decoration:none;cursor:pointer;background:var(--paper);color:var(--ink);box-shadow:inset 0 -3px 0 #E9E5D7,0 0 0 1px var(--line);transition:transform .16s var(--ease)}
+.pill:active,.btn:active,.ink-btn:active{transform:scale(.97)}
+.btn-primary,.ink-btn.primary,.pill.m{background:var(--moss);color:#fff;box-shadow:inset 0 -3px 0 var(--mossd)}
+.btn-danger{background:var(--paper);color:var(--red);box-shadow:inset 0 -3px 0 #F1DAD3,0 0 0 1px #E7C4BA}
+.btn:disabled{opacity:.5;cursor:default}
+.btn-block{width:100%}
+.link{min-height:44px;padding:0 8px;border:0;background:none;font-weight:600;color:var(--mossd);cursor:pointer}
+
+/* tekst: regulamin, prywatność, zgłoszenie */
+.prose>*+*,.info>*+*{margin-top:14px}
+.prose h2{margin-top:38px}
+.prose h1+p{margin-top:16px}
+.prose ul,.prose ol,.info ul,.info ol{padding-left:22px}
+.prose li+li,.info li+li{margin-top:9px}
+.prose>ol{padding-left:0;list-style:none;counter-reset:p}
+.prose>ol>li{counter-increment:p;display:block;position:relative;padding:16px 0 16px 46px;border-top:1px solid var(--line);margin:0}
+.prose>ol>li::before{content:counter(p);position:absolute;left:0;top:15px;font-family:Archivo,sans-serif;font-stretch:125%;font-weight:800;font-size:19px;color:var(--moss)}
+.prose table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.45}
+.prose th{text-align:left;font-size:13.5px;color:var(--mut);padding:0 14px 8px 0}
+.prose td{vertical-align:top;padding:12px 14px 12px 0;border-top:1px solid var(--line)}
+@media (max-width:699px){
+  .prose table,.prose tbody,.prose tr,.prose td{display:block}
+  .prose thead{display:none}
+  .prose tr{background:var(--paper);border-radius:18px;box-shadow:0 0 0 1px var(--line);padding:8px 16px;margin-top:12px}
+  .prose td{padding:8px 0;border-top:0}
+  .prose td+td{border-top:1px solid var(--line)}
+  .prose td::before{content:attr(data-label);display:block;font-size:13px;font-weight:600;color:var(--mut)}
+}
+
+/* formularze */
+.form{background:var(--paper);border-radius:26px;box-shadow:0 0 0 1px var(--line);padding:24px;margin-top:26px!important}
+.form>label:not(.choice),#classes-box label,.acct-profile>label{display:block;margin-top:20px;font-weight:600}
+.hint{display:block;font-weight:400;font-size:14.5px;color:var(--mut)}
+fieldset{border:0;min-width:0}
+legend{font-weight:600;margin-bottom:4px;padding:0}
+input[type=text],input[type=email],input:not([type]),textarea,.sheet-text{width:100%;margin-top:7px;padding:12px 16px;min-height:50px;border:1.5px solid #CFCAB9;border-radius:16px;background:#fff;outline:none}
+textarea{min-height:130px;resize:vertical}
+input:focus,textarea:focus{border-color:var(--moss);box-shadow:0 0 0 3px var(--mat)}
+input[type=radio],input[type=checkbox]{accent-color:var(--moss);width:20px;height:20px;flex:none;margin-top:2px}
+.choice,.pick{display:flex;gap:12px;padding:10px 0;cursor:pointer;line-height:1.4}
+.form>.choice{margin-top:14px}
+.form p{margin-top:16px}
+.form .btn{width:100%;min-height:52px;border-radius:26px}
+.form-error,.login-error{color:var(--red);font-weight:600}
+#done{background:var(--mat);border-radius:26px;padding:24px;outline:none}
+#done p{margin-top:8px}
+
+/* konto: nagłówki nad kartami i wiersze jak na „Twój profil” w aplikacji */
+.circ{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--paper);box-shadow:0 0 0 1px var(--line);text-decoration:none}
+.circ .mono{display:block}
+.sright{display:flex;gap:10px;min-width:98px;justify-content:flex-end}
+.acct>.circ{margin-bottom:14px}
+.acct>h1{margin-bottom:20px}
+.acct-card,.acct-list,.acct-profile,#signed-out{background:var(--paper);border-radius:20px;box-shadow:0 0 0 1px var(--line)}
+.acct-card{display:flex;gap:16px;align-items:center;padding:16px 18px}
+.acct-avatar{flex:none;width:64px;height:64px}
+.acct-who{min-width:0}.acct-who p{overflow-wrap:anywhere}.acct-who #who-email{font-weight:600}
+.acct-sec{margin-top:30px}
+.acct-sec>*+*{margin-top:12px}
+#signed-out{padding:22px}
+.shelf-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.acct-list{list-style:none;padding:0 18px}
+.acct-list li,.acct-list button{display:flex;justify-content:space-between;align-items:center;gap:16px;width:100%;min-height:54px;padding:12px 0;border:0;border-top:1px solid var(--line);background:none;text-align:left;font-size:16px}
+.acct-list button{font-weight:600;cursor:pointer}.acct-list .red{color:var(--red)}
+.acct-list>:first-child{border-top:0}
+.acct-list li>.muted{flex:none;font-size:14.5px}
+.acct-list li>.muted:only-child,.acct-list li>span>.muted{flex:1}
+.acct-profile{padding:18px}.acct-profile>label:first-child{margin-top:0}
+.acct-profile fieldset{margin-top:20px}
+.pick.is-disabled{color:var(--mut);cursor:default}
+.acct-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.sheet-back{position:fixed;inset:0;background:rgba(42,42,34,.42);z-index:20}
+.sheet{position:fixed;z-index:21;left:50%;top:50%;transform:translate(-50%,-50%);width:min(460px,calc(100% - 32px));max-height:88dvh;overflow:auto;background:var(--paper);border-radius:26px;padding:26px 24px 16px;text-align:left}
+.sheet>*+*{margin-top:12px}
+.sheet .link{display:block;margin:6px auto 0}
+.del-label{display:block;font-weight:600}
+.leaving{opacity:0;transition:opacity .2s}
+.toast{position:fixed;z-index:30;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:#fff;font-weight:600;font-size:15px;border-radius:18px;padding:13px 20px;max-width:calc(100% - 32px)}
+
+/* skąd to wiemy */
+.info-lead{font-size:18.5px;line-height:1.5}
+.info-meta{color:var(--mut);font-size:14px}
+.info-tldr{background:var(--mat);border-radius:26px;padding:22px 24px;margin-top:26px!important}
+.brief-label,.info-toc-title{font-weight:700}
+.info-tldr ul{margin-top:10px}
+.info-toc{margin-top:26px!important}
+.info-toc ol{margin-top:8px;padding-left:24px}
+.info-toc li,.info-toc li+li{margin:0;padding:7px 0;line-height:1.35}
+
+.claim{border-top:1px solid var(--line);padding-top:28px;margin-top:34px!important}
+.claim>*+*{margin-top:12px}
+.claim-num{font-family:Archivo,sans-serif;font-stretch:125%;font-weight:800;font-size:30px;line-height:1;color:var(--moss)}
+.claim h2{font-size:24px}
+.law summary{cursor:pointer;font-weight:600;color:var(--mossd);padding:8px 0;width:max-content}
+.law blockquote{border-left:3px solid var(--moss);padding:4px 0 4px 16px;margin-top:12px;font-size:15.5px}
+.law cite{display:block;font-style:normal;font-size:14px;color:var(--mut);margin-top:5px}
+.law-note{font-size:14.5px;color:var(--mut);margin-top:12px}
+.uni-row{display:grid;gap:4px 24px;padding:16px 0;border-top:1px solid var(--line)}
+.uni-name{font-weight:700}
+.l{font-weight:600}
+@media (min-width:1080px){
+  main.info{max-width:1140px;display:grid;grid-template-columns:270px minmax(0,700px);column-gap:80px;align-items:start}
+  main.info>*{grid-column:2}
+  main.info>.info-toc{grid-column:1;grid-row:1/span 30;position:sticky;top:24px;margin-top:0!important;font-size:15px}
+  .info-toc a{text-decoration:none;color:var(--cap)}.info-toc a:hover{color:var(--mossd);text-decoration:underline}
+}
+
+/* 404 */
+.missing{text-align:center;padding-top:6vh}
+.missing p{margin-top:14px}
+.missing-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:24px!important}
+.m404{max-width:none;padding:22px 0 0;display:flex;flex-direction:column}
+.m404 .missing{padding:6vh 20px 0}
+.m404-art{flex:1 0 max(41.2vw,200px);background:url(/app/m/kioto.webp) 50% 100%/100% auto no-repeat}
+@media (max-width:699px){.sfoot span{margin-left:0;width:100%}.sbar{height:64px}main{padding-top:12px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (max-width:759px){.sbar:has(~.acct){display:none}.acct{padding-top:8px}}

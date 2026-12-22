@@ -1,5 +1,5 @@
 // Konto i ustawienia (…/konto/): kto jest zalogowany i przez co, urządzenia konta (sync_devices, tylko własne przez
-// RLS), wygląd strony, wylogowanie z tej przeglądarki i usunięcie konta (funkcja account-delete z expected_uid, żeby
+// RLS), wylogowanie z tej przeglądarki i usunięcie konta (funkcja account-delete z expected_uid, żeby
 // nie skasować innego konta, gdy sesja w międzyczasie się zmieniła). Usunięcie potwierdza się słowem „USUŃ”.
 (function () {
   "use strict";
@@ -35,8 +35,8 @@
   function signedIn(session) {
     user = session.user;
     var meta = user.user_metadata || {}, providers = (user.app_metadata && user.app_metadata.providers) || [user.app_metadata && user.app_metadata.provider];
-    $("who-initial").textContent = A.initial(A.peek());
-    A.personName().then(function () { $("who-initial").textContent = A.initial(A.peek()); });
+    function znak() { var w = A.peek() || {}; $("who-initial").innerHTML = eduMono(w.name || w.email || "?", 64); $("me-circ").innerHTML = eduMono(w.name || w.email || "?", 26); }
+    znak(); A.personName().then(znak);
     breakable($("who-email"), user.email || "Konto bez adresu e‑mail");
     $("who-via").textContent = providers.filter(Boolean).map(function (p) { return VIA[p] || p; }).join(" · ");
     ["who-box", "devices-box", "actions-box"].forEach(function (id) { $(id).classList.remove("hidden"); });
@@ -49,7 +49,7 @@
           list.appendChild(el("li", {}, [el("span", {}, [el("b", { text: d.name || PLATFORM[d.platform] || "Urządzenie" }), d.platform ? " · " + (PLATFORM[d.platform] || d.platform) : ""]),
             el("span", { class: "muted", text: d.last_seen ? ago(d.last_seen) : "" })]));
         });
-        if (!list.children.length) list.appendChild(el("li", {}, [el("span", { class: "muted", text: "Żadne urządzenie jeszcze się nie zsynchronizowało. Zaloguj się w aplikacji na Macu tym samym kontem." })]));
+        if (!list.children.length) list.appendChild(el("li", {}, [el("span", { class: "muted", text: "Zaloguj się tym samym kontem na Macu albo iPadzie." })]));
       });
   }
 
@@ -67,7 +67,7 @@
       $("nick").value = profile ? profile.nickname : "";
       var box = $("profile-subjects"), chosen = profile ? profile.subject_codes : [];
       box.innerHTML = "";
-      if (!mySubjects.length) box.appendChild(el("p", { class: "muted small", text: "Nie udostępniasz jeszcze żadnego przedmiotu. Udostępnij go w aplikacji na Macu (przycisk „Udostępnij” przy przedmiocie)." }));
+      if (!mySubjects.length) box.appendChild(el("p", { class: "muted small", text: "Najpierw udostępnij przedmiot w aplikacji na Macu." }));
       mySubjects.forEach(function (x) {
         var anon = !x.author, input = el("input", { type: "checkbox", value: x.code });
         input.checked = !anon && chosen.indexOf(x.code) >= 0;
@@ -75,9 +75,10 @@
         box.appendChild(el("label", { class: "pick" + (anon ? " is-disabled" : "") }, [input,
           el("span", { text: (x.subject || "Przedmiot") + (anon ? " · udostępniony anonimowo" : "") })]));
       });
+      $("profile-save").disabled = !profile && !mySubjects.some(function (x) { return x.author; });
       $("profile-copy").classList.toggle("hidden", !profile);
       $("profile-delete").classList.toggle("hidden", !profile);
-      $("profile-save").textContent = profile ? "Zapisz zmiany" : "Utwórz profil";
+      $("profile-save").textContent = profile ? "Zapisz zmiany" : "Utwórz link";
     });
   }
   function profileURL() { return location.origin + "/u/#" + profile.code; }
@@ -116,7 +117,7 @@
     return A.signOut().then(function () { return id && window.eduSync ? eduSync.clear(id) : null; });
   }
 
-  $("signout").addEventListener("click", function () { out().then(function () { location.href = "../biblioteka/"; }); });
+  $("signout").addEventListener("click", function () { out().then(function () { location.href = "/zeszyty/"; }); });
 
   // MARK: usunięcie konta
   var sheet = $("del-sheet"), back = $("del-back"), word = $("del-word"), go = $("del-go");
@@ -137,13 +138,13 @@
         body: JSON.stringify({ expected_uid: s.user.id })
       }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || "Nie udało się usunąć konta. Spróbuj za chwilę."); }); });
     }).then(function () { return out(); }).then(function () {
-      location.href = "../biblioteka/";
+      location.href = "/zeszyty/";
     }).catch(function (e) {
       var err = $("del-error"); err.textContent = e.message; err.classList.remove("hidden");
       go.textContent = "Usuń konto na zawsze"; go.disabled = word.value.trim().toUpperCase() !== "USUŃ";
     });
   });
 
-  A.session().then(function (s) { if (s) signedIn(s); else $("signed-out").classList.remove("hidden"); })
+  A.session().then(function (s) { if (s) signedIn(s); else location.replace("/zaloguj/?dalej=/konto/"); })
     .catch(function () { $("signed-out").classList.remove("hidden"); });
 })();

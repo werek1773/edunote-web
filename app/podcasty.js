@@ -13,6 +13,7 @@
   var STORE = "edunote.podcasty.v1";
   var SLOTS = ["7e5c0001-0000-4000-8000-000000000008"]; // PodcastTopics.State (synchronizacja ustawień)
   POD.topicsPref = SLOTS[0];
+  POD.splitsPref = "7e5c0001-0000-4000-8000-000000000009"; // zajęcia rozdzielone w aplikacji: { subjects: { id: [[id, id]] } }
 
   function esc(s) { return E().esc(s); }
   function $(s, r) { return (r || document).querySelector(s); }
@@ -36,7 +37,7 @@
   function ink(place) { return (E().PLACES[place] || ["#2F527A"])[0]; }
   function tint(place, k) { return mix(ink(place), k || 0.13); }
   function pcover(name, place, cls) {
-    return '<div class="pcv ' + (cls || "") + '" style="--t:' + tint(place) + ";--k:" + ink(place) + '"><b class="d">' + esc(String(name || "").toUpperCase()) + '</b><img src="/app/m/' + place + '.webp" alt="" loading="lazy"></div>';
+    return '<div class="pcv ' + (cls || "") + '" style="--t:' + tint(place) + ";--k:" + ink(place) + ";--len:" + String(name || "").split(/[\s-]+/).reduce(function (m, w) { return Math.max(m, w.length); }, 1) + '"><b class="d">' + esc(String(name || "").toUpperCase()) + '</b><img src="/app/m/' + place + '.webp" alt="" loading="lazy"></div>';
   }
   function semester(now) {
     var d = now || new Date(), y = d.getFullYear(), m = d.getMonth();
@@ -47,13 +48,16 @@
   function dayText(iso) { var e = E(), x = e.d(iso); return x ? x.getDate() + " " + e.MONTHS[x.getMonth()] : ""; }
 
   // ---------- tematy przedmiotu (PodcastTopics.plan z aplikacji) ----------
-  function clean(groups) {
+  // split: zajęcia rozdzielone w aplikacji, żadne dwa z jednej listy nie są razem
+  function clean(groups, split) {
     var used = {}, out = [];
+    var apart = (split || []).map(function (l) { return l.map(function (x) { return String(x).toLowerCase(); }); });
     groups.slice().filter(function (g) { return g && Array.isArray(g.lessons) && g.lessons.length >= 2 && g.lessons.length <= 3; })
       .sort(function (a, b) { return b.lessons.length - a.lessons.length || (a.lessons.join() < b.lessons.join() ? -1 : 1); })
       .forEach(function (g) {
         var ls = g.lessons.map(function (x) { return String(x).toLowerCase(); });
         if (ls.some(function (x) { return used[x]; })) return;
+        if (apart.some(function (l) { return ls.filter(function (x) { return l.indexOf(x) >= 0; }).length > 1; })) return;
         ls.forEach(function (x) { used[x] = 1; });
         out.push({ lessons: ls, title: String(g.title || "") });
       });
@@ -72,8 +76,12 @@
     var used = {}, byFirst = {};
     made.concat(clean(groups)).forEach(function (g) {
       var ids = order.filter(function (id) { return g.lessons.indexOf(id) >= 0 && known[id] && !used[id]; });
-      var withOwn = ids.filter(own);
-      if (withOwn.length > 1) ids = ids.filter(function (id) { return !own(id) || id === withOwn[0]; });
+      var key = ids.map(own).filter(Boolean)[0];
+      if (key) {
+        // zajęcia, których gotowy odcinek grupy nie obejmuje, są osobnym tematem
+        var cov = episodes[key] || [], inside = ids.filter(function (id) { return "note-" + id === key || (!own(id) && cov.indexOf(id) >= 0); });
+        ids = inside.length > 1 ? inside : ids.filter(function (id) { return !own(id); });
+      }
       if (ids.length < 2) return;
       ids.forEach(function (id) { used[id] = 1; });
       byFirst[ids[0]] = { lessons: ids, title: g.title || null, episode: ids.map(own).filter(Boolean)[0] || null };
@@ -94,28 +102,40 @@
       items[p.id] = p;
     });
     var pref = (e.ME.m && e.ME.m.podGroups) || {};
-    var groups = ((pref.subjects || {})[String(s.id).toLowerCase()] || (pref.subjects || {})[String(s.id).toUpperCase()] || {}).groups || [];
-    return plan(notes.map(function (n) { return String(n.id).toLowerCase(); }), groups, episodes).map(function (pl, i) {
+    function ofSubject(p) { var x = (p && p.subjects) || {}; return x[String(s.id).toLowerCase()] || x[String(s.id).toUpperCase()]; }
+    var entry = ofSubject(pref) || {}, split = ofSubject(e.ME.m && e.ME.m.podSplits);
+    return plan(notes.map(function (n) { return String(n.id).toLowerCase(); }), clean(entry.groups || [], split), episodes).map(function (pl, i) {
       var ns = pl.lessons.map(function (id) { return byId[id]; }).filter(Boolean);
       var key = pl.episode || "note-" + pl.lessons[0], ep = items[key] || null;
-      var types = {}; ns.forEach(function (n) { types[n.type || "inne"] = 1; });
+      var types = {}; ns.forEach(function (n) { if (n.type) types[n.type] = 1; });
       return { key: key, no: i + 1, title: (ep && ep.title) || pl.title || (ns[0] && ns[0].topic) || "Zajęcia", notes: ns, ep: ep,
-        date: ns[0] ? ns[0].lesson_date : "", both: Object.keys(types).length > 1, s: s };
+        date: ns[0] ? ns[0].lesson_date : "", last: ns.length ? ns[ns.length - 1].lesson_date : "", both: Object.keys(types).length > 1, s: s };
     });
   }
-  // Części według terminów z Zaliczeń: temat należy do pierwszego terminu po dacie zajęć
+  // Części według terminów z Zaliczeń, jak w aplikacji (PodcastAlbum.parts): temat należy do pierwszego terminu po swoich
+  // ostatnich zajęciach, a wspólny odcinek wykładu i ćwiczeń sprzed kolokwium jest też przy najbliższym egzaminie (again)
+  function isFinal(x) { return /egzamin/i.test(x.title); }
   function partsOf(s, topics) {
     var e = E(), exams = ((e.ME.m && e.ME.m.allExams) || []).filter(function (x) { return x.subject === s; }).sort(function (a, b) { return a.date - b.date; });
-    if (!exams.length) return [{ exam: null, topics: topics }];
-    var parts = exams.map(function (x) { return { exam: x, topics: [] }; }), rest = { exam: null, topics: [] };
+    if (!exams.length) return [{ exam: null, topics: topics, again: [] }];
+    var parts = exams.map(function (x) { return { exam: x, topics: [], again: [] }; }), rest = { exam: null, topics: [], again: [] };
     topics.forEach(function (t) {
-      var dt = e.d(t.date), p = null;
-      for (var i = 0; i < parts.length; i++) if (!dt || parts[i].exam.date >= dt) { p = parts[i]; break; }
-      (p || rest).topics.push(t);
+      var dt = e.d(t.last), i = 0;
+      while (i < parts.length && dt && new Date(parts[i].exam.date).setHours(0, 0, 0, 0) <= dt.getTime()) i++;
+      (parts[i] || rest).topics.push(t);
+      if (!t.both || !parts[i] || isFinal(parts[i].exam)) return;
+      for (var j = i + 1; j < parts.length; j++) if (isFinal(parts[j].exam)) { parts[j].again.push(t); break; }
     });
-    return parts.concat(rest.topics.length ? [rest] : []).filter(function (p) { return p.topics.length; });
+    return parts.concat([rest]).filter(function (p) { return p.topics.length + p.again.length; });
   }
   function listenedOf(topics) { return topics.filter(function (t) { return t.ep && done(t.ep.id); }).length; }
+  // liczymy tylko odcinki, które już są; „0 z 4” przy pustej płycie myliło
+  function heardOf(topics, short) {
+    var n = topics.filter(function (t) { return t.ep; }).length;
+    if (n) return (short ? "" : "Wysłuchano ") + listenedOf(topics) + " z " + n;
+    var can = short ? 0 : topics.filter(canMake).length;
+    return can ? E().plural(can, "odcinek", "odcinki", "odcinków") + " do zrobienia" : short ? "" : "Jeszcze bez odcinków";
+  }
   function noteText(n) {
     var e = E(), t = e.noteAIText(n);
     if (t.length < 200) t = ((n.raw && n.raw.blocks) || []).filter(function (b) { return b.text && b.kindRaw !== "transcript"; }).map(function (b) { return String(b.text).trim(); }).join("\n\n") || t;
@@ -142,8 +162,8 @@
         if (!tp.length) return "";
         var heard = listenedOf(tp), ex = m.exams.filter(function (x) { return x.subject === sub; })[0];
         var seg = tp.map(function (t) { return '<i class="' + (t.ep ? (done(t.ep.id) ? "h" : "m") : "x") + '"></i>'; }).join("");
-        return '<a class="pcard press" href="/zeszyty/#podcasty/' + sub.id8 + '" data-link>' + pcover(sub.name, sub.place) +
-          '<div class="pseg2">' + seg + "</div><b>" + esc(sub.name) + '</b><span>Wysłuchano ' + heard + " z " + tp.length + "</span>" +
+        return '<a class="pcard press" href="/zeszyty/#podcasty/' + sub.id8 + '" data-link aria-label="' + esc(sub.name) + '">' + pcover(sub.name, sub.place) +
+          (tp.some(function (t) { return t.ep; }) ? '<div class="pseg2">' + seg + "</div>" : "") + "<span>" + heardOf(tp) + "</span>" +
           (ex ? '<span class="pex">' + esc(ex.title.toLowerCase()) + " " + ex.date.getDate() + " " + e.MON3[ex.date.getMonth()] + "</span>" : "") + "</a>";
       }).join("");
       $("#pgrid", s).outerHTML = cards ? '<div class="pgrid">' + cards + "</div>"
@@ -171,20 +191,21 @@
     var main = next ? '<button class="pill m key press" data-pact="albumplay">' + (playing ? PAUSE_S + "Pauza" : PLAY_S + (heard ? "Słuchaj dalej" : "Słuchaj")) + " · odcinek " + (playing && PL.cur.no ? PL.cur.no : next.no) + "</button>" : "";
     var html = '<div class="palb" style="--t:' + tint(sub.place, 0.2) + '">' +
       '<a class="pback press" href="/zeszyty/#podcasty" data-link data-dir="back">' + CHEV_L + "Podcasty</a>" +
-      '<div class="phead">' + pcover(sub.name, sub.place, "big") + '<div class="pinfo"><div class="mut small" style="font-weight:600">' + semester() + '</div><h1 class="d">' + esc(sub.name) + '</h1><div class="mut">Wysłuchano ' + heard + " z " + tp.length + "</div></div></div>" +
-      '<div class="pbtns">' + main + (todo.length ? '<button class="pill s key press" data-pact="makeall">Dorób brakujące (' + todo.length + ")</button>" : "") +
+      '<div class="phead">' + pcover(sub.name, sub.place, "big") + '<div class="pinfo"><div class="mut small" style="font-weight:600">' + semester() + '</div><h1 class="d">' + esc(sub.name) + '</h1><div class="mut">' + heardOf(tp) + "</div></div></div>" +
+      '<div class="pbtns">' + main + (todo.length ? '<button class="pill ' + (next ? "s" : "m") + ' key press" data-pact="makeall">' + (next ? "Dorób brakujące (" + todo.length + ")" : todo.length > 1 ? "Zrób odcinki (" + todo.length + ")" : "Zrób pierwszy odcinek") + "</button>" : "") +
       (tp.some(function (t) { return t.ep; }) ? '<button class="circ press" data-pact="sharealbum" aria-label="Udostępnij">' + e.I.share + "</button>" : "") + "</div></div>" +
       parts.map(function (p, pi) {
-        var h = p.exam ? '<div class="ppart"><span><b class="d">Część ' + (pi + 1) + "</b> · " + esc(beforeExam(p.exam.title)) + " " + p.exam.date.getDate() + " " + e.MONTHS[p.exam.date.getMonth()] + '</span><span class="mut">' + listenedOf(p.topics) + " z " + p.topics.length + "</span></div>"
-          : parts.length > 1 ? '<div class="ppart"><span><b class="d">Część ' + (pi + 1) + '</b></span><span class="mut">' + listenedOf(p.topics) + " z " + p.topics.length + "</span></div>" : "";
-        return h + '<div class="plist">' + p.topics.map(rowHtml).join("") + "</div>";
+        var all = p.again.concat(p.topics);
+        var h = p.exam ? '<div class="ppart"><span><b class="d">Część ' + (pi + 1) + "</b> · " + esc(beforeExam(p.exam.title)) + " " + p.exam.date.getDate() + " " + e.MONTHS[p.exam.date.getMonth()] + '</span><span class="mut">' + heardOf(all, true) + "</span></div>"
+          : parts.length > 1 ? '<div class="ppart"><span><b class="d">Część ' + (pi + 1) + '</b></span><span class="mut">' + heardOf(all, true) + "</span></div>" : "";
+        return h + '<div class="plist">' + all.map(function (t) { return rowHtml(t, !next && todo.length === 1 && t === todo[0]); }).join("") + "</div>";
       }).join("");
     var s = e.screen("pad palbs", html, dir);
     s._album = { sub: sub, tp: tp, next: next, missing: missing };
     if (keepY != null) window.scrollTo(0, keepY);
     return s;
   }
-  function rowHtml(t) {
+  function rowHtml(t, only) {
     var cur = PL.cur && t.ep && PL.cur.id === t.ep.id, job = JOBS[t.key];
     var right, num = '<span class="pn">' + t.no + "</span>", cls = "";
     // błąd: pełny tekst jest w dymku, w wierszu tylko krótko i od razu ponowienie
@@ -194,14 +215,15 @@
     else if (t.ep && done(t.ep.id)) right = '<span class="pr">' + OK_S + "wysłuchany</span>";
     else if (t.ep && pos(t.ep.id) > 5) right = '<span class="pr">' + minLeft((t.ep.seconds || t.ep.min * 60) - pos(t.ep.id)) + "</span>";
     else if (t.ep) right = '<span class="pr">' + (t.ep.min ? t.ep.min + " min" : "") + "</span>";
-    else { num = '<span class="pn dash">' + t.no + "</span>"; cls = " miss"; right = canMake(t) ? '<button class="pill s sm key press" data-pact="make" data-k="' + esc(t.key) + '">Dorób</button>' : '<span class="pr mut">mało notatek</span>'; }
+    else { num = '<span class="pn dash">' + t.no + "</span>"; cls = " miss"; if (canMake(t)) cls += " can"; right = only ? "" : canMake(t) ? '<button class="pill s sm key press" data-pact="make" data-k="' + esc(t.key) + '">Dorób</button>' : '<span class="pr mut">mało notatek</span>'; }
     return '<div class="prow' + cls + '" data-k="' + esc(t.key) + '"' + (t.ep ? ' data-pact="row" role="button" tabindex="0"' : "") + ">" + num +
       '<span class="pt">' + esc(t.title) + (t.both ? '<em>wykład + ćwiczenia</em>' : "") + '</span><span class="pd">' + esc(dayText(t.date)) + "</span>" + right + "</div>";
   }
   function refreshRows() {
     var s = E().current(), al = s && s._album;
     if (!al) return;
-    al.tp.forEach(function (t) { var r = $('.prow[data-k="' + t.key + '"]', s); if (r) r.outerHTML = rowHtml(t); });
+    // wspólny odcinek bywa na płycie dwa razy: przy kolokwium i przy egzaminie
+    al.tp.forEach(function (t) { s.querySelectorAll('.prow[data-k="' + t.key + '"]').forEach(function (r) { r.outerHTML = rowHtml(t); }); });
   }
 
   // ---------- silnik odtwarzania (jeden na całą stronę) ----------
@@ -218,9 +240,11 @@
       if (nx) play(nx, { queue: PL.queue });
       else tick();
     });
-    a.addEventListener("error", function () { if (PL.cur) E().toast("Nie udało się odtworzyć odcinka"); });
+    a.addEventListener("error", function () { if (PL.cur) broke(PL.cur, "Nie udało się odtworzyć odcinka."); });
     return a;
   }
+  // błąd stoi w pełnym odtwarzaczu przy pasku czasu; dymek tylko na innych ekranach
+  function broke(ctx, msg) { var s = E().current(); PL.err = msg; if (!(s && s._pl && s._pl.ctx.id === ctx.id)) E().toast(msg); tick(); }
   PL.a = null;
   PL.dur = function () { var a = PL.a; return a && isFinite(a.duration) && a.duration > 0 ? a.duration : (PL.cur && PL.cur.seconds) || 0; };
   function tick() {
@@ -253,8 +277,7 @@
       return a.play();
     }).catch(function (err) {
       if (PL.cur !== ctx) return;
-      PL.err = (err && err.message) || "Nie udało się wczytać odcinka.";
-      e.toast(PL.err); tick();
+      broke(ctx, (err && err.message) || "Nie udało się wczytać odcinka.");
     });
   }
   POD.play = play;
@@ -312,25 +335,25 @@
     e.tabBar(null);
     var mode = POD.mode || "cover";
     var s = e.screen("pad plr2", "", dir || "up");
-    s._back = back;
+    s._back = back; s.style.setProperty("--pt", tint(ctx.place, 0.16));
+    sendVotes();
     function draw() {
       if (!s.isConnected) return;
       var c = PL.cur && PL.cur.id === ctx.id ? PL.cur : ctx;
-      var vote = st().vote[c.id];
       var head = mode === "cover"
-        ? '<div class="pbig" style="--t:' + tint(c.place, 0.16) + '"><div class="pbig-t"><b class="d">' + esc(String(c.subject || "EduNote").toUpperCase()) + "</b><span>" + esc(semester().replace(/^Semestr /, "").replace(/ \d{4}\/\d\d$/, "")) + " " + new Date().getFullYear() + '</span></div><img src="/app/m/' + c.place + '.webp" alt=""></div>' +
+        ? '<div class="pbig" style="--t:' + tint(c.place, 0.16) + '"><div class="pbig-t"><b class="d">' + esc(String(c.subject || "EduNote").toUpperCase()) + "</b><span>" + esc(semester()) + '</span></div><img src="/app/m/' + c.place + '.webp" alt=""></div>' +
           '<h1 class="d ptitle">' + esc(c.title) + "</h1>" + (c.summary ? '<p class="psum">' + esc(c.summary) + "</p>" : "")
         : '<div class="pmh"><span class="pmi-cv" style="background:' + tint(c.place) + '"><img src="/app/m/' + c.place + '.webp" alt=""></span><span class="pmi-t"><b class="d">' + esc(c.title) + "</b><span>" + esc([c.subject, c.no ? "odcinek " + c.no : ""].filter(Boolean).join(" · ")) + "</span></span></div>" +
           '<div class="plyr" id="plyr"></div>';
       s.innerHTML = '<div class="ptop"><button class="circ bare press" data-back aria-label="Zamknij">' + DOWN + "</button><span></span>" +
         '<button class="circ bare press" data-pact="share" aria-label="Udostępnij">' + e.I.share + "</button></div>" + head +
-        '<div class="pbar" id="pbar"><div class="pfill" id="pfill"></div><div class="pknob" id="pknob"></div></div><div class="ptimes"><span id="pt0">0:00</span><span id="pt1"></span></div>' +
+        '<div class="pbar" id="pbar"><div class="pfill" id="pfill"></div><div class="pknob" id="pknob"></div></div><div class="ptimes"><span id="pt0">0:00</span><span id="pt1"></span></div><div class="pfail" id="perr" role="alert" hidden><b></b><button class="pill m key press" data-pact="toggle">Spróbuj jeszcze raz</button></div>' +
         '<div class="pctl"><button class="pill s sm key press" data-pact="rate" id="prate">' + String(st().rate || 1).replace(".", ",") + '×</button><button class="circ bare press" data-pact="b15" aria-label="Cofnij 15 sekund">' + B15 + '</button><button class="pbig-pp key press" data-pact="toggle" id="ppp" aria-label="Odtwarzaj">' + PLAY_W + '</button><button class="circ bare press" data-pact="f30" aria-label="Dalej 30 sekund">' + F30 + "</button>" +
         '<button class="circ bare press" data-pact="more" aria-label="Więcej">' + DOTS + "</button></div>" +
-        (mode === "cover" && c.own ? '<div class="pvote"><span>Jak Ci się podobał?</span><button class="circ press' + (vote === "super" ? " on" : "") + '" data-pact="vote" data-v="super" aria-label="Podobał się">' + UP + '</button><button class="circ press' + (vote === "do_poprawy" ? " on" : "") + '" data-pact="vote" data-v="do_poprawy" aria-label="Do poprawy">' + DOWNV + "</button></div>" : "") +
+        (mode === "cover" && c.own ? '<div class="pvote" role="status">' + (st().vote[c.id] ? voted(false) : '<span>Jak Ci się podobał?</span><button class="circ press" data-pact="vote" data-v="super" aria-label="Podobał się">' + UP + '</button><button class="circ press" data-pact="vote" data-v="do_poprawy" aria-label="Do poprawy">' + DOWNV + "</button>") + "</div>" : "") +
         (mode === "cover" && c.code && POD._cards && POD._cards[c.id] ? '<div class="pvote"><span>' + E().plural(POD._cards[c.id].cards.length, "fiszka", "fiszki", "fiszek") + ' z tego tematu</span><button class="pill m sm key press" data-pact="cards" data-c="' + esc(c.id) + '">Sprawdź się</button></div>' : "") +
-        (mode === "cover" && c.code && !E().signedIn() ? '<a class="pcta press" href="/" data-link><b>Zrób takie odcinki ze swoich notatek</b><span>EduNote na iPada i Maca, za darmo</span></a>' : "") +
-        '<div class="pmodes"><button class="pill w key press' + (mode === "text" ? " on" : "") + '" data-pact="mode" data-m="text">' + TXT + 'Tekst</button><button class="pill w key press' + (mode === "chap" ? " on" : "") + '" data-pact="mode" data-m="chap">' + LIST + "Rozdziały</button></div>";
+        '<div class="pmodes"><button class="pill w key press' + (mode === "text" ? " on" : "") + '" data-pact="mode" data-m="text">' + TXT + 'Tekst</button><button class="pill w key press' + (mode === "chap" ? " on" : "") + '" data-pact="mode" data-m="chap">' + LIST + "Rozdziały</button></div>" +
+        (mode === "cover" && c.code && !E().signedIn() ? '<a class="pcta press" href="/" data-link><span><b>Zrób takie odcinki ze swoich notatek</b>EduNote na iPada i Maca, za darmo</span><i class="pill w sm">Zobacz</i></a>' : "");
       bar();
       if (mode !== "cover") lyr(true);
       upd();
@@ -393,6 +416,7 @@
       var f = d ? t / d : 0;
       $("#pfill", s).style.width = f * 100 + "%"; $("#pknob", s).style.left = f * 100 + "%";
       $("#pt0", s).textContent = mmss(t); $("#pt1", s).textContent = d ? "−" + mmss(d - t) : "";
+      var er = $("#perr", s), msg = (mine && PL.err) || ""; if (er.firstChild.textContent !== msg) { er.firstChild.textContent = msg; er.hidden = !msg; s.classList.toggle("bad", !!msg); }
       var paused = !mine || !a || a.paused;
       var pp = $("#ppp", s); if (pp._p !== paused) { pp._p = paused; pp.innerHTML = paused ? PLAY_W : PAUSE_W; pp.setAttribute("aria-label", paused ? "Odtwarzaj" : "Pauza"); }
       if (mode !== "cover") lyr(false);
@@ -629,10 +653,10 @@
   POD.series = function (code, ep, dir) {
     var e = E();
     e.tabBar(null);
-    if (!code) return e.lost("subject");
+    if (!code) return e.lost("series");
     var cached = POD._ser && POD._ser.code === code ? Promise.resolve(POD._ser.data) : (e.loading(), e.rpc("get_shared_series", code));
     return cached.then(function (data) {
-      if (!data) return e.lost("subject");
+      if (!data) return e.lost("series");
       POD._ser = { code: code, data: data };
       var place = e.placeFor(data.subject, {}), list = (data.topics || []).filter(function (t) { return t.episode && t.episode.id; });
       var q = list.map(function (t, i) { return { id: t.episode.id, title: t.episode.title || t.title, subject: data.subject, place: place, no: i + 1, code: code, seconds: t.episode.seconds || 0, script: t.episode.script || "", format: /\n\n/.test(t.episode.script || "") ? DIALOGUE : "", cards: t.cards || [] }; });
@@ -654,7 +678,7 @@
           return '<div class="prow" data-pact="cards" data-c="f' + i + '" role="button" tabindex="0"><span class="pn dash">' + CARD_S + '</span><span class="pt">' + esc(t.title) + '</span><span class="pd">' + E().plural(t.cards.length, "fiszka", "fiszki", "fiszek") + '</span><span class="pr">Sprawdź się</span></div>';
         }).join("") + "</div>" +
         '<div class="nfoot"><span>' + (data.expires_at ? "Link działa do " + dayText(String(data.expires_at).slice(0, 10)) : "") + '</span><a href="/zglos/#s=' + esc(code) + '">Zgłoś treść</a></div>' +
-        (e.signedIn() ? "" : '<a class="pcta press" href="/" data-link style="margin-top:28px"><b>Zrób takie odcinki ze swoich notatek</b><span>EduNote na iPada i Maca, za darmo</span></a>'), dir);
+        (e.signedIn() ? "" : '<a class="pcta press" href="/" data-link style="margin-top:28px"><span><b>Zrób takie odcinki ze swoich notatek</b>EduNote na iPada i Maca, za darmo</span><i class="pill w sm">Zobacz</i></a>'), dir);
       return s;
     }).catch(function () { e.lost("net"); });
   };
@@ -708,6 +732,21 @@
     return q;
   }
 
+  // ---------- ocena odcinka ----------
+  // Jeden raz, jak wysłana opinia: kciuki znikają i zostaje podziękowanie z serduszkiem (te same ścieżki co InkMark.heart).
+  function voted(fresh) { return "<span>Dzięki za ocenę</span>" + (fresh ? HEART.replace("pheart", "pheart draw") : HEART); }
+  // Ocena, która nie doszła (np. bez internetu), idzie jeszcze raz przy następnym otwarciu odtwarzacza
+  var voting = false;
+  function sendVotes() {
+    var left = st().unsent || {}, ids = Object.keys(left);
+    if (voting || !ids.length || !E().signedIn()) return;
+    voting = true;
+    ids.reduce(function (before, id) {
+      return before.then(function () { return tts("/report", { id: id, reason: left[id], comment: "strona" }); })
+        .then(function (r) { if (r.ok) stSave(function (x) { delete x.unsent[id]; }); }).catch(function () {});
+    }, Promise.resolve()).then(function () { voting = false; });
+  }
+
   // ---------- kliknięcia ----------
   document.addEventListener("click", function (ev) {
     var a = ev.target.closest("[data-pact]"); if (!a) return;
@@ -722,9 +761,10 @@
     else if (act === "mode" && s && s._pl) s._pl.mode(a.dataset.m);
     else if (act === "vote" && s && s._pl) {
       var v = a.dataset.v, id = s._pl.ctx.id;
-      stSave(function (x) { x.vote[id] = v; });
-      $$(".pvote .circ", s).forEach(function (b) { b.classList.toggle("on", b === a); });
-      tts("/report", { id: id, reason: v, comment: "strona" }).then(function (r) { e.toast(r.ok ? "Dzięki, zapisane" : "Zapisane na tym telefonie"); }, function () { e.toast("Zapisane na tym telefonie"); });
+      if (st().vote[id]) return;
+      stSave(function (x) { x.vote[id] = v; (x.unsent = x.unsent || {})[id] = v; });
+      a.closest(".pvote").innerHTML = voted(true);
+      sendVotes();
     }
     else if (act === "more" && s && s._pl) {
       var c = s._pl.ctx;
@@ -799,6 +839,7 @@
   var DOTS = '<svg width="22" height="6" viewBox="0 0 22 6" fill="#2A2A22"><circle cx="3" cy="3" r="2.2"/><circle cx="11" cy="3" r="2.2"/><circle cx="19" cy="3" r="2.2"/></svg>';
   var UP = '<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="#2A2A22" stroke-width="1.7" stroke-linejoin="round"><path d="M6.5 9l3-6.5c1.4 0 2.3 1 2.1 2.4L11.2 8h4.4c1.1 0 1.9 1 1.7 2l-1.1 5.6c-.2.9-1 1.4-1.8 1.4H6.5zM6.5 9H3.5v8h3"/></svg>';
   var DOWNV = '<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="#2A2A22" stroke-width="1.7" stroke-linejoin="round" style="transform:rotate(180deg)"><path d="M6.5 9l3-6.5c1.4 0 2.3 1 2.1 2.4L11.2 8h4.4c1.1 0 1.9 1 1.7 2l-1.1 5.6c-.2.9-1 1.4-1.8 1.4H6.5zM6.5 9H3.5v8h3"/></svg>';
+  var HEART = '<svg class="pheart" width="34" height="34" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path class="hb" fill="#EC9683" d="M13.2 21.2 C9 18.2 5 14.6 4.9 10.4 C4.8 7.4 7 5.7 9.2 5.8 C11.2 5.9 12.6 7.2 13.2 9 C14 7 15.7 5.6 17.7 5.7 C20.2 5.8 22 7.7 21.8 10.5 C21.4 14.6 17.4 18.2 13.2 21.2 Z"/><path class="hl" pathLength="1" stroke="#2A2A22" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M12 20.2 C8 16.9 3.5 13.2 3.2 8.8 C3 5.7 5.2 3.7 7.7 3.8 C9.8 3.9 11.3 5.3 11.9 7.3 C12.8 5.1 14.5 3.5 16.6 3.6 C19.2 3.7 20.9 5.8 20.6 8.7 C20.2 12.9 16 16.8 12 20.2"/></svg>';
   var TXT = '<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3.5 4.5h13v9h-7l-4 3v-3h-2z"/><path d="M7 8h6M7 10.5h4" stroke-linecap="round"/></svg>';
   var LIST = '<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7.5 5.5h9M7.5 10h9M7.5 14.5h9"/><circle cx="4" cy="5.5" r=".6" fill="currentColor"/><circle cx="4" cy="10" r=".6" fill="currentColor"/><circle cx="4" cy="14.5" r=".6" fill="currentColor"/></svg>';
   POD.icon = '<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12.5V10a6.5 6.5 0 0113 0v2.5"/><rect x="2.5" y="11.5" width="4" height="6" rx="1.6"/><rect x="13.5" y="11.5" width="4" height="6" rx="1.6"/></svg>';

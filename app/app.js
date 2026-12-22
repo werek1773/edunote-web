@@ -62,12 +62,13 @@
     share: '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#2A2A22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2.5v9M5.8 5.5L9 2.5l3.2 3M4 9v5.5h10V9"/></svg>',
     bm: '<svg class="bm" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#2A2A22" stroke-width="1.8" stroke-linejoin="round"><path d="M4.5 2.5h9v13L9 12.3l-4.5 3.2z"/></svg>',
     chev: '<svg width="9" height="15" viewBox="0 0 9 15" fill="none" stroke="#6E6B5F" stroke-width="2" stroke-linecap="round"><path d="M1.5 1.5l6 6-6 6"/></svg>',
-    quiz: '<svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.6"><circle cx="8" cy="8" r="6.3"/><path d="M6.3 6.2a1.8 1.8 0 113 1.4c-.8.5-1.3.9-1.3 1.7M8 11.2v.1" stroke-linecap="round"/></svg>',
+    quiz: '<svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6.3"/><path d="M6.3 6.2a1.8 1.8 0 113 1.4c-.8.5-1.3.9-1.3 1.7M8 11.2v.1" stroke-linecap="round"/></svg>',
     cards: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#2A2A22" stroke-width="1.6"><rect x="2" y="4" width="10" height="9" rx="2"/><path d="M5 2.5h7a2 2 0 012 2v6" stroke-linecap="round"/></svg>',
     ai: '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#8A8779" stroke-width="1.3" stroke-linejoin="round"><path d="M7 1.2l1.4 4.4L12.8 7l-4.4 1.4L7 12.8 5.6 8.4 1.2 7l4.4-1.4z"/></svg>',
     ok: '<svg class="tick" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#6B8131" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5l4.5 4.5L18 6.5"/></svg>',
     no: '<svg width="18" height="18" viewBox="0 0 18 18" stroke="#E2725B" stroke-width="2.2" stroke-linecap="round"><path d="M4 4l10 10M14 4L4 14"/></svg>',
     pen: '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#6E6B5F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12l1-3.4 6.6-6.6 2.4 2.4L5.4 11z"/></svg>',
+    play: '<svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="#2A2A22" stroke-width="1.6" stroke-linejoin="round"><rect x="2" y="3.5" width="14" height="11" rx="3"/><path d="M7.5 6.7v4.6l4-2.3z"/></svg>',
     note: '<svg width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="#2A2A22" stroke-width="1.5"><path d="M3.5 1.5h5l3 3v9h-8z" stroke-linejoin="round"/><path d="M5.5 8h4M5.5 10.5h4" stroke-linecap="round"/></svg>',
     plus: '<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#2A2A22" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="3.5" width="15" height="15" rx="4"/><path d="M11 7.5v7M7.5 11h7"/></svg>',
     shareIos: '<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#2F6AA6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2.5v11M7.5 6L11 2.5 14.5 6M5 10v9h12v-9"/></svg>',
@@ -79,31 +80,9 @@
   var bigTick = '<svg class="bigtick" width="96" height="84" viewBox="0 0 96 84" fill="none"><path class="blob" d="M18 50c-6-18 8-36 30-38 20-2 36 12 33 32-3 17-20 28-38 26-12-1-22-9-25-20z" fill="#E3E9CF"/><path d="M24 44l14 15 34-36" stroke="#6B8131" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
   // ---------- znak osoby: litera tuszem na plamie zakreślacza (jak DuoMonogram na iPadzie i Macu) ----------
-  var SMUDGE = ["M13 17.5c12-1.6 26-1.8 39-.6", "M11 32.5c13-1.4 28-1.6 42-.4", "M14 47.5c12-1.3 25-1.5 37-.5"];
-  var LET = { M: ["M6.5 25.5c.3-6.4.6-12.6 1.6-18.8 2.6 4.4 5.1 8.3 7.7 11.7 2.6-3.7 5-7.6 7.6-11.9.9 6.1 1.4 12.5 1.7 19"],
-    O: ["M16.8 6.3c-6.2-.8-10.6 4.4-10.3 10.3.3 5.4 4.6 9.3 9.7 9 5.6-.4 9.6-5.2 9.2-10.6-.4-4.9-4.1-8.4-8.8-8.6-1.3 0-2.6.3-3.6.9"],
-    K: ["M9 6.2c-.4 6.6-.4 13.2.2 19.6", "M23.4 6.8c-4.7 3.8-9.3 7.4-14 10.2 4.6 2.4 9.2 5.6 14.4 9"],
-    N: ["M8.4 25.8c-.2-6.4 0-12.8.6-19.2 4.6 6.4 9.4 12.6 14.4 18.8.4-6.2.4-12.4 0-18.8"],
-    T: ["M7.2 7c5.8-.4 11.8-.4 17.6 0", "M16 7.2c-.3 6.4-.2 12.6.2 18.8"],
-    Z: ["M7.4 7.6c5.6-.6 11.4-.9 17-.6-5.6 5.8-11.2 11.8-17 18.2 6-.4 11.8-.3 17.6.3"],
-    A: ["M6 26.4c2.8-6.8 5.6-13.4 9.6-20.6 3.6 6.8 6.8 13.6 10 20.4", "M10.2 18.6c4-.4 8-.5 11.8-.2"] };
-  var PCOLS = ["#6A3357", "#E2725B", "#9DB35A", "#3F7FBF", "#D6A12B", "#2F527A", "#B04A24"];
+  // rysuje ją app/znak.js, bo tej samej litery używa strona konta
   function hash(s) { var h = 2166136261; s = String(s || ""); for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
-  function mono(name, size, live) {
-    var L = (String(name || "?").trim().charAt(0) || "?").toUpperCase();
-    var col = PCOLS[hash(L) % PCOLS.length];
-    var dark = col === "#6A3357" || col === "#3F7FBF" || col === "#2F527A" || col === "#B04A24";
-    var ink = dark ? "#FFFEFA" : "#2A2A22";
-    var smudge = '<g transform="rotate(-3 32 32)" fill="none" stroke="' + col + '" stroke-width="19" stroke-linecap="round">' + SMUDGE.map(function (p) { return '<path d="' + p + '"/>'; }).join("") + "</g>";
-    var letter = LET[L]
-      ? '<g transform="translate(9 9) scale(1.4375)" fill="none" stroke="' + ink + '" stroke-width="' + ((size < 30 ? 6.1 : 4.5) / 1.4375).toFixed(2) + '" stroke-linecap="round" stroke-linejoin="round">' + LET[L].map(function (p) { return '<path d="' + p + '"/>'; }).join("") + "</g>"
-      : '<text x="32" y="44" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="800" font-size="32" fill="' + ink + '">' + esc(L) + "</text>";
-    // „na żywo”: obramówka z przelewem kolorów wokół plamy, tylko gdy osoba naprawdę notuje (duo_live_now)
-    var gid = "lg" + Math.random().toString(36).slice(2, 7);
-    var ring = live ? '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6B8131"/><stop offset=".5" stop-color="#F2C12E"/><stop offset="1" stop-color="#E2725B"/><animateTransform attributeName="gradientTransform" type="rotate" from="0 .5 .5" to="360 .5 .5" dur="4s" repeatCount="indefinite"/></linearGradient></defs>' +
-      '<g transform="rotate(-3 32 32)" fill="none" stroke-linecap="round"><g stroke="url(#' + gid + ')" stroke-width="38">' + SMUDGE.map(function (p) { return '<path d="' + p + '"/>'; }).join("") + '</g><g stroke="var(--ringc,#FFFEFA)" stroke-width="26">' + SMUDGE.map(function (p) { return '<path d="' + p + '"/>'; }).join("") + "</g></g>" : "";
-    return '<svg class="mono' + (live ? " lv" : "") + '" viewBox="0 0 64 64" width="' + size + '" height="' + size + '" aria-hidden="true">' + ring + smudge + letter + "</svg>";
-  }
+  var mono = window.eduMono;
 
   // ---------- miejsca (okładki zeszytów, jak w aplikacji) ----------
   // Miejsce przedmiotu przydziela aplikacja na Macu i iPadzie, ale link go jeszcze nie niesie: tu z nazwy przedmiotu,
@@ -121,9 +100,10 @@
     }
     return PLACE_IDS[start];
   }
+  function longest(t) { return String(t || "").split(/[\s-]+/).reduce(function (m, w) { return Math.max(m, w.length); }, 1); }
   function cover(subject, place, s, extra) {
-    var P = PLACES[place];
-    return '<div class="cv" style="--s:' + s + ";--k:" + P[0] + ";--img:url(/app/m/" + place + '.webp)"><div class="sp"></div><div class="art"></div><div class="t d">' + esc(subject) + '<span class="sig">' + P[1] + "</span></div>" + (extra || "") + "</div>";
+    var P = PLACES[place], w = longest(subject), fs = w > 11 ? Math.min(19, 198 / (w * 0.87)).toFixed(1) : 0;
+    return '<div class="cv" style="' + (fs ? "--tf:" + fs + "px;" : "") + "--s:" + s + ";--k:" + P[0] + ";--img:url(/app/m/" + place + '.webp)"><div class="sp"></div><div class="art"></div><div class="t d">' + esc(subject) + '<span class="sig">' + P[1] + "</span></div>" + (extra || "") + "</div>";
   }
 
   // ---------- dane (Supabase, tylko odczyt) ----------
@@ -162,6 +142,49 @@
     var x = lib(), hit = false;
     x.items.forEach(function (it) { if (it.kind === kind && it.code === code && !it.hidden) { for (var k in fields) it[k] = fields[k]; it.opened_at = new Date().toISOString(); hit = true; } });
     if (hit) try { localStorage.setItem(LIB, JSON.stringify(x)); } catch (e) {}
+  }
+
+  // Zapisane linki na koncie (tabela library_items, tylko własne wiersze przez RLS), żeby były na każdym urządzeniu.
+  // Nowsza zmiana wygrywa, usunięcie zostaje jako ślad. Bez sieci półka działa dalej w tej przeglądarce.
+  var LIBK = ["subject", "topic", "author", "lessons", "cards", "questions", "latest", "expires_at", "updated_at"], libBusy = false, libDone = false;
+  function libStamp(x) { return Date.parse((x.hidden ? x.removed_at : x.opened_at) || "") || 0; }
+  function rowStamp(r) { return Date.parse((r.removed ? r.updated_at : r.opened_at) || "") || 0; }
+  function libSync() {
+    if (libBusy || !signedIn()) return Promise.resolve(false);
+    libBusy = true; var changed = false;
+    return AU.ready().then(function () { return AU.session(); }).then(function (ses) {
+      if (!ses) return;
+      var T = function () { return AU.client().from("library_items"); };
+      return T().select("kind,code,meta,added_at,opened_at,removed,updated_at").then(function (r) {
+        if (r.error) throw r.error;
+        var x = lib(), rows = {}, now = new Date().toISOString();
+        (r.data || []).forEach(function (row) {
+          rows[row.kind + ":" + row.code] = row;
+          var it = x.items.filter(function (i) { return i.kind === row.kind && i.code === row.code; })[0];
+          if (it ? libStamp(it) >= rowStamp(row) : row.removed) return;
+          if (!it) { it = { kind: row.kind, code: row.code, added_at: row.added_at }; x.items.push(it); }
+          LIBK.forEach(function (k) { if (row.meta && row.meta[k] != null && row.meta[k] !== "") it[k] = row.meta[k]; });
+          it.opened_at = row.opened_at; it.hidden = !!row.removed; it.removed_at = row.removed ? row.updated_at : null;
+          changed = true;
+        });
+        if (changed) { x.items.sort(function (a, b) { return String(b.opened_at).localeCompare(String(a.opened_at)); }); try { localStorage.setItem(LIB, JSON.stringify(x)); } catch (e) {} }
+        var up = x.items.filter(function (it) {
+          if (it.kind !== "p" && it.kind !== "n") return false;
+          var row = rows[it.kind + ":" + it.code];
+          return row ? libStamp(it) > rowStamp(row) : !it.hidden;
+        }).map(function (it) {
+          var meta = {}; if (!it.hidden) LIBK.forEach(function (k) { if (it[k] != null) meta[k] = it[k]; });
+          return { user_id: ses.user.id, kind: it.kind, code: it.code, meta: meta, added_at: it.added_at || now, opened_at: it.opened_at || now, removed: !!it.hidden, updated_at: (it.hidden ? it.removed_at : it.opened_at) || now };
+        });
+        if (up.length) return T().upsert(up, { onConflict: "user_id,kind,code" }).then(function (u) { if (u.error) throw u.error; });
+      });
+    }).catch(function () {}).then(function () { libBusy = false; return changed; });
+  }
+  // link wklejony z czatu: adres w tej aplikacji albo "" (zwykły tekst)
+  function pastedLink(t) {
+    t = String(t || "").trim();
+    var m = /edunote\.(?:pl|rozycki\.pro)\/(n|p|u|s)\/?#?([A-Za-z0-9]{6,}(?:-[0-9a-f]{8})?)([#\/][a-z0-9\/-]+)?$/i.exec(t);
+    return m ? "/" + m[1].toLowerCase() + "/#" + m[2] + (m[3] ? "/" + m[3].slice(1) : "") : "";
   }
 
   // ---------- adresy i historia ----------
@@ -238,8 +261,36 @@
   }
   function goBack() {
     if (depth > 0) { history.back(); return; }
-    replaceTo(parentOf(parse(location)), "back");
+    var r = parse(location);
+    // otwarty zeszyt: lista i notatka to jeden ekran, więc „wstecz” wychodzi z zeszytu
+    if (current && current._book) { if (r.page === "duonote") { replaceTo(current._up || "/zeszyty/#duo", "back"); return; } r.sub = ""; }
+    replaceTo(parentOf(r), "back");
   }
+
+  // ---------- szeroki ekran (komputer i iPad, od 760 px): pasek u góry i zeszyt otwarty na dwie strony ----------
+  var WIDE = window.matchMedia("(min-width:760px)");
+  function wide() { return WIDE.matches; }
+  (WIDE.addEventListener ? WIDE.addEventListener.bind(WIDE, "change") : WIDE.addListener.bind(WIDE))(function () { render(null, window.scrollY); });
+  // karta podświetlona w pasku; "-" = pasek bez zaznaczenia, null = bez kart (gość na cudzym linku, logowanie)
+  function tabOf(r) {
+    if (r.page === "tab") return r.tab;
+    if (!signedIn() || r.page === "zaloguj" || r.page === "home") return null;
+    return { mine: "zeszyty", duoosoba: "duo", duonote: "duo", sluchaj: "podcasty", podalbum: "podcasty", fiszki: "nauka" }[r.page] || "-";
+  }
+  var barEl = null;
+  function siteBar(cls) {
+    if (!barEl) { barEl = document.createElement("header"); barEl.className = "wbar"; document.body.insertBefore(barEl, APP); }
+    var on = wide() && !/\b(lgs|land)\b/.test(cls || ""), who = AU && AU.peek();
+    document.body.classList.toggle("has-wbar", on);
+    barEl.innerHTML = !on ? "" : '<a class="wlogo press" href="' + (who ? "/zeszyty/" : "/") + '" data-link data-dir="tab" aria-label="EduNote"><img src="/app/m/logo.svg" alt="EduNote"></a><span class="wr">' +
+      (who ? '<a class="circ press' + (parse(location).page === "szukaj" ? " on" : "") + '" href="/zeszyty/#szukaj" data-link data-dir="tab" aria-label="Szukaj">' + SEARCH + '</a><a class="circ press" href="/zeszyty/#ja" data-link data-dir="tab" aria-label="Twoje konto">' + mono(ME.m && ME.m.name || who.name || who.email || "?", 26) + "</a>"
+        : '<a class="wlink press" href="/" data-link>O EduNote</a><a class="pill w press" href="/zeszyty/#zaloguj" data-link data-dir="up">Zaloguj się</a>') + "</span>";
+  }
+  // dwie kolumny na szerokim ekranie, na telefonie zwykły układ jedno pod drugim
+  function cols(a, b, cls) { return '<div class="wc ' + (cls || "") + '"><div>' + a + "</div><div>" + b + "</div></div>"; }
+
+  // powrót po zalogowaniu na stronę spoza aplikacji (/konto/): zwykłe przejście
+  function outside(u) { return /^\/(konto|panel-[a-z0-9]+)\/$/.test(u); }
 
   // ---------- render ----------
   var current = null;
@@ -251,6 +302,7 @@
     APP.innerHTML = "";
     APP.appendChild(s);
     current = s;
+    siteBar(cls);
     return s;
   }
   // gość z linku (prototyp v3, wybór Marcina 15.12): jedna notatka albo jedne fiszki za darmo, potem konto.
@@ -276,10 +328,11 @@
     sheet(null);
     var r = parse(location);
     // po zalogowaniu wracamy tam, gdzie zatrzymała bramka
-    if (signedIn()) { var back = ""; try { back = localStorage.getItem(AFTER_KEY) || ""; localStorage.removeItem(AFTER_KEY); } catch (e) {} if (back && back !== location.pathname + location.hash) { replaceTo(back, "fade"); return; } }
-    var gk = gateOf(r);
-    if (gk) {
-      try { localStorage.setItem(AFTER_KEY, location.pathname + location.hash); } catch (e) {}
+    if (signedIn()) { var back = ""; try { back = localStorage.getItem(AFTER_KEY) || ""; localStorage.removeItem(AFTER_KEY); } catch (e) {} if (back && outside(back)) { location.replace(back); return; } if (back && back !== location.pathname + location.hash) { replaceTo(back, "fade"); return; } }
+    var gk = gateOf(r), inBook = gk === "gate" && wide() && r.page === "subject";
+    if (gk) try { localStorage.setItem(AFTER_KEY, location.pathname + location.hash); } catch (e) {}
+    if (inBook) r.gate = true;
+    if (gk && !inBook) {
       tabBar(null); loginScreen(dir, gk); return;
     }
     document.body.classList.toggle("is-app", standalone());
@@ -319,13 +372,16 @@
     return screen(cls || "pad", topBar({ back: true }) + '<div class="sk" style="height:250px;margin:6px -20px 0;border-radius:0"></div><div class="sk" style="height:30px;width:70%;margin-top:22px"></div><div class="sk" style="height:64px;margin-top:14px"></div><div class="sk" style="height:64px;margin-top:10px"></div>');
   }
   function lost(kind, extra) {
-    var t = { note: ["Ta notatka już wygasła", "Linki do notatek działają 30 dni. Poproś o nowy osobę, która go wysłała."],
-      subject: ["Tego zeszytu już nie ma", "Link wygasł albo autor przestał go udostępniać. Poproś o nowy link."],
-      profile: ["Tego profilu już nie ma", "Autor wyłączył profil albo link jest niepoprawny. Poproś o nowy link."],
+    var t = { note: ["Tej notatki już nie ma", "Poproś autora o nowy link."],
+      subject: ["Tego zeszytu już nie ma", "Poproś autora o nowy link."],
+      series: ["Tego podcastu już nie ma", "Poproś autora o nowy link."],
+      cards: ["Nie ma tu jeszcze fiszek", "Pojawią się, gdy w notatce będą pojęcia."],
+      quiz: ["Nie ma tu jeszcze pytań", "Pojawią się razem z następną notatką."],
+      profile: ["Tego profilu już nie ma", "Poproś autora o nowy link."],
       net: ["Brak połączenia", "Sprawdź internet i spróbuj jeszcze raz."] }[kind];
-    screen("pad", topBar({ back: true, title: '<img src="/app/m/logo.svg" alt="EduNote" style="height:26px">' }) +
-      '<div class="lost"><svg class="boil" width="150" height="120" viewBox="0 0 150 120" fill="none"><path d="M40 86c-8-14 2-34 22-38 20-5 44 3 50 20 6 18-10 32-34 33-18 1-32-3-38-15z" fill="#F3E6C4"/><g stroke="#2A2A22" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M38 30h52M42 96h48"/><path d="M46 31c0 18 18 22 18 34S46 78 46 95M84 31c0 18-18 22-18 34s18 13 18 30"/><path d="M57 90c3-6 13-6 16 0"/></g><path d="M104 40l8-8M110 52h11M100 28l2-10" stroke="#D6A12B" stroke-width="3" stroke-linecap="round"/></svg>' +
-      '<h2 class="d">' + t[0] + "</h2><p>" + t[1] + "</p>" + (kind === "net" ? '<button class="pill m press" data-act="retry">Spróbuj jeszcze raz</button>' : '<a class="pill m press" href="' + (standalone() ? "/zeszyty/" : "/") + '" data-link>' + (standalone() ? "Moje zeszyty" : "Czym jest EduNote?") + "</a>") + (extra || "") + "</div>");
+    var art = { cards: "paris", quiz: "paris", series: "rome", profile: "wenecja", net: "giza" }[kind] || "kioto";
+    screen("pad lostp", topBar({ back: true, title: '<img src="/app/m/logo.svg" alt="EduNote" style="height:26px">' }) +
+      '<div class="lost"><h1 class="d">' + t[0] + "</h1><p>" + t[1] + "</p>" + (kind === "net" ? '<button class="pill m press" data-act="retry">Spróbuj jeszcze raz</button>' : '<a class="pill m press" href="' + (signedIn() || standalone() ? "/zeszyty/" : "/") + '" data-link>' + (signedIn() || standalone() ? "Moje zeszyty" : "Czym jest EduNote?") + "</a>" + (signedIn() || standalone() ? "" : '<a class="pill w press" href="/zeszyty/" data-link>Moje zeszyty</a>')) + (extra || "") + '</div><div class="lostart" style="background-image:url(/app/m/' + art + '.webp)"></div>');
   }
 
   // ---------- strona główna ----------
@@ -355,12 +411,21 @@
       return '<a class="covbtn press" href="' + href + '" data-link>' + (it.kind === "u" ? '<div class="cv" style="--s:.66;--k:#6A3357;display:grid;place-items:center">' + mono(subject, 92) + "</div>" : cover(subject, place, 0.66)) +
         '<div class="covcap">' + sub + (gone ? " · link wygasł" : "") + "</div></a>";
     }).join("");
-    screen("pad", openBar() +
-      '<div class="top"><img src="/app/m/logo.svg" alt="EduNote" style="height:30px;margin-left:-6px">' + (standalone() ? "" : '<a class="pill w sm press" href="/" data-link>O EduNote</a>') + "</div>" +
-      '<h1 class="d" style="font-size:34px;margin-top:8px">Zeszyty</h1>' +
-      '<a class="card loginc press" href="/zeszyty/#zaloguj" data-link data-dir="up"><span><b>Zaloguj się</b><span class="mut small">Twoje zeszyty z Maca i iPada, fiszki i Duo</span></span><span class="pill m sm">Zaloguj</span></a>' +
-      (items.length ? '<div class="mut small" style="margin-top:6px">Z linków od ludzi z roku · ' + plural(items.length, "zeszyt", "zeszyty", "zeszytów") + '</div><div class="grid2">' + cards + "</div>"
-        : '<div class="emptyz">' + cover("Twój pierwszy zeszyt", "paris", 0.7) + '<p>Otwórz link do notatki albo zeszytu od kogoś z roku.<br>Zapisz go zakładką, a będzie tutaj.</p><a class="pill w press" style="margin-top:18px" href="/n/#przyklad" data-link>Zobacz przykładową notatkę</a></div>') + peopleSection(), dir);
+    var paste = '<form class="lpaste" id="lpaste"><input id="lplink" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Wklej link" aria-label="Link do notatek"><button class="pill w press" type="submit">Otwórz</button></form>';
+    // gość: logowanie, link od kogoś z roku i (dopóki półka jest pusta) prawdziwa przykładowa notatka
+    var ss = screen("pad gsh", openBar() +
+      '<div class="top tt"><img src="/app/m/logo.svg" alt="EduNote" style="height:30px;margin-left:-6px">' + (standalone() ? "" : '<a class="pill w sm press" href="/" data-link>O EduNote</a>') + "</div>" +
+      '<h1 class="d h1t">Zeszyty</h1><div class="gs' + (items.length ? " g2" : "") + '">' +
+      '<a class="card gsl press" href="/zeszyty/#zaloguj" data-link data-dir="up"><span class="d">Twoje zeszyty z&nbsp;Maca i&nbsp;iPada</span><span class="pill m">Zaloguj się</span></a>' +
+      '<div class="card gsp"><h2 class="d">Masz link do&nbsp;notatek?</h2>' + paste + "</div>" +
+      (items.length ? "" : '<a class="press gsx" href="/n/#przyklad" data-link>' + cover("Mikroekonomia", placeFor("Mikroekonomia", {}), 1.06) + '<div class="cnt">Przykładowa notatka</div></a>') + "</div>" +
+      (items.length ? '<div class="sec"><h2 class="d">Od ludzi z roku</h2></div><div class="grid2 mine">' + cards + "</div>" : "") + peopleSection(), dir);
+    var lf = $("#lpaste", ss);
+    lf.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var to = pastedLink($("#lplink", lf).value);
+      if (to) nav(to, "push"); else toast("To nie jest link do notatek EduNote");
+    });
   }
 
   // ---------- profil ----------
@@ -388,7 +453,8 @@
         '<div class="hdr"><div class="who"><div class="av62">' + mono(nick, 72) + "</div>" +
         '<div><h1 class="d' + (nick.length > 16 ? " long" : "") + '">' + esc(nick) + '</h1><div class="nick">Notatki z zajęć w EduNote</div></div></div>' +
         '<div class="meta1"><b>' + notes + "</b> " + plural(notes, "notatka", "notatki", "notatek").replace(/^\d+ /, "") + " · <b>" + subjects.length + "</b> " + plural(subjects.length, "przedmiot", "przedmioty", "przedmiotów").replace(/^\d+ /, "") + "</div>" +
-        '<div class="acts"><button class="pill w grow press" data-act="saveprofile"><span>' + (saved ? "Zapisane w Zeszytach" : "Zapisz w moich Zeszytach") + '</span></button><button class="circ press" data-act="share" aria-label="Udostępnij profil">' + I.share + "</button></div></div>" +
+        '<div class="acts"><button class="pill w grow press" data-act="saveprofile"><span>' + (saved ? "Zapisane w Zeszytach" : "Zapisz w moich Zeszytach") + '</span></button><button class="circ press" data-act="share" aria-label="Udostępnij profil">' + I.share + "</button>" +
+        (subjects.length ? '<a class="pill m press wonly" href="/p/' + subjects[0].code + '#fiszki" data-link>Ucz się z tych notatek</a>' : "") + "</div></div>" +
         '<h2 class="d" style="margin-top:28px">Zeszyty</h2>' +
         (subjects.length ? '<div class="car">' + car + "</div>" : '<p class="mut">Na razie bez zeszytów albo ich linki wygasły.</p>') +
         '<p class="pnote">' + I.ai + "<span>Notatki studenta zrobione z pomocą AI, a nie materiał prowadzącego. Mogą zawierać błędy.</span></p>" +
@@ -417,7 +483,7 @@
   }
   function subjectScreen(r, dir) {
     if (!r.code) return lost("subject");
-    if (!r.sub) loading();
+    if (!r.sub && !(current && current._book === "p/" + r.code)) loading();
     return rpc("get_shared_subject", r.code).then(function (s) {
       if (!s) return lost("subject");
       var notes = subjectNotes(s), place = placeFor(s.subject, {});
@@ -429,6 +495,7 @@
         var ctx = { kind: "p", code: r.code, subject: s.subject, author: s.author, place: place, note: n, notes: notes, expires_at: s.expires_at, base: "/p/" + r.code + "#n/" + m[1] };
         if (m[2] === "fiszki") return cardsScreen(ctx, V.cardsOf(n.content || {}), dir);
         if (m[2] === "quiz") return quizScreen(ctx, (n.content || {}).quiz || [], dir);
+        if (r.gate) ctx.gate = true;
         return noteView(ctx, dir);
       }
       var sctx = { kind: "p", code: r.code, subject: s.subject, author: s.author, place: place, notes: notes, expires_at: s.expires_at, base: "/p/" + r.code };
@@ -440,7 +507,54 @@
   function allCards(notes) { var out = []; notes.forEach(function (n) { V.cardsOf(n.content || {}).forEach(function (c) { c._from = n; out.push(c); }); }); return out; }
   function allQuiz(notes) { var out = []; notes.forEach(function (n) { ((n.content || {}).quiz || []).forEach(function (q) { out.push(q); }); }); return V.shuffle(out).slice(0, 10); }
 
+  // Otwarty zeszyt: po lewej lista zajęć, po prawej notatka. Przejście do innych zajęć podmienia tylko prawą stronę.
+  var BOOKY = {};
+  function bookKey(c) { return c.kind === "m" ? "m/" + c.subj.id8 : c.kind === "p" ? "p/" + c.code : c.kind === "o" ? "o/" + c.base : ""; }
+  // którą notatkę pokazać, gdy adres wskazuje sam zeszyt: najnowszą, a gościowi po wykorzystaniu darmowej tę, którą wybrał
+  function bookPick(L) {
+    if (signedIn() || L.kind !== "p") return L.notes[0];
+    var g = {}; try { g = JSON.parse(localStorage.getItem(GATE_KEY) || "{}"); } catch (e) {}
+    if (!g.free) return L.notes[0];
+    return L.notes.filter(function (n) { return g.free === "p/" + L.code + "/" + n._id8; })[0] || null;
+  }
+  function noteCtx(L, n) { return Object.assign({}, L, { note: n, base: L.kind === "p" ? "/p/" + L.code + "#n/" + n._id8 : L.base + "/n/" + n._id8 }); }
+  function bookView(L, c, dir) {
+    var key = bookKey(L), s = dir === "pane" && current && current._book === key ? current : null;
+    if (!s) {
+      s = screen("book", '<div class="sprd" style="--k:' + PLACES[L.place][0] + '"><aside class="bl" aria-label="Zajęcia w zeszycie">' + subjectHtml(L, true) + '</aside><div class="bsp"></div><div class="br"><div class="brc web"></div></div></div>', dir);
+      s._book = key;
+      var side = $(".bl", s); side.scrollTop = BOOKY[key] || 0;
+      side.addEventListener("scroll", function () { BOOKY[key] = side.scrollTop; }, { passive: true });
+    } else siteBar("book");
+    var pane = $(".brc", s), n = c && c.note, id = n && (n._id8 || short8(n.id));
+    $$(".lec", s).forEach(function (a) {
+      var on = !!id && a.getAttribute("data-n") === id; a.classList.toggle("on", on);
+      if (on) { a.setAttribute("aria-current", "true"); var bx = $(".bl", s), t = a.offsetTop, h = a.offsetHeight; if (t < bx.scrollTop || t + h > bx.scrollTop + bx.clientHeight) bx.scrollTop = t - bx.clientHeight / 2; } else a.removeAttribute("aria-current");
+    });
+    if (!c || c.gate) {
+      pane.innerHTML = '<div class="bgate"><h1 class="d">Załóż konto, czytaj dalej</h1><p class="mut">Te notatki zostaną z Tobą na telefonie, iPadzie i Macu.</p><div class="lcard">' + loginButtons() + "</div></div>";
+      try { localStorage.setItem(AFTER_KEY, location.pathname + location.hash); } catch (e) {}
+      wireLogin();
+    } else { c.pane = pane; noteView(c, null); if (!SHOT) { pane.classList.remove("swap"); void pane.offsetWidth; pane.classList.add("swap"); } }
+    return s;
+  }
+  // link do innych zajęć w tym samym otwartym zeszycie
+  function sameBook(href) {
+    if (!current || !current._book) return false;
+    var r = parse(new URL(href, location.href)), one = /^n\/[0-9a-f]{8}$/.test(r.sub || "");
+    if (r.page === "duonote") return !r.sub && !!$('.lec[data-n="' + short8(r.id) + '"]', current);
+    return one && current._book === (r.page === "mine" ? "m/" + r.sid : r.page === "subject" ? "p/" + r.code : "");
+  }
+
   function subjectView(c, dir) {
+    if (wide() && c.notes.length && bookKey(c)) {
+      if (c.kind === "o") return duoNote(c.notes[0].id, "", dir, c);
+      var n = bookPick(c);
+      return bookView(c, n ? noteCtx(c, n) : null, dir);
+    }
+    screen("pad web", openBar() + subjectHtml(c), dir);
+  }
+  function subjectHtml(c, book) {
     var P = PLACES[c.place], notes = c.notes;
     var groups = {};
     notes.forEach(function (n) { var t = typeOf(n.type)[1]; (groups[t] = groups[t] || []).push(n); });
@@ -454,20 +568,19 @@
     var lists = tabs + gkeys.map(function (g) {
       return '<div class="lgrp" data-k="' + esc(g) + '"><div class="lec-h"><h2 class="d">' + g + "</h2><span>" + groups[g].length + '</span></div><div style="--k:' + P[0] + '">' + groups[g].map(function (n) {
         var cc = V.cardsOf(n.content || {}).length;
-        return '<a class="lec press" href="' + noteHref(c, n) + '" data-link><span class="n">' + n._no + "</span><span><b>" + esc(n.topic || typeOf(n.type)[2]) + '</b><span class="meta">' +
+        return '<a class="lec press" data-n="' + n._id8 + '" href="' + noteHref(c, n) + '" data-link><span class="n">' + n._no + "</span><span><b>" + esc(n.topic || typeOf(n.type)[2]) + '</b><span class="meta">' +
           [dayShort(n.lesson_date), cc ? "fiszki " + cc : "", (n.content && n.content.quiz && n.content.quiz.length) ? "pytania " + n.content.quiz.length : ""].filter(Boolean).join(" · ") + '</span></span><span class="go">' + I.chev + "</span></a>";
       }).join("") + "</div></div>";
     }).join("");
-    screen("pad web", openBar() +
-      topBar({ back: true, title: "Zeszyt" + (c.author ? " · <b>" + esc(c.author) + "</b>" : ""), right: c.kind === "m" || c.kind === "o" ? null : '<button class="circ press" data-act="savesubject" aria-label="Zapisz w Zeszytach">' + bmIcon(saved) + "</button>" }) +
+    return topBar({ back: true, title: "Zeszyt" + (c.author ? " · <b>" + esc(c.author) + "</b>" : ""), right: c.kind === "m" || c.kind === "o" ? null : '<button class="circ press" data-act="savesubject" aria-label="Zapisz w Zeszytach">' + bmIcon(saved) + "</button>" }) +
       '<div class="nbhead" style="--k:' + P[0] + ";--img:url(/app/m/" + c.place + '.webp)"><div class="sp"></div><div class="art" style="view-transition-name:hero"></div>' +
       '<div class="tx"><h1 class="d">' + esc(c.subject) + '</h1><div class="sig" style="color:' + P[0] + ';margin-top:8px">' + P[1] + '</div><div class="mut small" style="margin-top:10px">' + plural(notes.length, "notatka", "notatki", "notatek") + (counts && Object.keys(groups).length > 1 ? " · " + counts : "") + "</div></div></div>" +
       '<div class="study2">' +
-      (c.kind === "m" ? myExam(c) : c.kind === "o" && c.subj ? myExam(c, "/zeszyty/#z/" + c.subj.id8 + "/kolos") : "") + (cards ? '<a class="card press" href="' + subHref(c, "fiszki") + '" data-link><b>' + cards + "</b><span>" + plural(cards, "fiszka", "fiszki", "fiszek").replace(/^\d+ /, "") + " z całego zeszytu · <em>Zacznij</em></span></a>" : "") +
-      (qs ? '<a class="card press" href="' + subHref(c, "quiz") + '" data-link><b>' + Math.min(qs, 10) + "</b><span>pytań na sprawdzenie się · <em>Sprawdź się</em></span></a>" : "") +
+      (c.kind === "m" ? myExam(c) : c.kind === "o" && c.subj ? myExam(c, "/zeszyty/#z/" + c.subj.id8 + "/kolos") : "") + (qs ? '<a class="pill ' + (book ? "s" : "m") + ' full press" href="' + subHref(c, "quiz") + '" data-link>' + I.quiz + (book ? "Sprawdź się z całości" : "Sprawdź się") + "</a>" : "") +
+      (cards ? '<a class="pill s full press" href="' + subHref(c, "fiszki") + '" data-link>' + I.cards + (book ? "Wszystkie fiszki " : "Fiszki ") + cards + "</a>" : "") +
       "</div>" + lists + (c.kind === "m" || c.kind === "o" ? (c.kind === "o" && !notes.length ? '<p class="mut" style="margin-top:18px">' + esc(c.author) + ' nie ma jeszcze notatek z tego przedmiotu, które widzisz.</p>' : "") + '<div style="height:40px"></div>' :
       '<p class="pnote">' + I.ai + "<span>Nieoficjalne notatki z AI od kogoś z roku. Sprawdź z zajęciami i sylabusem.</span></p>" +
-      '<div class="nfoot"><span>Link działa do ' + until(c.expires_at) + '</span><a href="/zglos/#n=' + esc(c.code) + '">Zgłoś treść</a></div>'), dir);
+      '<div class="nfoot"><span>Link działa do ' + until(c.expires_at) + '</span><a href="/zglos/#n=' + esc(c.code) + '">Zgłoś treść</a></div>');
   }
   function noteHref(c, n, s) { if (c.kind === "o") return "/zeszyty/#duo/n/" + n.id; return c.kind === "m" ? "/zeszyty/#z/" + (s || c.subj).id8 + "/n/" + n._id8 : "/p/" + c.code + "#n/" + n._id8; }
   function subHref(c, what) { return c.kind === "m" || c.kind === "d" || (c.kind === "p" && c.note) ? c.base + "/" + what : c.kind === "p" ? "/p/" + c.code + "#" + what : c.base + "#" + what; }
@@ -491,10 +604,11 @@
   }
 
   function noteView(c, dir) {
+    if (wide() && !c.pane && c.notes && (c.kind === "p" || c.kind === "m")) return bookView(Object.assign({}, c, { note: null, base: c.kind === "p" ? "/p/" + c.code : c.base.replace(/\/n\/[0-9a-f]{8}$/, "") }), c, dir);
     var n = c.note, co = n.content || {}, P = PLACES[c.place];
     var cards = c.kind === "m" ? cardsFor(c.subj, n).length : V.cardsOf(co).length, quiz = (co.quiz || []).length;
     var t = typeOf(n.type);
-    var cap = (n._no ? t[2] + " " + n._no + " z " + n._of : esc(c.subject)) + (n.lesson_date ? " · " + dayLong(n.lesson_date) : "");
+    var cap = [n._no ? t[2] + " " + n._no + " z " + n._of : c.author ? esc(c.subject) : "", n.lesson_date ? dayLong(n.lesson_date) : ""].filter(Boolean).join(" · ") || esc(c.subject);
     var concepts = (co.concepts || []).filter(function (k) { return k.important; }).concat((co.concepts || []).filter(function (k) { return !k.important; })).slice(0, 2);
     var saved = libHas(c.kind, c.code);
     // poprzednia i następna notatka w zeszycie (lista jest od najnowszej)
@@ -505,21 +619,24 @@
         (newer ? '<a class="press nx" href="' + noteHref(c, newer) + '" data-link>później ›<b>' + esc(newer.topic || "") + "</b></a>" : "<span></span>") + "</div>";
     }
     var who = c.author ? mono(c.author, 24) + "<span>Notatka · <b>" + esc(c.author) + "</b></span>" : "<span>" + esc(c.subject) + "</span>";
-    var s = screen("pad web", openBar() +
-      topBar({ back: true, stick: true, title: who, right: c.sample || c.kind === "m" || c.kind === "d" ? null : '<button class="circ press" data-act="' + (c.kind === "p" ? "savesubject" : "savenote") + '" aria-label="Zapisz w Zeszytach">' + bmIcon(saved) + "</button>" }) +
+    var html = (c.pane ? "" : openBar() +
+      topBar({ back: true, stick: true, title: who, right: c.sample || c.kind === "m" || c.kind === "d" ? null : '<button class="circ press" data-act="' + (c.kind === "p" ? "savesubject" : "savenote") + '" aria-label="Zapisz w Zeszytach">' + bmIcon(saved) + "</button>" })) +
       '<div class="ncap" style="color:' + P[0] + '">' + cap + "</div>" +
       '<div class="nt">' + (n._no ? '<span class="d n" style="color:' + P[0] + '">' + n._no + "</span>" : "") + '<h1 class="d">' + esc(n.topic || c.subject) + "</h1></div>" +
       ((quiz || cards) ? '<div class="nact">' + (quiz ? '<a class="pill m press" href="' + subHref(c, "quiz") + '" data-link>' + I.quiz + "Sprawdź się · " + plural(Math.min(quiz, 10), "pytanie", "pytania", "pytań") + "</a>" : "") +
-        (cards ? '<a class="pill s press" href="' + subHref(c, "fiszki") + '" data-link>' + I.cards + "Fiszki " + cards + "</a>" : "") + "</div>" : "") +
+        (cards ? '<a class="pill s press" href="' + subHref(c, "fiszki") + '" data-link>' + I.cards + "Fiszki " + cards + "</a>" : "") +
+        (c.pane && c.kind === "m" ? '<button class="pill s press" data-pact="notepod" data-s="' + c.subj.id8 + '" data-n="' + n._id8 + '">' + POD.icon + "Odcinek</button>" : "") + "</div>" : "") +
       (concepts.length ? '<div class="pair"><div class="cap">' + (concepts.length === 2 ? "Dwa pojęcia" : "Pojęcie") + "</div>" + concepts.map(function (k) { return '<div class="pi2"><h4>' + esc(k.term) + "</h4><p>" + esc(k.definition) + "</p></div>"; }).join("") + "</div>" : "") +
       (co.summary ? '<div class="card brief2"><div class="bh"><b>W skrócie</b><span class="ai" role="img" aria-label="Ułożone przez AI z tego, co padło na zajęciach">' + I.ai + "</span></div><p>" + esc(co.summary) + "</p></div>" : "") +
       '<div class="nb" id="nb" style="--k:' + P[0] + '"></div>' +
       '<img class="edge" src="/app/m/' + c.place + '.webp" alt="" loading="lazy">' + nav2 +
-      (c.kind === "m" && (c.subj || {}).id8 ? '<div class="npill"><a class="press" href="' + subHref(c, "fiszki") + '" data-link>' + I.cards + 'Fiszki</a><a class="press" href="' + subHref(c, "quiz") + '" data-link>' + I.quiz + 'Quiz</a><button class="press" data-pact="notepod" data-s="' + c.subj.id8 + '" data-n="' + n._id8 + '">' + POD.icon + "Odcinek</button></div>" : "") +
-      '<div class="nfoot"><span>' + (c.kind === "m" ? "Twoja notatka z EduNote" : c.kind === "d" ? "Notatka z Duo" : c.sample ? "Przykładowa notatka" : "Link działa do " + until(c.expires_at)) + "</span>" + (c.sample || c.kind === "m" || c.kind === "d" ? "" : '<a href="/zglos/#n=' + esc(c.code) + '">Zgłoś treść</a>') + "</div>", dir);
-    var nb = $("#nb", s);
-    // treść notatki z aplikacji, bez streszczenia (jest wyżej) i bez listy pojęć powtarzającej „Dwa pojęcia” (zostaje w Fiszkach)
-    var body = Object.assign({}, co, { summary: "" });
+      (c.kind === "m" && !c.pane && (c.subj || {}).id8 ? '<div class="npill"><a class="press" href="' + subHref(c, "fiszki") + '" data-link>' + I.cards + 'Fiszki</a><a class="press" href="' + subHref(c, "quiz") + '" data-link>' + I.quiz + 'Quiz</a><button class="press" data-pact="notepod" data-s="' + c.subj.id8 + '" data-n="' + n._id8 + '">' + POD.icon + "Odcinek</button></div>" : "") +
+      '<div class="nfoot"><span>' + (c.kind === "m" ? "Twoja notatka z EduNote" : c.kind === "d" ? "Notatka z Duo" : c.sample ? "Przykładowa notatka" : "Link działa do " + until(c.expires_at)) + "</span>" + (c.sample || c.kind === "m" || c.kind === "d" ? "" : '<a href="/zglos/#n=' + esc(c.code) + '">Zgłoś treść</a>') + "</div>";
+    var s = c.pane; if (s) s.innerHTML = html; else s = screen("pad web", html, dir);
+    var nb = $("#nb", s), np = $(".npill", s), na = $(".nact", s);
+    if (np && na && window.IntersectionObserver) { np.classList.add("wait"); new IntersectionObserver(function (es) { np.classList.toggle("wait", es[0].isIntersecting); }).observe(na); }
+    // treść notatki z aplikacji, bez streszczenia i bez dwóch pojęć, które są wyżej
+    var body = Object.assign({}, co, { summary: "", concepts: (co.concepts || []).filter(function (k) { return concepts.indexOf(k) < 0; }) });
     try {
       V.body(body, { sample: c.sample }).forEach(function (node) { if (node) nb.appendChild(node); });
       if (V.needsMath(co) && !window.katex) V.loadMath().then(function () { nb.innerHTML = ""; V.body(body, { sample: c.sample }).forEach(function (node) { if (node) nb.appendChild(node); }); });
@@ -535,8 +652,8 @@
     } catch (e) {}
   }
   function cardsScreen(c, cards, dir) {
-    if (!cards.length) return lost("note");
-    var Q = cards.map(function (k) { return { q: k.front, a: k.back, from: k._from, s: k._s }; });
+    if (!cards.length) return lost("cards");
+    var Q = cards.map(function (k) { return { q: k.front, a: k.back, from: k._from, s: k._s || c.subj }; });
     var total = Q.length, qi = 0, doneN = 0, first = 0, answered = false;
     var s = screen("pad web flexs", openBar() +
       '<div class="shd"><button class="circ press" data-back aria-label="Zamknij">' + I.close + '</button><div class="c"><b id="sTitle"></b><div class="dots2" id="sProg"></div></div><span style="width:44px"></span></div>' +
@@ -552,10 +669,11 @@
       var it = Q[qi], B = $("#sBody", s);
       if (!it) return end();
       prog();
+      if (!c.subj && it.s && it.s.name) { $(".ssub i", s).style.background = PLACES[it.s.place][0]; $(".ssub span", s).textContent = it.s.name; }
       var src = it.from && (c.kind === "p" || c.kind === "m") ? '<a class="press" href="' + noteHref(c, it.from, it.s) + '" data-link>' + I.note + "Pokaż w notatce</a>" : "";
-      B.innerHTML = '<div class="fc" id="qc"><div class="fl">Pojęcie · co to znaczy?' + (it.again ? '<span class="tg2">wraca</span>' : "") + '</div><h2 class="ft">' + esc(it.q) + "</h2>" +
+      B.innerHTML = '<div class="fc" id="qc"><div class="fl">Pojęcie · co to znaczy?' + (it.again ? '<span class="tg2">wraca</span>' : "") + '</div><h2 class="ft' + (String(it.q).length > 46 ? " ln" : "") + '">' + esc(it.q) + "</h2>" +
         '<div class="fans"><div class="fl">Odpowiedź</div><p>' + esc(it.a) + "</p>" + (src ? '<div class="fbt">' + src + "</div>" : "") + "</div>" +
-        '<button class="pill w full press fshow" id="fshow">Pokaż odpowiedź</button></div>' +
+        '<button class="pill m full press fshow" id="fshow">Pokaż odpowiedź</button></div>' +
         '<div class="rate2 wait" id="rate"><h3>Jak poszło?</h3><div class="rr"><button class="r1 press" data-r="1">Nie pamiętam<span>wróci za chwilę</span></button><button class="r2 press" data-r="2">Z trudem<span>wróci jutro</span></button><button class="r3 press" data-r="3">Pamiętam<span>wróci za 4 dni</span></button></div></div>';
       $("#fshow", s).onclick = function () { $("#qc", s).classList.add("open"); $("#rate", s).classList.remove("wait"); };
       $$("#rate button", s).forEach(function (b) {
@@ -574,7 +692,7 @@
       $("#sProg", s).innerHTML = total <= 14 ? Array.from({ length: total }, function () { return '<i class="f"></i>'; }).join("") : "";
       $("#sTitle", s).textContent = "Gotowe";
       var cta = standalone() ? '<button class="pill m full press" data-back>Gotowe</button>'
-        : '<button class="pill m full press" data-act="install">Dodaj EduNote do ekranu</button><button class="skip" data-back>Wróć do notatek</button>';
+        : '<button class="pill m full press" data-act="install">' + instLabel() + '</button><button class="skip" data-back>Wróć do notatek</button>';
       $("#sBody", s).innerHTML = '<div class="endc">' + bigTick + '<div class="d big">' + total + " z " + total + '</div><p class="mut" style="margin-top:6px">' + first + " od razu · " + (total - first) + " po powtórce</p>" +
         (standalone() ? "" : '<p style="margin-top:18px;font-weight:600;font-size:17px;text-align:center;max-width:300px">Z ekranu początkowego wrócisz do nich jednym stuknięciem</p>') + '<div class="ctas">' + cta + "</div></div>";
     }
@@ -584,11 +702,11 @@
   // ---------- „Sprawdź się” ----------
   function quizScreen(c, items, dir) {
     items = (items || []).filter(function (q) { return q && q.prompt && q.options && q.options.length; }).slice(0, 10);
-    if (!items.length) return lost("note");
+    if (!items.length) return lost("quiz");
     var zi = 0, good = 0;
     var s = screen("pad web flexs", openBar() +
       '<div class="shd"><button class="circ press" data-back aria-label="Zamknij">' + I.close + '</button><div class="c"><b id="qn"></b><div>' + esc(c.note ? (c.note.topic || c.subject) : c.subject) + "</div></div><span></span></div>" +
-      '<div class="prog" id="qprog"></div><div class="sb"><div class="card qcard grow"><div class="tagrow"><span class="cap">' + esc(c.subject) + '</span><span class="tg">sprawdź się</span></div><h1 class="d q" id="qq"></h1></div>' +
+      '<div class="prog" id="qprog"></div><div class="sb"><div class="card qcard"><h1 class="d q" id="qq"></h1></div>' +
       '<div class="opts" id="qo"></div><div id="qw"></div><button class="pill m full press" id="qnext" style="display:none;margin-top:12px">Dalej</button></div>', dir || "up");
     function show() {
       var q = items[zi];
@@ -597,7 +715,7 @@
       var qt = ST.tidy(q.prompt); $("#qq", s).textContent = qt; $("#qq", s).className = "d q" + (qt.length > 90 ? " q3" : qt.length > 50 ? " q2" : "");
       $("#qw", s).innerHTML = ""; $("#qnext", s).style.display = "none";
       var opts = V.shuffle(q.options.slice()), right = V.fold(q.answer), dn = false;
-      $("#qo", s).innerHTML = opts.map(function (o, j) { return '<button class="opt press" data-o="' + j + '"><span class="mk"></span><span>' + esc(o) + "</span></button>"; }).join("");
+      $("#qo", s).innerHTML = opts.map(function (o, j) { return '<button class="opt press" data-o="' + j + '"><span class="mk"><i>' + "ABCDEFGH".charAt(j) + '</i></span><span>' + esc(o) + "</span></button>"; }).join("");
       $$("#qo .opt", s).forEach(function (b) {
         b.onclick = function () {
           if (dn) return; dn = true;
@@ -614,13 +732,21 @@
       $("#qn", s).textContent = "Wynik";
       $(".sb", s).innerHTML = '<div class="endc">' + bigTick + '<div class="d big">' + good + " z " + items.length + "</div>" +
         '<p class="mut" style="margin-top:6px">' + (good === items.length ? "Wszystko dobrze" : plural(items.length - good, "pytanie", "pytania", "pytań") + " do powtórki") + "</p>" +
-        '<div class="ctas">' + (standalone() ? '<button class="pill m full press" data-back>Gotowe</button>' : '<button class="pill m full press" data-act="install">Dodaj EduNote do ekranu</button><button class="skip" data-back>Wróć do notatki</button>') + "</div></div>";
+        '<div class="ctas">' + (standalone() ? '<button class="pill m full press" data-back>Gotowe</button>' : '<button class="pill m full press" data-act="install">' + instLabel() + '</button><button class="skip" data-back>Wróć do notatki</button>') + "</div></div>";
     }
     show();
   }
 
   // ---------- instalacja na ekranie początkowym ----------
+  // komputer z myszą: „dodaj do ekranu” nic by tam nie dało, więc przycisk przenosi naukę na telefon kodem QR
+  function desk() { return !IOS && !ANDROID && window.matchMedia("(hover:hover) and (pointer:fine)").matches; }
+  function instLabel() { return desk() ? "Ucz się na telefonie" : "Dodaj EduNote do ekranu"; }
   function installSheet() {
+    if (desk()) {
+      sheet('<h2 class="d">EduNote na telefonie</h2><p class="mut" style="margin-top:8px">Zeskanuj kod aparatem, a otworzy się edunote.pl.</p><img src="/app/m/qr.svg" alt="Kod QR do edunote.pl" width="190" height="190" style="display:block;margin:22px auto">' +
+        '<button class="pill m full press" data-act="closesheet">Gotowe</button>');
+      return;
+    }
     if (standalone()) { toast("EduNote już jest na ekranie początkowym"); return; }
     if (INAPP) return openBrowserSheet();
     if (deferredPrompt) {
@@ -638,11 +764,8 @@
       return;
     }
     sheet('<h2 class="d">Zainstaluj EduNote</h2><p class="mut" style="margin-top:8px">Działa jak aplikacja, bez sklepu.</p>' +
-      (ANDROID
-        ? '<div class="ist"><span class="ic">' + I.dotsV + "</span><span>Stuknij <b>⋮</b> w rogu przeglądarki</span></div>" +
-          '<div class="ist"><span class="ic">' + I.plus + "</span><span>Wybierz <b>Zainstaluj aplikację</b> albo <b>Dodaj do ekranu głównego</b></span></div>"
-        : '<div class="ist"><span class="ic">' + I.plus + "</span><span>W Chrome albo Edge kliknij ikonę <b>instalacji</b> na końcu paska adresu</span></div>" +
-          '<div class="ist"><span class="ic">' + I.dots + "</span><span>Albo menu <b>…</b> → <b>Zainstaluj EduNote</b></span></div>") +
+      ('<div class="ist"><span class="ic">' + I.dotsV + "</span><span>Stuknij <b>⋮</b> w rogu przeglądarki</span></div>" +
+          '<div class="ist"><span class="ic">' + I.plus + "</span><span>Wybierz <b>Zainstaluj aplikację</b> albo <b>Dodaj do ekranu głównego</b></span></div>") +
       '<button class="pill m full press" data-act="closesheet" style="margin-top:20px">Rozumiem</button>');
   }
   // Messenger, Instagram, TikTok: ich przeglądarka nie doda strony do ekranu i czyści pamięć. Android: prosto do Chrome.
@@ -746,8 +869,14 @@
     // wszystkie terminy, także minione: części płyty w Podcastach („Część 1 · do kolokwium …”)
     var allExams = Object.keys(m.exams).map(function (id) { var e = m.exams[id], dt = SY.date(e.date); return { id: e.id, title: String(e.title || "Kolokwium").trim(), subject: byId[e.subjectID], date: dt }; })
       .filter(function (e) { return e.subject && e.date; });
+    // filmy z YouTube (materiał „Film”): wklejone tutaj czekają na Maca/iPada, potem mają notatkę w zeszycie
+    var noteAt = {};
+    out.forEach(function (s) { s.notes.forEach(function (n) { noteAt[String(n.id).toLowerCase()] = { s: s, n: n }; }); });
+    var films = Object.keys(m.materials).map(function (id) { var x = m.materials[id]; return x && x.kindRaw === "video" ? x : null; }).filter(Boolean)
+      .map(function (x) { var at = SY.date(x.addedAt); return { title: String(x.fileName || "Film z YouTube"), url: x.sourceURL || "", waiting: x.matchRaw === YT_MARK, problem: x.matchReason || "", at: at ? at.getTime() : 0, note: x.noteID ? noteAt[String(x.noteID).toLowerCase()] : null }; })
+      .sort(function (a, b) { return b.at - a.at; });
     return { subjects: out, byId: byId, exams: exams, allExams: allExams, slots: slots, parity: m.prefs[PREF_PARITY] || null, name: m.personName || "",
-      podGroups: m.prefs[POD.topicsPref] || null };
+      podGroups: m.prefs[POD.topicsPref] || null, podSplits: m.prefs[POD.splitsPref] || null, films: films };
   }
   // najbliższe kolokwium z tego przedmiotu, ciemna karta jak w Nauce
   function myExam(c, href) {
@@ -809,6 +938,8 @@
   TABS.push(["podcasty", "Podcasty", POD.icon]);
   var tabsEl = null;
   function tabBar(on) {
+    var w = wide();
+    if (w) on = tabOf(parse(location));
     if (!tabsEl) {
       tabsEl = document.createElement("nav");
       tabsEl.className = "tabs"; tabsEl.setAttribute("aria-label", "Karty");
@@ -816,20 +947,21 @@
       document.body.appendChild(tabsEl);
     }
     tabsEl.classList.toggle("on", !!on);
-    document.body.classList.toggle("has-tabs", !!on);
+    document.body.classList.toggle("has-tabs", !!on && !w);
     if (!on) return;
     var b = tabsEl.querySelector('[data-tab="' + on + '"]'), cap = tabsEl.querySelector(".capsule");
     $$("a", tabsEl).forEach(function (x) { x.classList.toggle("on", x === b); });
-    requestAnimationFrame(function () { cap.style.left = b.offsetLeft + "px"; cap.style.width = b.offsetWidth + "px"; });
+    cap.style.opacity = b ? 1 : 0;
+    if (b) requestAnimationFrame(function () { cap.style.left = b.offsetLeft + "px"; cap.style.width = b.offsetWidth + "px"; });
   }
   var SEARCH = '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#2A2A22" stroke-width="1.9" stroke-linecap="round"><circle cx="7.8" cy="7.8" r="5.3"/><path d="M11.8 11.8l4 4"/></svg>';
   function tabTop() {
     var who = AU && AU.peek();
-    return '<div class="top"><img src="/app/m/logo.svg" alt="EduNote" style="height:28px;margin-left:-6px"><span style="display:flex;gap:10px">' +
+    return '<div class="top tt"><img src="/app/m/logo.svg" alt="EduNote" style="height:28px;margin-left:-6px"><span style="display:flex;gap:10px">' +
       (who ? '<a class="circ press" href="/zeszyty/#szukaj" data-link aria-label="Szukaj">' + SEARCH + "</a>" : "") +
       (who ? '<a class="circ press" href="/zeszyty/#ja" data-link aria-label="Twoje konto">' + mono(ME.m && ME.m.name || who.name || who.email || "?", 26) + "</a>" : (standalone() ? "" : '<a class="pill w sm press" href="/" data-link>O EduNote</a>')) + "</span></div>";
   }
-  function h1(t, sub) { return '<h1 class="d" style="font-size:32px;margin-top:6px">' + t + "</h1>" + (sub ? '<div class="mut small" style="margin-top:6px">' + sub + "</div>" : ""); }
+  function h1(t, sub) { return '<h1 class="d h1t">' + t + "</h1>" + (sub ? '<div class="mut small" style="margin-top:6px">' + sub + "</div>" : ""); }
 
   function tabScreen(r, dir) {
     tabBar(r.tab);
@@ -920,6 +1052,8 @@
   function signedInDone() {
     ME.m = null; ME.pulled = false;
     var back = ""; try { back = localStorage.getItem(AFTER_KEY) || ""; localStorage.removeItem(AFTER_KEY); } catch (e) {}
+    if (outside(back)) { location.replace(back); return; }
+    libDone = false;
     toast(back ? "Zalogowano." : "Zalogowano. Wczytuję Twoje zeszyty…");
     replaceTo(back || "/zeszyty/", "fade");
   }
@@ -938,23 +1072,23 @@
     }).join("");
     screen("pad", tabTop() + h1("Zeszyty", subs.length ? "Z Twojego planu · " + plural(subs.length, "przedmiot", "przedmioty", "przedmiotów") : "") +
       (subs.length ? '<div class="grid2 mine">' + subs.map(function (s) {
-        return '<a class="press" href="/zeszyty/#z/' + s.id8 + '" data-link data-sid="' + esc(String(s.id).toLowerCase()) + '">' + cover(s.name, s.place, 0.7, s.notes.length ? '<span class="mchip">' + s.notes.length + "</span>" : "") + "</a>";
+        return '<a class="press" href="/zeszyty/#z/' + s.id8 + '" data-link data-sid="' + esc(String(s.id).toLowerCase()) + '">' + cover(s.name, s.place, 0.7) + '<div class="cnt">' + (s.notes.length ? plural(s.notes.length, "notatka", "notatki", "notatek") : "Jeszcze bez notatek") + "</div></a>";
       }).join("") + "</div>"
-        : '<div class="emptyz">' + cover("Twój pierwszy zeszyt", "paris", 0.7) + "<p>Zeszyty pojawią się tu same, gdy zanotujesz zajęcia w EduNote na Macu albo iPadzie.</p></div>") +
+        : '<div class="emptyz">' + cover("Twój pierwszy zeszyt", "paris", 0.62) + '<div class="ezt"><p>Zeszyty pojawią się tu same, gdy zanotujesz zajęcia w EduNote na Macu albo iPadzie.</p></div></div>') +
       (friends ? '<div class="sec"><h2 class="d">Od znajomych</h2></div><div class="car">' + friends + "</div>" : "") + peopleSection(), dir);
     duoBadges();
+    if (!libDone) { libDone = true; var shelf = current; libSync().then(function (ch) { if (ch && current === shelf) render(null, window.scrollY); }); }
   }
-  // na okładce mojego zeszytu: litera osoby z Duo i ile jej notatek z tego przedmiotu (jak w prototypie)
+  // pod okładką mojego zeszytu: imię osoby z Duo i ile ma notatek z tego przedmiotu
   function duoBadges() {
     if (!signedIn()) return;
     duoData().then(function (du) {
       var by = {};
       du.notes.forEach(function (n) { if (!n.my_subject_id) return; var k = String(n.my_subject_id).toLowerCase(); (by[k] = by[k] || { n: 0, who: n.owner_name }).n++; });
       $$(".grid2.mine a[data-sid]").forEach(function (a) {
-        var b = by[a.getAttribute("data-sid")], cv = a.querySelector(".cv");
-        if (!b || !cv || cv.querySelector(".dchip")) return;
-        var mc = cv.querySelector(".mchip"), chip = '<span class="dchip">' + mono(b.who || "?", 18) + b.n + "</span>";
-        if (mc) mc.insertAdjacentHTML("beforeend", chip); else cv.insertAdjacentHTML("beforeend", '<span class="mchip only">' + chip + "</span>");
+        var b = by[a.getAttribute("data-sid")], ct = a.querySelector(".cnt");
+        if (!b || !ct || ct.querySelector(".dchip")) return;
+        ct.insertAdjacentHTML("beforeend", '<span class="dchip"> · ' + esc(String(b.who || "Duo").split(" ")[0]) + " " + b.n + "</span>");
       });
     }).catch(function () {});
   }
@@ -1007,6 +1141,68 @@
 
   // ---------- Dziś ----------
   function kol(place) { return { paris: 1, giza: 1, rome: 1, london: 1, athens: 1 }[place] ? place + "-kolor" : place; }
+  // ---------- film z YouTube: link → notatka (robi ją Mac albo iPad z EduNote, EduNote/Services/WebVideoInbox.swift) ----------
+  // Przeglądarka nie może pytać YouTube o napisy, więc strona zapisuje w synchronizacji sam link jako materiał „Film”
+  // ze znacznikiem YT_MARK, a pierwsze urządzenie z aplikacją bierze napisy, przypisuje film do zajęć i robi notatkę.
+  var YT_MARK = "web";
+  function ytId(text) {
+    var t = String(text || "").trim(); if (!/^https?:\/\//i.test(t)) t = "https://" + t;
+    var u; try { u = new URL(t); } catch (e) { return null; }
+    var host = u.hostname.toLowerCase().replace(/^(www\.|m\.|music\.)/, ""), parts = u.pathname.split("/").filter(Boolean), id = null;
+    if (host === "youtu.be") id = parts[0];
+    else if (host === "youtube.com" || host === "youtube-nocookie.com") {
+      if (parts[0] === "watch" || !parts.length) id = u.searchParams.get("v");
+      else if (parts.length >= 2 && ["shorts", "embed", "live", "v", "e"].indexOf(parts[0]) >= 0) id = parts[1];
+    }
+    return id && /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
+  }
+  // dodawanie czeka na aplikację 1.2.1 w App Store (Marcin 22.12.2026): starsza nie zrobi notatki z filmu; wtedy YT_ADD = true
+  var YT_ADD = false;
+  function filmsSection(m) {
+    var rows = (m.films || []).slice(0, 4).map(function (f) {
+      var href = f.note ? "/zeszyty/#z/" + f.note.s.id8 + "/n/" + f.note.n._id8 : "";
+      var line = f.note ? esc(f.note.s.name) : f.waiting ? "czeka na Maca albo iPada" : f.problem ? esc(f.problem) : "notatka się pisze";
+      var inner = '<span class="tile">' + I.play + '</span><span style="flex:1;min-width:0"><b>' + esc(f.title) + '</b><div class="s">' + line + "</div></span>" + (href ? I.chev : "");
+      return href ? '<a class="fr press" href="' + href + '" data-link>' + inner + "</a>" : '<div class="fr">' + inner + "</div>";
+    }).join("");
+    if (!YT_ADD) return rows ? '<div class="sec"><h2 class="d">Filmy z YouTube</h2></div>' + rows : "";
+    return '<div class="sec"><h2 class="d">Filmy z YouTube</h2></div>' + rows +
+      '<button class="pill w full press" data-act="ytsheet" style="margin-top:14px">Dodaj film z YouTube</button>';
+  }
+  function ytSheet() {
+    sheet('<h3 class="d">Film z YouTube</h3>' +
+      '<label class="ef"><span>Link do filmu</span><input id="ytLink" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://youtu.be/…"></label>' +
+      '<p class="mut small" id="ytBad" style="margin-top:8px;display:none;color:#B4432E">To nie jest link do filmu z YouTube.</p>' +
+      '<button class="pill m full press" data-act="ytadd" style="margin-top:18px">Dodaj</button>');
+    var i = $("#ytLink");
+    if (i) i.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); ytAdd(); } });
+    setTimeout(function () { if (i) i.focus(); }, 300);
+  }
+  function uuid() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID().toUpperCase();
+    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) { var r = Math.random() * 16 | 0; return (c === "x" ? r : (r & 3 | 8)).toString(16); }).toUpperCase();
+  }
+  // rekord synchronizacji jak SyncPayload.Material w EduNote/Services/Sync/SyncRecords.swift (daty: sekundy od 1.01.2001)
+  function ytRecord(id) {
+    var now = Date.now(), since2001 = (now - Date.UTC(2001, 0, 1)) / 1000;
+    return { entity: "material", id: uuid(), modified_ms: now, deleted: false, blobs: [], payload: {
+      noteID: null, fileName: "Film z YouTube", kindRaw: "video", file: null, fileSkipped: false, byteCount: 0, pageCount: 0, text: "",
+      senderName: "", senderEmail: "", sentAt: null, emailSubject: "", addedAt: since2001, matchRaw: YT_MARK, alternatives: [],
+      matchReason: "", isShared: false, contentHash: "", outline: [], sourceURL: "https://www.youtube.com/watch?v=" + id, linkExpiresAt: null, linkProblem: "" } };
+  }
+  function ytAdd() {
+    var input = $("#ytLink"), id = ytId(input ? input.value : "");
+    if (!id) { var bad = $("#ytBad"); if (bad) bad.style.display = "block"; return; }
+    if (ME.m && (ME.m.films || []).some(function (f) { return ytId(f.url) === id; })) { sheet(null); toast("Ten film już jest w EduNote"); return; }
+    var rec = ytRecord(id);
+    AU.client().rpc("sync_push", { p_device: "web", p_records: [rec] }).then(function (r) {
+      if (r && r.error) throw r.error;
+      sheet(null); toast("Notatkę zrobi Twój Mac albo iPad");
+      if (ME.m) { ME.m.films = [{ title: "Film z YouTube", url: rec.payload.sourceURL, waiting: true, problem: "", at: Date.now(), note: null }].concat(ME.m.films || []); render(null, window.scrollY); }
+      ME.pulled = false; setTimeout(refresh, 1500);
+    }).catch(function () { toast("Nie udało się dodać filmu"); });
+  }
+
   function dzisScreen(m, dir) {
     var now = new Date(), mins = now.getHours() * 60 + now.getMinutes();
     var today = slotsOn(now), ex = m.exams[0];
@@ -1024,13 +1220,13 @@
       return '<div class="tcol"><div class="tax' + (done ? " done" : "") + '"><i class="' + (done ? "" : "o") + '"></i>' + hm(x.startMinute) + (isNow && x.startMinute <= mins ? "<em>teraz</em>" : "") + '<span class="ln' + (done ? "" : " dash") + '"></span></div>' +
         '<a class="slot press' + (done ? " done" : isNow ? " now" : "") + '" href="/zeszyty/#z/' + x.subject.id8 + '" data-link><div class="' + (done ? "s" : "h") + '"><span class="stk" style="background:' + k + '"></span>' + esc(x.subject.name) + "</div>" +
         '<div class="s">' + [t[0] !== "inne" ? t[0] : x.lessonType, x.room, done ? "skończone" : when].filter(Boolean).map(esc).join(" · ") + "</div>" +
-        (isNow && last ? '<span class="pill m sm" style="margin-top:12px;height:34px">' + esc(typeOf(last.type)[2] + " " + last._no) + "</span>" : "") + "</a></div>";
+        (isNow && last ? '<span class="pill m sm" style="margin-top:12px;height:34px">' + esc("Czytaj " + typeOf(last.type)[2].toLowerCase() + " " + last._no) + "</span>" : "") + "</a></div>";
     }).join("") + "</div>" : "";
     // 1) kolokwium: powtórka z zakresu i fiszki tylko z zakresu
     var exCard = "";
     if (ex) {
       var scope = examScope(ex), cards = scopedCards(ex.subject, scope).length;
-      exCard = '<div class="card exd"><a class="exh press" href="/zeszyty/#z/' + ex.subject.id8 + '" data-link data-vt><span class="exim"><img src="/app/m/' + kol(ex.subject.place) + '.webp" alt="" style="view-transition-name:hero"></span><span class="k">' + esc(ex.title) + " · " + dayLong(isoDay(ex.date)) + '</span><span class="r"><b>' + esc(ex.subject.name) + '</b><span class="mut small">' + inDays(daysTo(ex.date)) + "</span></span>" +
+      exCard = '<div class="card exd"><a class="exh press" href="/zeszyty/#z/' + ex.subject.id8 + '" data-link data-vt><span class="exim"><img src="/app/m/' + ex.subject.place + '.webp" alt="" style="view-transition-name:hero"></span><span class="k">' + esc(ex.title) + " · " + dayLong(isoDay(ex.date)) + '</span><span class="r"><b>' + esc(ex.subject.name) + '</b><span class="mut small">' + inDays(daysTo(ex.date)) + "</span></span>" +
         '<span class="sq">' + scope.slice(0, 6).map(function () { return "<i></i>"; }).join("") + "<span>" + plural(scope.length, "notatka", "notatki", "notatek") + " w zakresie</span></span></a>" +
         (scope[0] ? '<a class="dlis press" href="/zeszyty/#z/' + ex.subject.id8 + "/n/" + scope[0]._id8 + '" data-link><span>Ostatnio: ' + esc(scope[0].topic || typeOf(scope[0].type)[2]) + '</span><span class="go">Czytaj ›</span></a>' : "") +
         (cards ? '<a class="dlis press" href="/zeszyty/#z/' + ex.subject.id8 + '/kolos" data-link><span>' + plural(cards, "fiszka", "fiszki", "fiszek") + " na kolokwium</span><span class=\"go\">Ucz się ›</span></a>" : "") + trainerRow(ex.subject, scope) + '<span class="dpod-slot"></span></div>';
@@ -1052,8 +1248,11 @@
     }).join("");
     var art = nextSubj ? nextSubj.place : "paris", same = ex && ex.subject.place === art;
     var title = DAYS[now.getDay()].charAt(0).toUpperCase() + DAYS[now.getDay()].slice(1) + ", " + now.getDate() + "&nbsp;" + MONTHS[now.getMonth()];
-    var ds = screen("pad dzis", tabTop() + h1(title, subLine) + '<div class="dduo-slot"></div>' + plan + exCard + upCard + (rec ? '<div class="sec"><h2 class="d">Ostatnie notatki</h2></div>' + rec : "") +
+    var ds = screen("pad dzis", tabTop() + h1(title, subLine) + '<div class="dduo-slot"></div>' + plan + cols(exCard + upCard, (rec ? '<div class="sec"><h2 class="d">Ostatnie notatki</h2></div>' + rec : "") + filmsSection(m)) +
       (same ? "" : '<img class="edge dbg" src="/app/m/' + kol(art) + '.webp" alt="">'), dir);
+    // telefon: rząd zajęć zaczyna się od trwających, a nie od skończonych
+    var rl = $(".rail", ds), nw = rl && $(".slot.now", rl);
+    if (nw && rl.scrollWidth > rl.clientWidth) rl.scrollLeft = nw.parentNode.offsetLeft - rl.firstChild.offsetLeft;
     duoExamLine($(".dduo-slot", ds));
     if (ex) podRow(ds, examScope(ex));
   }
@@ -1568,7 +1767,7 @@
       if (v.level === "original") {
         head = '<div class="tkcap"><i></i>Tak było na zajęciach<span class="tg2 ogn">te same liczby</span></div>' +
           '<div class="osrc">' + esc(e.source) + '<a class="olink press" href="' + noteHref + '" data-link>Pokaż w notatce</a></div>' +
-          '<div class="obd"><div class="oz">Zadanie z zajęć</div><div class="tq">' + boldNums(t.original) + "</div></div>";
+          '<div class="obd"><div class="tq">' + boldNums(t.original) + "</div></div>";
       } else {
         var day = e.source.split(", ")[1];
         head = '<div class="tkcap"><i></i>Zadanie ' + e.number + " · przykład " + (p.done + p.missed + (t.original ? 0 : 1)) + '<span class="tg2' + (v.back ? " bk" : "") + '">' + (v.back ? "wraca" : v.level === "exam" ? "jak na kolosie" : "łatwiejszy") + "</span></div>" +
@@ -1696,10 +1895,10 @@
       return '<a class="press" href="/zeszyty/#z/' + s.id8 + '/fiszki" data-link>' + cover(s.name, s.place, 0.5) + '<div class="cnt">' + plural(cardsFor(s).length, "fiszka", "fiszki", "fiszek") + "</div></a>";
     }).join("");
     if (ex) { subjectNotes(ex.subject); head += trainerRow(ex.subject, examScope(ex), "trrow"); }
-    var ns = screen("pad", tabTop() + h1("Nauka") + head + rev +
-      '<div class="pod-slot"></div>' +
+    var ns = screen("pad", tabTop() + h1("Nauka") + cols(head + rev +
+      '<div class="pod-slot"></div>',
       (subjCards ? '<div class="sec"><h2 class="d">Fiszki z zeszytów</h2></div><div class="car">' + subjCards + "</div>" : "") +
-      (zal ? '<div class="sec" style="margin-top:20px"><h2 class="d">Zaliczenia</h2></div><div class="card" style="padding:4px 16px">' + zal + "</div>" : ""), dir);
+      (zal ? '<div class="sec" style="margin-top:20px"><h2 class="d">Zaliczenia</h2></div><div class="card" style="padding:4px 16px">' + zal + "</div>" : ""), "wnau"), dir);
     podSection(ns, m);
   }
   function dueScreen(dir) {
@@ -1716,7 +1915,8 @@
   function duoData() {
     if (ME.duo) return Promise.resolve(ME.duo);
     return AU.ready().then(function () { var c = AU.client(); return Promise.all([c.rpc("duo_pairs"), c.rpc("duo_partner_notes", { p_limit: 200 })]).then(function (r) {
-      ME.duo = { pairs: (r[0] && r[0].data) || [], notes: (r[1] && r[1].data) || [] };
+      var ns = ((r[1] && r[1].data) || []).slice().sort(function (x, y) { var a = duoIso(x) || "", b = duoIso(y) || ""; return a === b ? (y.start_minute || 0) - (x.start_minute || 0) : a < b ? 1 : -1; });
+      ME.duo = { pairs: (r[0] && r[0].data) || [], notes: ns };
       return ME.duo;
     }); });
   }
@@ -1726,15 +1926,16 @@
       var du = rr[0], lv = rr[1];
       var ppl = '<button class="pp add press" data-act="invite"><span class="av" style="font-size:26px;font-weight:400">+</span><span>Zaproś</span></button>' +
         du.pairs.map(function (p) { return '<a class="pp press" href="/zeszyty/#duo/o/' + esc(p.partner_id) + '" data-link><span class="av">' + mono(p.name || "?", 52, !!lv[String(p.partner_id)]) + "</span><span>" + esc(String(p.name || "").split(" ")[0]) + "</span>" + (lv[String(p.partner_id)] ? '<span class="lvs">notuje</span>' : "") + "</a>"; }).join("") + savedPeople();
-      var lastDay = "";
+      var lastDay = "", lastWho = "";
       var feed = du.notes.slice(0, 30).map(function (n) {
         var day = duoIso(n), sep = "";
-        if (day && day !== lastDay) { lastDay = day; var dd = daysTo(d(day) || new Date()); sep = '<div class="day">' + (dd === 0 ? "dziś" : dd === -1 ? "wczoraj" : dayLong(day)) + "</div>"; }
-        return sep + '<a class="dpost press" href="/zeszyty/#duo/n/' + esc(n.id) + '" data-link>' + mono(n.owner_name || "?", 40) + '<span class="dpb"><span class="dpw"><b>' + esc(String(n.owner_name || "").split(" ")[0]) + "</b> " + (n.start_minute >= 0 ? hm(n.start_minute) : "") + '</span><span class="dps"><i style="background:' + PLACES[duoPlace(n)][0] + '"></i>' + esc(n.subject_name || "") + (n.lesson_type ? " · " + esc(n.lesson_type) : "") + "</span>" +
-          '<b class="dpt">' + esc(n.topic || "Notatka z zajęć") + "</b>" + (n.summary ? '<span class="dpx">' + esc(String(n.summary).slice(0, 160)) + "</span>" : "") + "</span></a>";
+        if (day && day !== lastDay) { lastDay = day; lastWho = ""; var dd = daysTo(d(day) || new Date()); sep = '<div class="day">' + (dd === 0 ? "dziś" : dd === -1 ? "wczoraj" : dayLong(day)) + "</div>"; }
+        var who = String(n.owner_id || n.owner_name || "?"), same = who === lastWho; lastWho = who;
+        return sep + '<a class="dpost press' + (same ? " same" : "") + '" href="/zeszyty/#duo/n/' + esc(n.id) + '" data-link>' + (same ? '<span class="dpg"></span>' : mono(n.owner_name || "?", 40)) + '<span class="dpb"><span class="dpw">' + (same ? "" : "<b>" + esc(String(n.owner_name || "").split(" ")[0]) + "</b> ") + (n.start_minute >= 0 ? hm(n.start_minute) : "") + '</span><span class="dps"><i style="background:' + PLACES[duoPlace(n)][0] + '"></i>' + esc(n.subject_name || "") + (n.lesson_type ? " · " + esc(n.lesson_type) : "") + "</span>" +
+          '<b class="dpt">' + esc(n.topic || "Notatka z zajęć") + "</b>" + (n.summary ? '<span class="dpx">' + esc(String(n.summary).slice(0, 600)) + "</span>" : "") + "</span></a>";
       }).join("");
-      screen("pad", tabTop() + h1("Duo") + '<div class="ppl">' + ppl + "</div>" +
-        (feed || '<div class="emptyz"><p>' + (du.pairs.length ? "Gdy ktoś z Duo zanotuje zajęcia, notatka pojawi się tutaj." : "Duo to osoba z roku, z którą wymieniasz się notatkami. Zaproś kogoś, a jej notatki będą tutaj.") + "</p></div>"), null);
+      screen("pad", tabTop() + h1("Duo") + cols('<div class="ppl">' + ppl + "</div>",
+        (feed || '<div class="emptyz"><p>' + (du.pairs.length ? "Gdy ktoś z Duo zanotuje zajęcia, notatka pojawi się tutaj." : "Duo to osoba z roku, z którą wymieniasz się notatkami. Zaproś kogoś, a jej notatki będą tutaj.") + "</p></div>"), "wduo"), null);
     }).catch(function () { lost("net"); });
   }
   // data notatki z Duo: serwer daje sekundy od 2001 (jak aplikacja), dane testowe bywają ISO
@@ -1947,9 +2148,9 @@
         '<div class="meta1"><b>' + P.notes.length + "</b> " + plural(P.notes.length, "notatka", "notatki", "notatek").replace(/^\d+ /, "") + " · <b>" + P.subs.length + "</b> " + plural(P.subs.length, "przedmiot", "przedmioty", "przedmiotów").replace(/^\d+ /, "") + "</div>" +
         '<div class="acts"><button class="pill w grow press fr" data-act="duomenu">' + I.ok.replace('class="tick"', 'class="tk"').replace(/width="22" height="22"/, 'width="18" height="18"') + "<span>W Duo</span></button>" +
         '<button class="circ press" data-act="duomenu" aria-label="Więcej">' + I.dots + "</button></div></div>" +
-        '<h2 class="d" style="margin-top:28px">Zeszyty</h2>' + (car ? '<div class="car">' + car + "</div>" : '<p class="mut" style="margin-top:8px">' + esc(first) + " nie ma jeszcze zeszytów, które widzisz.</p>") +
-        exCard + planHtml +
-        (tl ? '<h2 class="d">Semestr</h2><div class="tl">' + tl + "</div>" : "") +
+        // telefon: zeszyty, kolokwium i plan, semestr; komputer: kolokwium i plan w prawej kolumnie
+        '<div class="wc wper"><div class="a"><h2 class="d" style="margin-top:28px">Zeszyty</h2>' + (car ? '<div class="car">' + car + "</div>" : '<p class="mut" style="margin-top:8px">' + esc(first) + " nie ma jeszcze zeszytów, które widzisz.</p>") +
+        '</div><div class="b">' + exCard + planHtml + '</div><div class="c">' + (tl ? '<h2 class="d">Semestr</h2><div class="tl">' + tl + "</div>" : "") + "</div></div>" +
         (!withNotes.length && P.subs.length ? '<p class="mut" style="margin-top:14px">Notatki ' + esc(first) + " zobaczysz, gdy połączycie przedmioty w aplikacji na Macu albo iPadzie.</p>" : "") +
         '<div style="height:40px"></div>', dir);
       s._duo = { id: id, name: P.name, kind: P.pair.kind };
@@ -1965,8 +2166,11 @@
   function duoSubject(P, sid8, dir) {
     var s = P.subs.filter(function (x) { return x.id8 === sid8; })[0];
     if (!s) return lost("subject");
+    return subjectView(duoList(P, s), dir);
+  }
+  function duoList(P, s) {
     var notes = subjectNotes({ notes: s.notes.map(function (n) { return { id: n.id, topic: String(n.topic || "").trim(), type: typeKey(n.lesson_type), lesson_date: duoIso(n), content: {} }; }) });
-    return subjectView({ kind: "o", subject: s.name, author: P.name.split(" ")[0], place: s.place, notes: notes, subj: s.mine, base: "/zeszyty/#duo/o/" + P.id + "/z/" + sid8 }, dir);
+    return { kind: "o", subject: s.name, author: P.name.split(" ")[0], place: s.place, notes: notes, subj: s.mine, base: "/zeszyty/#duo/o/" + P.id + "/z/" + s.id8 };
   }
   function duoMenu() {
     var cur = current && current._duo;
@@ -1991,9 +2195,10 @@
       toast(done); replaceTo("/zeszyty/#duo", "back");
     }).catch(function () { toast(fn === "duo_remove" ? "Usunąć może osoba, która dodała Was do paczki" : "Nie udało się. Spróbuj jeszcze raz"); });
   }
-  function duoNote(id, sub, dir) {
+  function duoNote(id, sub, dir, book) {
     tabBar(null);
-    loading();
+    var open = current && current._book && $('.lec[data-n="' + short8(id) + '"]', current) ? current._list : null;
+    if (!open) loading();
     return AU.ready().then(function () { return AU.client().rpc("duo_partner_note", { p_note: id }); }).then(function (r) {
       var n = r && r.data;
       if (!n) return lost("note");
@@ -2010,8 +2215,25 @@
       var note = { topic: n.topic, lesson_date: duoIso(n), content: co, type: typeKey(n.lesson_type) };
       var dctx = { kind: "d", subject: n.subject_name || "", author: String(n.owner_name || "").split(" ")[0], place: place, note: note, base: "/zeszyty/#duo/n/" + id };
       if (sub === "fiszki") return cardsScreen(dctx, V.cardsOf(co), dir);
-      return noteView(dctx, dir);
+      if (!wide()) return noteView(dctx, dir);
+      return Promise.resolve(book || open || duoBook(id)).then(function (L) {
+        if (!L) return noteView(dctx, dir);
+        var ln = L.notes.filter(function (x) { return x._id8 === short8(id); })[0] || {};
+        dctx.note.id = id; dctx.note._id8 = short8(id); dctx.note._no = ln._no; dctx.note._of = ln._of; dctx.notes = null; dctx.place = L.place;
+        var s = bookView(L, dctx, dir); s._list = L; s._up = L.base.replace(/\/z\/[0-9a-f]{8}$/, "");
+        return s;
+      });
     }).catch(function () { lost("net"); });
+  }
+  // zeszyt osoby z Duo, w którym jest ta notatka
+  function duoBook(id) {
+    return duoData().then(function (du) {
+      var row = du.notes.filter(function (n) { return String(n.id) === String(id); })[0];
+      return row ? duoPersonData(String(row.owner_id)) : null;
+    }).then(function (P) {
+      var s = P && P.subs.filter(function (x) { return x.notes.some(function (n) { return String(n.id) === String(id); }); })[0];
+      return s ? duoList(P, s) : null;
+    }).catch(function () { return null; });
   }
 
   // ---------- szukaj, konto ----------
@@ -2026,9 +2248,23 @@
         text = String(text || ""); var f = SY.fold(text), k = f.indexOf(t);
         return k < 0 ? esc(text) : esc(text.slice(0, k)) + "<mark>" + esc(text.slice(k, k + t.length)) + "</mark>" + esc(text.slice(k + t.length));
       }
+      // przed pisaniem: ostatnie notatki i zeszyty, żeby ekran nie był pusty
+      function start() {
+        var last = [];
+        (m ? m.subjects : []).forEach(function (sb) { sb.notes.slice(0, 5).forEach(function (n) { last.push({ s: sb, n: n }); }); });
+        if (!last.length) return "";
+        last.sort(function (a, b) { return b.n.at - a.n.at; });
+        return '<div class="sgh">Ostatnie notatki</div>' + last.slice(0, 5).map(function (x) {
+          return '<a class="srow press" href="/zeszyty/#z/' + x.s.id8 + "/n/" + x.n._id8 + '" data-link>' + cover(x.s.name, x.s.place, 0.2) + '<span class="sx"><b>' + esc(x.n.topic || typeOf(x.n.type)[2]) + "</b><span>" + esc(x.s.name) + " · " + esc(dayShort(x.n.lesson_date)) + "</span></span></a>";
+        }).join("") + '<div class="sgh">Zeszyty</div><div class="schips">' + m.subjects.filter(function (sb) { return sb.notes.length; }).map(function (sb) {
+          return '<a class="press" href="/zeszyty/#z/' + sb.id8 + '" data-link><i style="background:' + PLACES[sb.place][0] + '"></i>' + esc(sb.name) + "</a>";
+        }).join("") + "</div>";
+      }
       function run() {
         var t = SY.fold(q.value).trim();
-        if (t.length < 2) { res.innerHTML = ""; return; }
+        if (t.length < 2) { res.innerHTML = start(); return; }
+        var to = pastedLink(q.value);
+        if (to) { res.innerHTML = '<a class="srow press" href="' + esc(to) + '" data-link style="margin-top:14px"><span class="sx"><b>Otwórz ten link</b><span>' + esc(q.value.trim().replace("https://", "")) + "</span></span></a>"; return; }
         var notes = [], cards = [], ppl = [];
         (m ? m.subjects : []).forEach(function (sb) {
           sb.notes.forEach(function (n) {
@@ -2052,6 +2288,7 @@
         res.innerHTML = grp("Notatki", notes, 30) + grp("Fiszki", cards, 8) + grp("Osoby", ppl, 8) || '<p class="mut" style="margin-top:18px">Nic nie znalazłem.</p>';
       }
       q.addEventListener("input", run);
+      run();
       if (!SHOT) setTimeout(function () { q.focus(); }, 300);
     });
   }
@@ -2069,10 +2306,10 @@
       var name = String(pr.name || (m && m.name) || who.name || "").trim();
       var line = [[pr.field, pr.year ? pr.year + " rok" : ""].filter(Boolean).join(", "), pr.university].filter(Boolean).join(" · ");
       var s = screen("pad", topBar({ back: true, title: "Twój profil" }) +
-        '<div class="hdr"><div class="who"><div class="av62">' + mono(name || who.email, 72) + '</div><div><h1 class="d' + (name.length > 16 ? " long" : "") + '">' + esc(name || "Twoje konto") + '</h1><div class="nick">' + esc(line || (/@privaterelay\.appleid\.com$/i.test(who.email) ? "konto Apple" : who.email)) + "</div></div></div></div>" +
+        '<div class="hdr"><div class="who"><div class="av62">' + mono(name || who.email, 72) + '</div><div><h1 class="d' + (name.length > 16 ? " long" : "") + '">' + esc(name || "Twoje konto") + '</h1><div class="nick">' + esc(line || (/@privaterelay\.appleid\.com$/i.test(who.email) ? "konto Apple" : who.email)) + '</div></div></div><div class="acts wonly"><button class="pill w press" data-act="meedit">Edytuj profil</button></div></div>' +
         '<button class="card mbio press" data-act="meedit"><span class="fl">Opis</span><span>' + (pr.bio ? esc(pr.bio) : '<span class="mut">Kierunek, rok, czego się uczysz</span>') + "</span></button>" +
         (code ? '<button class="pill m full press" data-act="meshare" style="margin-top:16px">Udostępnij profil</button>' : "") +
-        '<button class="pill w full press" data-act="meedit" style="margin-top:10px">Edytuj profil</button>' +
+        '<button class="pill w full press tonly" data-act="meedit" style="margin-top:10px">Edytuj profil</button>' +
         (pv ? whoSees(pv, code, m) : "") +
         '<h2 class="d" style="margin-top:30px">Konto</h2><div class="card" style="padding:4px 16px;margin-top:12px"><a class="zrow press" href="/konto/"><span style="flex:1"><b>Konto i urządzenia</b><div class="mut small">' + esc(/@privaterelay\.appleid\.com$/i.test(who.email) ? "Apple · ukryty e-mail" : who.email) + "</div></span>" + I.chev + '</a><a class="zrow press" href="/" data-link><span style="flex:1"><b>O EduNote</b></span>' + I.chev + "</a></div>" +
         '<button class="pill w full press" data-act="signout" style="margin-top:22px">Wyloguj się</button><div style="height:30px"></div>', dir);
@@ -2134,17 +2371,29 @@
       e.preventDefault();
       var href = ln.getAttribute("href");
       if (href === location.pathname + location.hash) return;
+      if (sameBook(href)) { replaceTo(href, "pane"); return; }
       nav(href, ln.dataset.dir || "push", ln.hasAttribute("data-vt")); return;
     }
     if (!a) return;
     var act = a.dataset.act, cur = current && current._profile;
     if (act === "install") installSheet();
+    // strona startowa: zadanie do spróbowania
+    if (act === "sttask") {
+      var tk = a.closest(".st-task"), good = a.dataset.v === "1", an = $(".st-ans", tk);
+      a.classList.add(good ? "ok" : "no");
+      an.hidden = false;
+      $("b", an).textContent = good ? "Dobrze" : "Jeszcze nie";
+      $("span", an).textContent = good ? "1 : (1 − 0,75) = 4, a 4 · 20 = 80 mld zł" : "Policz najpierw mnożnik: 1 : (1 − 0,75)";
+      if (good) tk.querySelectorAll(".st-opts button").forEach(function (b) { b.disabled = true; });
+    }
     else if ((act === "apple" || act === "googlewait") && PREVIEW) toast("Apple i Google działają na edunote.pl. Tutaj zaloguj się kodem z e-maila.");
     else if (act === "apple") {
       AU.signInApple(location.origin + "/zaloguj/").then(function (s) { if (s) signedInDone(s); }).catch(function (er) { var el = $("#lerr"); if (el && er && er.message) el.textContent = er.message; });
     }
     else if (act === "googlewait") toast("Chwila, wczytuję logowanie Google");
     else if (act === "invite") inviteSheet();
+    else if (act === "ytsheet") ytSheet();
+    else if (act === "ytadd") ytAdd();
     else if (act === "duomenu") duoMenu();
     else if (act === "meedit") meEdit();
     else if (act === "mesave") meSave();
@@ -2190,11 +2439,22 @@
         toast(standalone() ? "Zapisane w Zeszytach" : "Zapisane. Dodaj EduNote do ekranu, żeby mieć je pod ręką");
       }
       $$(".bm").forEach(function (b) { b.outerHTML = bmIcon(libHas(kind, r.code)); });
-      bump();
+      bump(); libSync();
     }
   });
   function bump() { $$(".bm").forEach(function (b) { if (b.animate) b.animate([{ transform: "scale(1)" }, { transform: "scale(1.35)" }, { transform: "scale(1)" }], { duration: 320, easing: "ease-out" }); }); }
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") { if ($("#sh").classList.contains("on")) sheet(null); else goBack(); } });
+
+  // klawiatura na komputerze: spacja odsłania fiszkę, 1-3 to ocena; w pytaniach 1-4 albo A-D wybiera, Enter idzie dalej
+  document.addEventListener("keydown", function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.repeat || $("#sh").classList.contains("on")) return;
+    var f = document.activeElement, k = e.key.toLowerCase(), go = k === " " || k === "enter", b = null;
+    if (f && (/^(input|textarea|select)$/i.test(f.tagName) || (go && /^(a|button)$/i.test(f.tagName) && !f.closest("#qo, #qc, #rate")))) return;
+    var qc = $("#qc"), n = k.length === 1 ? "1234".indexOf(k) : -1;
+    if (qc && $("#rate")) b = !qc.classList.contains("open") ? (go ? $("#fshow") : null) : n >= 0 ? $$("#rate button")[n] : null;
+    else if ($("#qo")) { if (n < 0 && k.length === 1) n = "abcd".indexOf(k); b = n >= 0 ? $$("#qo .opt")[n] : go && $("#qnext") && $("#qnext").style.display !== "none" ? $("#qnext") : null; }
+    if (b) { e.preventDefault(); b.click(); }
+  });
 
   // ---------- wspólne dla podcasty.js ----------
   window.EDU = { esc: esc, screen: screen, tabTop: tabTop, tabBar: tabBar, h1: h1, subjectNotes: subjectNotes, ME: ME, PLACES: PLACES, d: d,

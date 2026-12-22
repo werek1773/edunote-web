@@ -1,62 +1,80 @@
-<!-- Strona startowa edunote.pl (21.12.2026, prośba Marcina: strona, która tłumaczy produkt i zaprasza do pobrania na
-     iPada i Maca). Statyczny HTML, żeby Google czytał ją bez JavaScriptu; scripts/strona-aplikacja.py wkleja go do
-     web/index.html, a app.js zostawia go jak jest (homeScreen) i tylko podpina przyciski. Zrzuty w web/img/start/. -->
+<!-- Strona startowa edunote.pl. Statyczny HTML, żeby Google czytał ją bez JavaScriptu; scripts/strona-aplikacja.py wkleja
+     go do web/index.html, a app.js zostawia go jak jest (homeScreen) i tylko podpina przyciski. Od 22.12.2026 zamiast
+     pomniejszonych zrzutów z iPada są czytelne kawałki notatki, zadania, arkusza i odcinka, na rysunkach miejsc. -->
 <section class="scr pad land start">
 <div class="st-top"><a href="/" class="st-logo"><img src="/app/m/logo.svg" alt="EduNote" width="112" height="30"></a>
 <nav class="st-nav"><a href="#jak">Jak to działa</a><a href="#nauka">Nauka</a><a href="#podcasty">Podcasty</a><a class="pill w sm press" href="/zeszyty/" data-link>Moje zeszyty</a></nav></div>
 
 <header class="st-hero">
-<div class="st-copy">
-<div class="cap">Aplikacja dla studentów · iPad i Mac</div>
 <h1 class="d">Ty słuchasz.<br>EduNote notuje.</h1>
-<p class="lead">Włączasz EduNote na zajęciach, a kiedy się kończą, masz gotową notatkę: streszczenie, pojęcia, wzory i rysunki z tablicy. Z niej fiszki, zadania i krótkie podcasty do nauki przed kolokwium.</p>
-<div class="st-cta"><a class="pill k press st-store" href="https://apps.apple.com/app/id6824044215" rel="noopener"><svg width="17" height="20" viewBox="0 0 17 20" fill="currentColor" aria-hidden="true"><path d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.2-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.8-1.1-2.8-4.1zM11.6 3c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3-1.5z"/></svg><span>Pobierz na iPada i Maca</span></a>
+<p class="lead">Kiedy kończą się zajęcia, masz gotową notatkę. Z niej fiszki, zadania i podcast do nauki przed kolokwium.</p>
+<div class="st-cta"><a class="pill k press st-store" href="https://apps.apple.com/app/id6824044215" rel="noopener"><svg width="17" height="20" viewBox="0 0 17 20" fill="currentColor" aria-hidden="true"><path d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.2-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.8-1.1-2.8-4.1zM11.6 3c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3-1.5z"/></svg><span>Pobierz na iPada i Maca</span></a>
 <a class="pill w press" href="/n/#przyklad" data-link>Zobacz przykładową notatkę</a></div>
-<p class="st-small">Za darmo w App Store. Dźwięk znika po kilku minutach, zostaje notatka.</p>
-</div>
-<figure class="st-shot st-hero-shot"><img src="/img/start/ipad-03-notatka.webp" width="1400" height="1050" alt="Notatka z wykładu w EduNote na iPadzie: streszczenie, pojęcia i schemat efektu mnożnikowego"></figure>
+<div class="st-scene"><div class="st-art" style="background-image:url(/app/m/athens-kolor.webp)"></div>
+<article class="st-page" aria-label="Przykładowa notatka z wykładu">
+<div class="st-when">Wykład 4 · poniedziałek</div>
+<h2 class="d">Mnożnik inwestycyjny w modelu Keynesa</h2>
+<div class="st-sum"><b>W skrócie</b>Mnożnik mówi, o ile wzrośnie PKB, gdy inwestycje urosną o złotówkę. Im większą część dodatkowego dochodu ludzie wydają, tym mocniejszy efekt.</div>
+<h3 class="d">Skąd bierze się efekt mnożnikowy</h3>
+<ol class="st-flow"><li><span><b>Nowe inwestycje</b>wydatki jednej firmy</span><em>10 mld zł</em></li><li><span><b>Dochód kolejnych osób</b>część wydają dalej, część oszczędzają</span><em>8 mld zł</em></li><li><span><b>Suma wszystkich rund</b>przy skłonności do konsumpcji 0,8</span><em>50 mld zł</em></li></ol>
+</article></div>
 </header>
 
 <section class="st-steps" id="jak">
 <h2 class="d">Jak to działa</h2>
 <ol>
-<li><b>Notuj zajęcia</b><span>Na Macu albo iPadzie stukasz „Notuj zajęcia”. EduNote słucha i od razu robi notatki. Na iPadzie możesz przy tym pisać Pencilem po swojemu.</span></li>
-<li><b>Notatka czeka po zajęciach</b><span>Najważniejsze na górze, potem pojęcia, schematy i wzory, w zeszycie przedmiotu z Twojego planu.</span></li>
-<li><b>Uczysz się do kolokwium</b><span>Fiszki, zadania z Twoich ćwiczeń, próbne kolokwium i podcast do posłuchania w drodze.</span></li>
+<li><b>Notuj zajęcia</b><span>Na Macu albo iPadzie stukasz „Notuj zajęcia” i słuchasz. Dźwięk znika po kilku minutach, zostaje notatka.</span></li>
+<li><b>Notatka czeka w zeszycie</b><span>Najważniejsze na górze, potem pojęcia, schematy i wzory. Przedmioty bierze z Twojego planu.</span></li>
+<li><b>Uczysz się do kolokwium</b><span>Z fiszek, zadań i próbnego kolokwium. W drodze z podcastu.</span></li>
 </ol>
 </section>
 
 <section class="st-row" id="nauka">
-<figure class="st-shot"><img src="/img/start/ipad-04-nauka.webp" loading="lazy" width="1200" height="900" alt="Zadanie z zajęć w EduNote: to samo zadanie na nowych liczbach"></figure>
-<div><div class="cap">Nauka</div><h2 class="d">Zadania z Twoich zajęć</h2><p>EduNote bierze zadanie z ćwiczeń i daje Ci je na nowych liczbach, aż rozwiązujesz je bez pomyłki. Fiszki z każdej notatki wracają wtedy, kiedy zaczynasz je zapominać.</p></div>
+<div class="st-panel" style="--t:#F5E6BD"><div class="st-art" style="background-image:url(/app/m/giza-kolor.webp)"></div>
+<div class="st-card st-task" data-st="task"><div class="st-when">Zadanie z ćwiczeń, nowe liczby</div>
+<p>Krańcowa skłonność do konsumpcji wynosi 0,75. Inwestycje rosną o 20 mld zł. O ile wzrośnie PKB?</p>
+<div class="st-opts"><button class="press" type="button" data-act="sttask" data-v="0">15 mld zł</button><button class="press" type="button" data-act="sttask" data-v="1">80 mld zł</button><button class="press" type="button" data-act="sttask" data-v="0">100 mld zł</button></div>
+<div class="st-ans" aria-live="polite" hidden><b></b><span>1 : (1 − 0,75) = 4, a 4 · 20 = 80 mld zł</span></div></div></div>
+<div><h2 class="d">Zadania z Twoich zajęć</h2><p>EduNote bierze zadanie z ćwiczeń i daje Ci je na nowych liczbach, aż rozwiązujesz je bez pomyłki. Fiszki wracają wtedy, kiedy zaczynasz je zapominać.</p></div>
 </section>
 
 <section class="st-row st-rev">
-<figure class="st-shot"><img src="/img/start/ipad-06-probne-kolokwium.webp" loading="lazy" width="1200" height="900" alt="Próbne kolokwium w EduNote ułożone z tematów zajęć"></figure>
-<div><div class="cap">Przed kolokwium</div><h2 class="d">Próbne kolokwium</h2><p>Arkusz jak na prawdziwym kolokwium, ułożony z tematów, które mieliście na zajęciach. Po sprawdzeniu wiesz, co powtórzyć.</p></div>
+<div class="st-panel" style="--t:#F6E2E1"><div class="st-art" style="background-image:url(/app/m/kioto.webp)"></div>
+<div class="st-card st-sheet"><div class="st-shead"><b class="d">Próbne kolokwium</b><span>45 min · 20 pkt</span></div>
+<p><b>1.</b> Podaj definicję mnożnika inwestycyjnego. <i>3 pkt</i></p><div class="st-lines"><u></u><u></u></div>
+<p><b>2.</b> Oblicz zmianę PKB, gdy inwestycje rosną o 15 mld zł, a skłonność do konsumpcji wynosi 0,6. <i>5 pkt</i></p><div class="st-lines"><u></u><u></u><u></u></div></div></div>
+<div><h2 class="d">Próbne kolokwium</h2><p>Arkusz ułożony z tematów, które były na zajęciach. Po sprawdzeniu wiesz, co powtórzyć.</p></div>
 </section>
 
 <section class="st-row" id="podcasty">
-<figure class="st-shot"><img src="/img/start/ipad-podcast.webp" loading="lazy" width="1200" height="834" alt="Podcast w EduNote: odtwarzacz i tekst rozmowy"></figure>
-<div><div class="cap">Podcasty</div><h2 class="d">Twoje notatki jako rozmowa</h2><p>Kilka minut o temacie z zajęć: Weronika tłumaczy na przykładach, Wiktor dopytuje o to, o co zapytałby każdy z nas. Słuchasz w autobusie, a tekst przewija się razem z głosem.</p></div>
+<div class="st-panel" style="--t:#E4DFEB"><div class="st-art" style="background-image:url(/app/m/london-kolor.webp)"></div>
+<div class="st-card st-pod"><div class="st-play"><span class="st-pb"><svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><path d="M2 1.6v14.8L14.4 9z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></span><span><b>Mnożnik na przykładzie pizzerii</b>Makroekonomia · 9 min</span></div>
+<div class="st-bar"><i></i></div>
+<p class="st-l"><b>Wiktor</b>Czyli jedna inwestycja działa kilka razy?</p>
+<p class="st-r"><b>Weronika</b>Tak. Firma płaci Tobie, Ty idziesz na pizzę, a pizzeria płaci kelnerowi.</p></div></div>
+<div><h2 class="d">Twoje notatki jako rozmowa</h2><p>Weronika tłumaczy na przykładach, Wiktor dopytuje. Kilka minut na jeden temat, a tekst przewija się razem z głosem.</p></div>
 </section>
 
 <section class="st-row st-rev">
-<figure class="st-shot"><img src="/img/start/ipad-07-duo.webp" loading="lazy" width="1200" height="900" alt="Duo w EduNote: notatki i kolokwia znajomego z roku"></figure>
-<div><div class="cap">Duo</div><h2 class="d">Razem z kimś z roku</h2><p>Łączysz się ze znajomym i widzicie nawzajem notatki z tych samych zajęć. Gdy kogoś nie było na wykładzie, nadrobi go z Twojego zeszytu.</p></div>
+<div class="st-panel" style="--t:#F6E5D6"><div class="st-art" style="background-image:url(/app/m/rome-kolor.webp)"></div>
+<div class="st-card st-duo"><div class="st-who"><span class="st-av" style="background:#2F5B86">Z</span><span><b>Zuza ma notatkę z wtorku</b>Statystyka, wykład 6</span></div>
+<h3 class="d">Rozkład normalny</h3><p>Wynik oddalony od średniej o więcej niż dwa odchylenia zdarza się mniej więcej raz na dwadzieścia razy.</p>
+<svg viewBox="0 0 320 92" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M62 82C104 78 118 14 160 14s56 64 98 68z" fill="#F3E6C4"/><path d="M10 84H310" stroke="#2A2A22" stroke-width="3"/><path d="M16 82C96 82 112 14 160 14s64 68 144 68" stroke="#2A2A22" stroke-width="3.4"/><path d="M160 14V84" stroke="#B04A24" stroke-width="3" stroke-dasharray="1 8"/></svg></div></div>
+<div><h2 class="d">Razem z kimś z roku</h2><p>W Duo widzicie nawzajem notatki ze wspólnych zajęć. Nie było Cię na wykładzie? Przeczytasz notatkę znajomego.</p></div>
 </section>
 
 <section class="st-phone">
-<h2 class="d">Na telefonie uczysz się w przeglądarce</h2>
-<p>Zeszyty, fiszki, zadania i podcasty działają tutaj, na edunote.pl, bez instalowania. Dodaj stronę do ekranu początkowego, a otworzy się jak aplikacja.</p>
-<div class="st-cta"><button class="pill m press" data-act="install">Dodaj EduNote do ekranu</button><a class="pill w press" href="/zeszyty/" data-link>Otwórz moje zeszyty</a></div>
+<div><h2 class="d">Na telefonie uczysz się w przeglądarce</h2>
+<p>Zeszyty, fiszki i podcasty działają na edunote.pl. Dodaj stronę do ekranu początkowego, a otworzy się jak aplikacja.</p>
+<div class="st-cta"><button class="pill m press st-inst" data-act="install">Dodaj EduNote do ekranu</button><a class="pill w press" href="/zeszyty/" data-link>Otwórz moje zeszyty</a></div></div>
+<figure class="st-qr"><img src="/app/m/qr.svg" width="148" height="148" alt="Kod QR do edunote.pl"><figcaption>Zeskanuj telefonem</figcaption></figure>
 </section>
 
 <section class="st-end">
-<h2 class="d">Notuj zajęcia na iPadzie albo Macu</h2>
-<p>Jedna aplikacja na oba urządzenia, za darmo w App Store.</p>
-<a class="pill k press st-store" href="https://apps.apple.com/app/id6824044215" rel="noopener"><svg width="17" height="20" viewBox="0 0 17 20" fill="currentColor" aria-hidden="true"><path d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.2-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.8-1.1-2.8-4.1zM11.6 3c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3-1.5z"/></svg><span>Pobierz z App Store</span></a>
+<h2 class="d">Zacznij od najbliższych zajęć</h2>
+<p>Jedna aplikacja na iPada i Maca, za darmo.</p>
+<a class="pill k press st-store" href="https://apps.apple.com/app/id6824044215" rel="noopener"><svg width="17" height="20" viewBox="0 0 17 20" fill="currentColor" aria-hidden="true"><path d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.2-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.8-1.1-2.8-4.1zM11.6 3c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3-1.5z"/></svg><span>Pobierz z App Store</span></a>
 </section>
 
-<footer class="legal"><a href="/prywatnosc/">Polityka prywatności</a><a href="/regulamin/">Regulamin</a><a href="/skad-to-wiemy/">Skąd wiemy, że tak można</a><span>EduNote · edunote.pl</span></footer>
+<footer class="legal"><a href="/prywatnosc/">Polityka prywatności</a><a href="/regulamin/">Regulamin</a><a href="/zglos/">Zgłoś treść</a><a href="/skad-to-wiemy/">Skąd to wiemy?</a><span>EduNote · edunote.pl</span></footer>
 </section>
