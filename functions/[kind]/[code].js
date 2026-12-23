@@ -1,6 +1,7 @@
 // Cloudflare Pages Function: krótkie linki z podglądem na czacie, edunote.pl/n/KOD (notatka), /p/KOD (przedmiot),
 // /s/KOD (powtórka do słuchania). Oddaje zwykłą stronę n/, p/ albo s/ (ta sama co pod …/n/#KOD), tylko z tytułem
 // i opisem tej jednej notatki w og:title / og:description, np. „Notatki: Statystyka, czwartek 13.11”.
+// Przedmiot ma też obrazek swojego miasta z hasłem (app/m/czat-*.jpg, robi je scripts/strona-pola.py).
 // Nagłówek bierze z get_share_preview (bez licznika wyświetleń i bez podpisu autora). Gdy Supabase milczy,
 // strona wychodzi z ogólnym podglądem, a notatka i tak się otworzy, bo resztę robi skrypt strony.
 // Źródło: web-functions/ w repo aplikacji; scripts/publish-web.sh kopiuje je do functions/ w repo edunote-web.
@@ -22,6 +23,16 @@ function short(text, max) {
   return text.length > max ? text.slice(0, max - 1).trimEnd() + "…" : text;
 }
 
+// Miasto przedmiotu: z linku (od 1.2.1), a w starszych z nazwy, tym samym skrótem co placeFor w web/app/app.js
+const CITIES = ["paris", "gct", "giza", "wawel", "rome", "athens", "london", "gdansk", "warszawa", "wenecja", "kioto"];
+export function cityOf(info) {
+  if (CITIES.includes(info && info.place)) return info.place;
+  const s = String((info && info.subject) || "").toLowerCase();
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return CITIES[(h >>> 0) % CITIES.length];
+}
+
 /** Tytuł i opis podglądu; null = ogólny podgląd ze strony */
 export function describe(kind, info) {
   if (!info || !info.subject) return null;
@@ -30,20 +41,23 @@ export function describe(kind, info) {
     const when = day(info.lesson_date);
     return {
       title: "Notatki: " + subject + (when ? ", " + when : ""),
-      text: (info.topic ? short(info.topic, 90) + ". " : "") + "Notatka z zajęć od kogoś z roku: streszczenie, fiszki i quiz. W przeglądarce, bez logowania.",
+      text: (info.topic ? short(info.topic, 90) + ". " : "") + "Notatka z zajęć od kogoś z roku: streszczenie, fiszki i pytania. Otwiera się w przeglądarce.",
     };
   }
   if (kind === "p") {
+    // liczba zajęć i ostatni temat są od migracji 20261223020000; bez niej sam przedmiot
+    const n = info.notes || 0;
     return {
-      title: "Notatki z przedmiotu: " + subject,
-      text: "Wszystkie notatki z zajęć od kogoś z roku, fiszki i quiz z całości. W przeglądarce, bez logowania.",
+      title: subject + (n > 1 ? ": notatki z " + n + " zajęć" : ": notatki z zajęć"),
+      text: (info.topic ? "Ostatnio: " + short(info.topic, 80) + ". " : "") + "Streszczenia, fiszki i pytania. Otwiera się w przeglądarce.",
+      image: "/app/m/czat-" + cityOf(info) + ".jpg",
     };
   }
   const exam = info.exam_date ? day(info.exam_date) : "";
   return {
     title: "Powtórka do słuchania: " + subject,
     text: (info.exam_title ? short(info.exam_title, 60) + (exam ? ", " + exam : "") + ". " : "")
-      + "Krótkie odcinki z całego zakresu i fiszki od kogoś z roku. W przeglądarce, bez logowania.",
+      + "Krótkie odcinki z całego zakresu i fiszki od kogoś z roku. Otwiera się w przeglądarce.",
   };
 }
 
@@ -76,7 +90,7 @@ export async function onRequest(ctx) {
   const site = url.origin;
   const canonical = site + "/" + kind + "/" + code;
   let out = new HTMLRewriter()
-    .on('meta[property="og:image"]', { element(e) { e.setAttribute("content", site + "/og-kos.jpg"); } })
+    .on('meta[property="og:image"]', { element(e) { e.setAttribute("content", site + ((d && d.image) || "/og-kos.jpg")); } })
     .on("head", { element(e) { e.append('<meta property="og:url" content="' + canonical + '">', { html: true }); } });
   if (d) {
     out = out

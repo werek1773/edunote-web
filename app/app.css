@@ -1916,3 +1916,62 @@ body.has-mini .npill{bottom:calc(84px + env(safe-area-inset-bottom))}
   .hdr~.car{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 22px}.hdr~.car .cv{width:100%}
 }
 @media (min-width:1024px){.gs:not(.g2) .gsl{background-size:auto 285px}}
+
+/* ---------- zeszyt z linku (droga z czatu roku, 23.12.2026): pole miasta jak w aplikacji, potem notatka, na dole „Dołącz” ---------- */
+/* jedyny główny przycisk ekranu: lico i gruby brzeg, jak CityKeyStyle w aplikacji */
+.jkey{display:inline-flex;align-items:center;justify-content:center;height:52px;padding:0 28px;margin-bottom:6px;border-radius:21px;background:var(--tusz,var(--ink));color:#fff;font:700 18px/1 Archivo,sans-serif;font-stretch:112%;box-shadow:0 6px 0 rgba(0,0,0,.42),0 6px 0 var(--tusz,var(--ink));transition:transform .09s,box-shadow .09s;white-space:nowrap}
+.jkey:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.42),0 2px 0 var(--tusz,var(--ink))}
+.jkey.pap{background:var(--paper);color:var(--tusz);box-shadow:0 6px 0 var(--tusz)}
+.jkey.pap:active{box-shadow:0 2px 0 var(--tusz)}
+.jkey.full{width:100%}
+.jkey:focus-visible{outline:2px solid var(--sky);outline-offset:3px}
+.jf{position:relative;margin:0 -20px;padding:0 20px calc(46.5% + 8px);background:var(--pole) var(--img) 50% 100%/100% auto no-repeat;color:var(--tusz)}
+.scr.shr{padding-top:0}
+.scr.shr>.jf{padding-top:env(safe-area-inset-top)}
+.jtop{display:flex;align-items:center;justify-content:space-between;gap:14px;height:60px}
+.jtop>img{height:30px;margin-left:-4px}
+.jside{display:flex;align-items:center;justify-content:space-between}
+.jwho{font-size:14px}.jwho b{font-weight:700}
+.jf h1{font-size:clamp(27px,8.6vw,38px);letter-spacing:-.02em;overflow-wrap:break-word;margin-top:6px}
+.jnow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;margin-top:14px;color:inherit}
+.jno{font-size:104px;line-height:.8;letter-spacing:-.05em;color:#fff}
+.jnow b{overflow-wrap:break-word;hyphens:auto;display:block;font-size:19px;line-height:1.15;margin-top:4px}
+.jcap{font-size:13px;font-weight:600}
+.jt{margin-top:22px}
+.jsum{font-size:18px;line-height:1.45}
+.jt .nb{margin-top:20px}.jt .nb .key-brief{margin:0;padding:0;background:none;border:0;box-shadow:none}
+.jread{margin-top:18px}
+.jbar{position:sticky;bottom:0;z-index:12;margin:18px -20px calc(-120px - env(safe-area-inset-bottom));padding:26px 20px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(rgba(247,245,238,0),var(--bg) 26px);pointer-events:none}
+.jbar .jkey{pointer-events:auto;margin-bottom:6px}
+.jslo{margin:38px -20px 0;padding:34px 20px calc(46.5% + 10px);background:var(--pole) var(--img) 50% 100%/100% auto no-repeat;color:var(--tusz)}
+.jslo h2.d{font-size:30px;margin:0}
+.jslo p{font-size:17px;margin:10px 0 18px}
+.jslo .jln{font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.sh:has(.jok){padding-top:0}.sh:has(.jok) .grab{position:absolute;left:0;right:0;top:10px;margin:0 auto;z-index:1}
+.jok{height:168px;margin:0 -22px 20px;background:var(--pole) var(--img) 50% 100%/100% auto no-repeat}
+.newsb{margin-left:8px;color:var(--mossd);font-weight:700}
+/* logowanie z linku: to samo pole miasta */
+.scr.lgs.jlg,.jlg .lg{background:var(--pole)}
+.jlg .lgh,.jlg .lgp{color:var(--tusz)}
+.jlg .lgmark:before{display:none}
+.jlg .lcard{border-color:var(--tusz);box-shadow:none}
+.jlg .lart{background:var(--img) 50% 100%/100% auto no-repeat;opacity:1;filter:none;margin-top:0;min-height:0;aspect-ratio:1600/660;flex:none}
+.jlg .lg{display:flex;flex-direction:column;justify-content:space-between;min-height:100vh;min-height:100dvh}
+@media (min-width:760px){
+  .scr.shr{padding-top:0!important}
+  .scr.book .jbar{display:none}
+  .sh .jok{margin:0 -26px 20px;height:190px}
+  .bl>.jf{margin:-10px -22px 0 -38px;padding:26px 22px calc(46.5% + 8px) 38px;border-radius:10px 0 0 0}
+  .bl>.jf h1{font-size:clamp(25px,2.5vw,36px);margin:8px 0 6px}
+  .bl>.jf .jkey{margin-top:18px;display:flex;width:100%}
+  .bl>.jf .jcap{display:block}
+}
+@media (min-width:760px) and (max-width:1023px){.bl>.jf{margin:-10px -16px 0 -32px;padding-left:32px;padding-right:16px}}
+/* długie słowo w nazwie przedmiotu zmniejsza tytuł, zamiast się łamać (--w liczy fieldTitle w app.js) */
+@supports (width:1cqw){
+  .jf{container-type:inline-size}
+  .jnow>span:last-child{container-type:inline-size}
+  .jnow b{font-size:clamp(14px,calc(100cqw / var(--w,1)),19px)}
+  .jf h1{font-size:min(clamp(27px,8.6vw,38px),calc(100cqw / var(--w,1)))}
+  @media (min-width:760px){.bl>.jf h1{font-size:min(clamp(25px,2.5vw,36px),calc(100cqw / var(--w,1)))}}
+}
