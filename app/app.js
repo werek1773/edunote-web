@@ -118,10 +118,21 @@
     return PLACE_IDS[start];
   }
   function longest(t) { return String(t || "").split(/[\s-]+/).reduce(function (m, w) { return Math.max(m, w.length); }, 1); }
-  function cover(subject, place, s, extra) {
-    var P = PLACES[place], w = longest(subject), fs = w > 11 ? Math.min(19, 198 / (w * 0.87)).toFixed(1) : 0;
-    return '<div class="cv" style="' + (fs ? "--tf:" + fs + "px;" : "") + "--s:" + s + ";--k:" + P[0] + ";--img:url(/app/m/" + place + '.webp)"><div class="sp"></div><div class="art"></div><div class="t d">' + esc(subject) + '<span class="sig">' + P[1] + "</span></div>" + (extra || "") + "</div>";
+  // Okładka zeszytu jak na iPadzie (PadCityCover): pole w kolorze miasta, grzbiet tuszem, wielka liczba notatek i zabytek.
+  // Wymiary w środku liczą się od szerokości okładki (app.css, --u); wielkość nazwy od najdłuższego słowa.
+  function coverLines(t, fs) {
+    var room = 198 / (fs * 0.74), n = 1, x = 0;
+    String(t || "").split(/\s+/).forEach(function (w) { if (x && x + 1 + w.length > room) { n++; x = w.length; } else x += (x ? 1 : 0) + w.length; });
+    return n;
   }
+  function cover(subject, place, s, notes) {
+    var w = longest(subject), fs = Math.min(20, 198 / (w * 0.8)), tall = coverLines(subject, fs) > 2, small = notes > 99 || tall;
+    if (tall) fs = Math.min(fs, 18);
+    return '<div class="cv" style="--s:' + s + ";--tf:" + fs.toFixed(1) + ";" + fieldVars(place) + '"><div class="art' + ({ wawel: " z9", gct: " z8", london: " z8" }[place] || "") + (tall ? " lo" : "") + '"></div><div class="sp"></div><div class="t d">' + bezSierotek(esc(subject)) +
+      (notes ? '<span class="no' + (small ? " sm" : "") + '">' + notes + '</span><span class="nw">' + plural(notes, "notatka", "notatki", "notatek").replace(/^\d+ /, "") + "</span>" : "") + "</div></div>";
+  }
+  // „i”, „w”, „z” nie zostają same na końcu linii
+  function bezSierotek(t) { return t.replace(/(^|\s)([aiouwzAIOUWZ])\s+/g, "$1$2&nbsp;"); }
 
   // ---------- dane (Supabase, tylko odczyt) ----------
   // Każde otwarcie podbija u autora licznik wyświetleń, więc w jednej karcie czytamy dany link raz (sessionStorage).
@@ -233,6 +244,8 @@
       if (["zaloguj", "szukaj", "ja", "fiszki"].indexOf(z[0]) >= 0) return { page: z[0] };
       return { page: "tab", tab: ["dzis", "nauka", "duo", "podcasty"].indexOf(z[0]) >= 0 ? z[0] : "zeszyty" };
     }
+    // „/” dla zalogowanego to od razu Zeszyty; wizytówka ma dla niego własny adres /#o-edunote (i swoje rozdziały)
+    if (/^(o-edunote|jak|nauka|podcasty)$/.test(hash)) return { page: "home" };
     return standalone() || signedIn() ? { page: "tab", tab: "zeszyty" } : { page: "home" };
   }
   var depth = (history.state && history.state.d) || 0;
@@ -248,6 +261,8 @@
   }
   window.addEventListener("popstate", function (e) {
     depth = (e.state && e.state.d) || 0;
+    // rozdziały wizytówki („#jak”): przeglądarka sama do nich przewija, bez rysowania strony od nowa
+    if (parse(location).page === "home" && current && current.classList.contains("start")) return;
     render("back", e.state && e.state.y);
   });
   // pozycja przewinięcia zapisana w historii: wstecz wraca w to samo miejsce listy
@@ -299,10 +314,17 @@
     if (!barEl) { barEl = document.createElement("header"); barEl.className = "wbar"; document.body.insertBefore(barEl, APP); }
     var on = wide() && !/\b(lgs|land)\b/.test(cls || ""), who = AU && AU.peek();
     document.body.classList.toggle("has-wbar", on);
+    document.body.classList.toggle("over", /\bdzb\b/.test(cls || "")); overBar();
     barEl.innerHTML = !on ? "" : '<a class="wlogo press" href="' + (who ? "/zeszyty/" : "/") + '" data-link data-dir="tab" aria-label="EduNote"><img src="/app/m/logo-kos.svg" alt="EduNote"></a><span class="wr">' +
       (who ? '<a class="circ press' + (parse(location).page === "szukaj" ? " on" : "") + '" href="/zeszyty/#szukaj" data-link data-dir="tab" aria-label="Szukaj">' + SEARCH + '</a><a class="circ press" href="/zeszyty/#ja" data-link data-dir="tab" aria-label="Twoje konto">' + mono(ME.m && ME.m.name || who.name || who.email || "?", 26) + "</a>"
         : '<a class="wlink press" href="/" data-link>O EduNote</a><a class="pill w press" href="/zeszyty/#zaloguj" data-link data-dir="up">Zaloguj się</a>') + "</span>";
   }
+  // Dziś: pasy wchodzą kolorem pod pasek u góry, a pasek dostaje tło dopiero za nimi
+  function overBar() {
+    var b = document.body.classList.contains("over") && $(".dbs");
+    document.body.classList.toggle("past", !!b && window.scrollY > b.offsetHeight - 76);
+  }
+  window.addEventListener("scroll", overBar, { passive: true });
   // dwie kolumny na szerokim ekranie, na telefonie zwykły układ jedno pod drugim
   function cols(a, b, cls) { return '<div class="wc ' + (cls || "") + '"><div>' + a + "</div><div>" + b + "</div></div>"; }
 
@@ -424,9 +446,9 @@
       var subject = it.subject || it.nickname || "Zeszyt";
       var place = it.place || placeFor(subject, taken);
       var href = it.kind === "u" ? "/u/#" + it.code : "/" + it.kind + "/" + it.code;
-      var sub = it.kind === "u" ? "profil · " + esc(subject) : it.kind === "n" ? esc(it.topic || "notatka") : (it.author ? "od: " + esc(it.author) : "") + (it.lessons ? " · " + plural(it.lessons, "notatka", "notatki", "notatek") : "");
+      var sub = it.kind === "u" ? "profil · " + esc(subject) : it.kind === "n" ? esc(it.topic || "notatka") : (it.author ? "od: " + esc(it.author) : "");
       var gone = it.expires_at && new Date(it.expires_at) < new Date();
-      return '<a class="covbtn press" href="' + href + '" data-link>' + (it.kind === "u" ? '<div class="cv" style="--s:.66;--k:#6A3357;display:grid;place-items:center">' + mono(subject, 92) + "</div>" : cover(subject, place, 0.66)) +
+      return '<a class="covbtn press" href="' + href + '" data-link>' + (it.kind === "u" ? '<div class="cv" style="--s:.66;--k:#6A3357;display:grid;place-items:center">' + mono(subject, 92) + "</div>" : cover(subject, place, 0.66, it.kind === "p" ? it.lessons : 0)) +
         '<div class="covcap">' + sub + (gone ? " · link wygasł" : "") + "</div></a>";
     }).join("");
     var paste = '<form class="lpaste" id="lpaste"><input id="lplink" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Wklej link" aria-label="Link do notatek"><button class="pill w press" type="submit">Otwórz</button></form>';
@@ -457,12 +479,12 @@
       var notes = subjects.reduce(function (a, s) { return a + (s.notes || 0); }, 0);
       subjects.forEach(function (s) { s._place = placeFor(s.subject, taken); remember("p." + s.code, "/u/#" + r.code); });
       function cov(s, big) {
-        return '<a class="covbtn press' + (big ? " big" : "") + '" href="/p/' + s.code + '" data-link>' + cover(s.subject || "Przedmiot", s._place, big ? 1 : 0.66, s.notes ? '<span class="n">' + s.notes + "</span>" : "") +
-          '<div class="covcap">' + plural(s.notes || 0, "notatka", "notatki", "notatek") + (kinds(s) ? " · " + kinds(s) : "") + "</div></a>";
+        return '<a class="covbtn press' + (big ? " big" : "") + '" href="/p/' + s.code + '" data-link>' + cover(s.subject || "Przedmiot", s._place, big ? 1 : 0.66, s.notes) +
+          '<div class="covcap">' + kinds(s) + "</div></a>";
       }
       // zeszyty jak w prototypie: duże okładki w poziomym rzędzie
       var car = subjects.map(function (x) {
-        return '<a class="press" href="/p/' + x.code + '" data-link>' + cover(x.subject || "Przedmiot", x._place, 1.06) + '<div class="cnt">' + plural(x.notes || 0, "notatka", "notatki", "notatek") + (kinds(x) ? " · " + kinds(x) : "") + "</div></a>";
+        return '<a class="press" href="/p/' + x.code + '" data-link>' + cover(x.subject || "Przedmiot", x._place, 1.06, x.notes) + '<div class="cnt">' + kinds(x) + "</div></a>";
       }).join("");
       var saved = libHas("u", r.code);
       var s = screen("pad web", openBar() +
@@ -540,7 +562,7 @@
   function bookView(L, c, dir) {
     var key = bookKey(L), s = dir === "pane" && current && current._book === key ? current : null;
     if (!s) {
-      s = screen("book", '<div class="sprd" style="' + (L.kind === "p" ? fieldVars(L.place) : "--k:" + PLACES[L.place][0]) + '"><aside class="bl" aria-label="Zajęcia w zeszycie">' + subjectHtml(L, true) + '</aside><div class="bsp"></div><div class="br"><div class="brc web"></div></div></div>', dir);
+      s = screen("book", '<div class="sprd" style="' + fieldVars(L.place) + '"><aside class="bl" aria-label="Zajęcia w zeszycie">' + subjectHtml(L, true) + '</aside><div class="bsp"></div><div class="br"><div class="brc web"></div></div></div>', dir);
       s._book = key; s._ctx = L;
       var side = $(".bl", s); side.scrollTop = BOOKY[key] || 0;
       side.addEventListener("scroll", function () { BOOKY[key] = side.scrollTop; }, { passive: true });
@@ -664,7 +686,7 @@
   }
   // lista zajęć w zeszycie, według rodzaju
   function lessonLists(c) {
-    var P = PLACES[c.place], ink = c.kind === "p" ? FIELDS[c.place][3] : P[0], notes = c.notes, groups = {};
+    var ink = FIELDS[c.place][3], notes = c.notes, groups = {};
     notes.forEach(function (n) { var t = typeOf(n.type)[1]; (groups[t] = groups[t] || []).push(n); });
     var order = TYPES.map(function (t) { return t[1]; });
     var gkeys = Object.keys(groups).sort(function (a, b) { var x = order.indexOf(a), y = order.indexOf(b); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); });
@@ -680,15 +702,14 @@
   }
   function subjectHtml(c, book) {
     if (c.kind === "p") return sharedSide(c);
-    var P = PLACES[c.place], notes = c.notes;
+    var notes = c.notes;
     var groups = {};
     notes.forEach(function (n) { var t = typeOf(n.type)[1]; (groups[t] = groups[t] || []).push(n); });
     var counts = Object.keys(groups).map(function (g) { return groups[g].length + " " + g.toLowerCase(); }).join(", ");
     var cards = c.kind === "m" ? cardsFor(c.subj).length : allCards(notes).length, qs = notes.reduce(function (a, n) { return a + (((n.content || {}).quiz) || []).length; }, 0);
     var lists = lessonLists(c);
-    return topBar({ back: true, title: "Zeszyt" + (c.author ? " · <b>" + esc(c.author) + "</b>" : ""), right: null }) +
-      '<div class="nbhead" style="--k:' + P[0] + ";--img:url(/app/m/" + c.place + '.webp)"><div class="sp"></div><div class="art" style="view-transition-name:hero"></div>' +
-      '<div class="tx"><h1 class="d">' + esc(c.subject) + '</h1><div class="sig" style="color:' + P[0] + ';margin-top:8px">' + P[1] + '</div><div class="mut small" style="margin-top:10px">' + plural(notes.length, "notatka", "notatki", "notatek") + (counts && Object.keys(groups).length > 1 ? " · " + counts : "") + "</div></div></div>" +
+    return '<header class="jf own" style="' + fieldVars(c.place) + ';view-transition-name:hero">' + topBar({ back: true, title: "Zeszyt" + (c.author ? " · <b>" + esc(c.author) + "</b>" : ""), right: null }) + fieldTitle(c) +
+      '<span class="jcap">' + plural(notes.length, "notatka", "notatki", "notatek") + (counts && Object.keys(groups).length > 1 ? ": " + counts : "") + "</span></header>" +
       '<div class="study2">' +
       (c.kind === "m" ? myExam(c) : c.kind === "o" && c.subj ? myExam(c, "/zeszyty/#z/" + c.subj.id8 + "/kolos") : "") + (qs ? '<a class="pill ' + (book ? "s" : "m") + ' full press" href="' + subHref(c, "quiz") + '" data-link>' + I.quiz + (book ? "Sprawdź się z całości" : "Sprawdź się") + "</a>" : "") +
       (cards ? '<a class="pill s full press" href="' + subHref(c, "fiszki") + '" data-link>' + I.cards + (book ? "Wszystkie fiszki " : "Fiszki ") + cards + "</a>" : "") +
@@ -929,7 +950,7 @@
   function hm(min) { return Math.floor(min / 60) + ":" + ("0" + (min % 60)).slice(-2); }
   function dayStart(x) { var t = new Date(x); t.setHours(0, 0, 0, 0); return t; }
   function daysTo(dt) { return Math.round((dayStart(dt) - dayStart(new Date())) / 864e5); }
-  function inDays(n) { return n <= 0 ? "dziś" : n === 1 ? "jutro" : "za " + n + " dni"; }
+  function inDays(n) { return n <= 0 ? "dziś" : n === 1 ? "jutro" : "za " + n + "\u00a0dni"; }
   function typeKey(t) {
     t = String(t || "").toLowerCase();
     if (/wyk/.test(t)) return "wykład"; if (/ćw|cw|konw/.test(t)) return "ćwiczenia"; if (/lab/.test(t)) return "laboratorium"; if (/lekt/.test(t)) return "lektorat"; if (/sem/.test(t)) return "seminarium";
@@ -1185,14 +1206,15 @@
     var friends = saved.map(function (it) {
       var subject = it.subject || it.nickname || "Zeszyt", place = it.place || placeFor(subject, taken);
       var href = it.kind === "u" ? "/u/#" + it.code : "/" + it.kind + "/" + it.code;
-      return '<a class="press" href="' + href + '" data-link>' + (it.kind === "u" ? '<div class="cv" style="--s:.64;--k:#6A3357;display:grid;place-items:center">' + mono(subject, 80) + "</div>" : cover(subject, place, 0.64)) +
+      return '<a class="press" href="' + href + '" data-link>' + (it.kind === "u" ? '<div class="cv" style="--s:.64;--k:#6A3357;display:grid;place-items:center">' + mono(subject, 80) + "</div>" : cover(subject, place, 0.64, it.kind === "p" ? it.lessons : 0)) +
         '<div class="cnt"' + (it.kind === "p" ? ' data-news="' + esc(it.code) + '" data-had="' + (it.lessons || 0) + '"' : "") + ">" + esc(it.kind === "u" ? "profil" : it.author ? "od: " + it.author : it.topic || "") + "</div></a>";
     }).join("");
-    screen("pad", tabTop() + h1("Zeszyty", subs.length ? "Z Twojego planu · " + plural(subs.length, "przedmiot", "przedmioty", "przedmiotów") : "") +
+    screen("pad shelf", tabTop() + h1("Zeszyty") +
       (subs.length ? '<div class="grid2 mine">' + subs.map(function (s) {
-        return '<a class="press" href="/zeszyty/#z/' + s.id8 + '" data-link data-sid="' + esc(String(s.id).toLowerCase()) + '">' + cover(s.name, s.place, 0.7) + '<div class="cnt">' + (s.notes.length ? plural(s.notes.length, "notatka", "notatki", "notatek") : "Jeszcze bez notatek") + "</div></a>";
+        return '<a class="press" href="/zeszyty/#z/' + s.id8 + '" data-link data-sid="' + esc(String(s.id).toLowerCase()) + '">' + cover(s.name, s.place, 0.7, s.notes.length) + '<div class="cnt"></div></a>';
       }).join("") + "</div>"
-        : '<div class="emptyz">' + cover("Twój pierwszy zeszyt", "paris", 0.62) + '<div class="ezt"><p>Zeszyty pojawią się tu same, gdy zanotujesz zajęcia w EduNote na Macu albo iPadzie.</p></div></div>') +
+        : '<section class="zpole" style="' + fieldVars("athens") + '"><h2 class="d">Zanotuj zajęcia, a&nbsp;zeszyty założą się same</h2><p>W EduNote na Macu albo iPadzie. Tu przyjdą gotowe.</p>' +
+          (MACISH ? '<a class="jkey pap" href="' + APP_STORE + '" data-act="getapp">Pobierz EduNote</a>' : '<a class="jkey pap" href="/n/#przyklad" data-link>Zobacz przykładową notatkę</a>') + "</section>") +
       (friends ? '<div class="sec"><h2 class="d">Od znajomych</h2></div><div class="car">' + friends + "</div>" : "") + peopleSection(), dir);
     duoBadges(); shelfNews();
     if (!libDone) { libDone = true; var shelf = current; libSync().then(function (ch) { if (ch && current === shelf) render(null, window.scrollY); }); }
@@ -1219,7 +1241,7 @@
       $$(".grid2.mine a[data-sid]").forEach(function (a) {
         var b = by[a.getAttribute("data-sid")], ct = a.querySelector(".cnt");
         if (!b || !ct || ct.querySelector(".dchip")) return;
-        ct.insertAdjacentHTML("beforeend", '<span class="dchip"> · ' + esc(String(b.who || "Duo").split(" ")[0]) + " " + b.n + "</span>");
+        ct.insertAdjacentHTML("beforeend", '<span class="dchip">' + esc(String(b.who || "Duo").split(" ")[0]) + ": " + plural(b.n, "notatka", "notatki", "notatek") + "</span>");
       });
     }).catch(function () {});
   }
@@ -1334,59 +1356,117 @@
     }).catch(function () { toast("Nie udało się dodać filmu"); });
   }
 
+  // Dzień w pasach, jak na iPadzie (wybór Marcina 23.12.2026, EduNote/Features/Today/DayBands.swift): każde zajęcia to pas w kolorze
+  // swojego miasta, a szeroki pas to najważniejsza rzecz teraz. Na szerokim ekranie pasy stoją obok siebie, na telefonie leżą jeden pod drugim.
+  // Prawy brzeg wysokich budynków z lewej strony rysunku i rzeczy, których wygaszenie nie przetnie w połowie (CityField.swift):
+  var TOWERS = { paris: .165, gct: .165, london: .175, giza: .175, athens: .18, warszawa: .18, wenecja: .18, rome: .19, gdansk: .19, kioto: .19, wawel: .195 };
+  var LANDMARK = { paris: .775, giza: .81, wenecja: .81, athens: .82, kioto: .82, gdansk: .83, rome: .83, warszawa: .83, london: .835, wawel: .835, gct: .865 };
+  var WHOLE = { giza: [.56, .785], gdansk: [.685, .775], london: [.68, .765], rome: [.69, .81], paris: [.435, .54] };
+  function bandVars(place) {
+    function fade(a, b) { var w = WHOLE[place]; return w && b > w[0] && a < w[1] ? [w[1], w[1] + .06] : [a, b]; }
+    function pc(x) { return (x * 100).toFixed(1) + "%"; }
+    var row = fade(.24, .46), tel = fade(.65, .78);
+    return fieldVars(place) + ";--duze:url(/app/m/duze-" + place + ".webp);--lt:" + pc(TOWERS[place]) + ";--lm:" + (1 - LANDMARK[place]).toFixed(3) + ";--ra:" + pc(row[0]) + ";--rb:" + pc(row[1]) + ";--ta:" + pc(tel[0]) + ";--tb:" + pc(tel[1]);
+  }
+  // notatka z tych zajęć: po wpisie planu, a bez niego po godzinie albo rodzaju tego samego dnia
+  function noteOf(x, iso) {
+    var l = x.subject.notes.filter(function (n) { return n.lesson_date === iso; }), id = String(x.id || "").toLowerCase(), t = typeKey(x.lessonType);
+    return l.filter(function (n) { return String(n.raw.slotID || "").toLowerCase() === id; })[0] ||
+      l.filter(function (n) { return !n.raw.slotID && (Math.abs((n.raw.startMinute || 0) - x.startMinute) < 60 || (n.type && n.type === t)); })[0] || null;
+  }
+  function nextDay(x) { var n = daysTo(x); return n === 1 ? "Jutro" : n === 7 ? "Za tydzień" : capital(WDAY[x.getDay()]); }
+  function capital(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
+  function bookOf(s) { return "/zeszyty/#z/" + s.id8; }
+  function readLabel(n) { return "Czytaj " + typeOf(n.type)[2].toLowerCase() + " " + n._no; }
+  function todayHero(m, now, mins, today, next, upcoming, upDay, ex) {
+    function keys(s, n) {
+      if (!n) return '<a class="jkey pap" href="' + bookOf(s) + '" data-link>Otwórz zeszyt</a>';
+      var pc = cardsFor(s, n).length, at = bookOf(s) + "/n/" + n._id8;
+      return '<a class="jkey pap" href="' + at + '" data-link>' + esc(readLabel(n)) + "</a>" + (pc ? '<a class="pill dbf press" href="' + at + '/fiszki" data-link>' + I.cards + plural(pc, "fiszka", "fiszki", "fiszek") + "</a>" : "");
+    }
+    var kind = function (x) { var t = typeOf(typeKey(x.lessonType)); return t[0] !== "inne" ? t[2] : x.lessonType || ""; };
+    if (next) {
+      var left = next.startMinute - mins, mine = noteOf(next, isoDay(now)), s = next.subject;
+      var when = left > 90 ? kind(next) : left > 0 ? "Za " + plural(left, "minutę", "minuty", "minut") : "Jeszcze " + plural(next.endMinute - mins, "minuta", "minuty", "minut");
+      return { place: s.place, time: hm(next.startMinute), over: [when, next.room].filter(Boolean).join(", "), title: s.name, href: bookOf(s),
+        keys: mine ? '<a class="jkey pap" href="' + bookOf(s) + "/n/" + mine._id8 + '" data-link>Otwórz notatkę</a>' : keys(s, s.notes[0]) };
+    }
+    // po zajęciach tydzień przed kolokwium: kolokwium, a poza tym następne zajęcia
+    if (ex && daysTo(ex.date) <= 7) {
+      var scope = examScope(ex), cards = scopedCards(ex.subject, scope).length, last = scope[0] || ex.subject.notes[0];
+      return { place: ex.subject.place, over: ex.title + " " + inDays(daysTo(ex.date)) + ", " + dayLong(isoDay(ex.date)).replace(",", ""), title: ex.subject.name, href: bookOf(ex.subject), exam: true,
+        keys: cards ? '<a class="jkey pap" href="' + bookOf(ex.subject) + '/kolos" data-link>Ucz się</a>' + (last ? '<a class="pill dbf press" href="' + bookOf(ex.subject) + "/n/" + last._id8 + '" data-link>' + esc(readLabel(last)) + "</a>" : "") : keys(ex.subject, last) };
+    }
+    if (upcoming) {
+      var us = upcoming.subject;
+      return { place: us.place, over: [nextDay(upDay) + ", " + hm(upcoming.startMinute), upcoming.room].filter(Boolean).join(", "), title: us.name, href: bookOf(us), next: true, keys: keys(us, us.notes[0]) };
+    }
+    var fresh = null;
+    m.subjects.forEach(function (x) { if (x.notes[0] && (!fresh || x.notes[0].at > fresh.notes[0].at)) fresh = x; });
+    if (fresh) return { place: fresh.place, over: "Ostatnia notatka", title: fresh.name, href: bookOf(fresh), last: fresh.notes[0], keys: keys(fresh, fresh.notes[0]) };
+    return { place: "athens", over: "Bez zajęć w planie", title: "Tu będzie Twój\u00a0dzień", keys: '<a class="jkey pap" href="/n/#przyklad" data-link>Zobacz przykładową notatkę</a>' };
+  }
+  var bandPale = {}; // zajęcia widziane w tej karcie bez notatki: gdy notatka dojdzie, kolor zalewa pas od dołu
   function dzisScreen(m, dir) {
-    var now = new Date(), mins = now.getHours() * 60 + now.getMinutes();
+    var now = new Date(), mins = now.getHours() * 60 + now.getMinutes(), iso = isoDay(now);
     var today = slotsOn(now), ex = m.exams[0];
     var next = today.filter(function (x) { return x.endMinute > mins; })[0];
-    // najbliższe zajęcia, które jeszcze się nie zaczęły: dziś później albo w następne dni
-    var upcoming = today.filter(function (x) { return x.startMinute > mins; })[0], upDay = upcoming ? now : null;
-    if (!upcoming) for (var i = 1; i < 8 && !upcoming; i++) { var d2 = new Date(now.getTime() + i * 864e5), l = slotsOn(d2); if (l.length) { upcoming = l[0]; upDay = d2; } }
-    var nextSubj = next ? next.subject : upcoming ? upcoming.subject : ex ? ex.subject : m.subjects[0];
-    var subLine = [today.length ? plural(today.length, "zajęcia", "zajęcia", "zajęć") : "Dziś bez zajęć", ex ? ex.title.toLowerCase() + " " + inDays(daysTo(ex.date)) : ""].filter(Boolean).join(" · ");
-    // plan dnia: od razu cały, w poziomym rzędzie
-    var plan = today.length ? '<div class="rail" style="margin-top:18px">' + today.map(function (x) {
-      var done = x.endMinute <= mins, isNow = x === next, k = PLACES[x.subject.place][0];
-      var last = x.subject.notes[0], when = x.startMinute > mins ? (x.startMinute - mins <= 90 ? "za " + plural(x.startMinute - mins, "minutę", "minuty", "minut") : "") : (done ? "" : "trwa");
-      var t = typeOf(typeKey(x.lessonType));
-      return '<div class="tcol"><div class="tax' + (done ? " done" : "") + '"><i class="' + (done ? "" : "o") + '"></i>' + hm(x.startMinute) + (isNow && x.startMinute <= mins ? "<em>teraz</em>" : "") + '<span class="ln' + (done ? "" : " dash") + '"></span></div>' +
-        '<a class="slot press' + (done ? " done" : isNow ? " now" : "") + '" href="/zeszyty/#z/' + x.subject.id8 + '" data-link><div class="' + (done ? "s" : "h") + '"><span class="stk" style="background:' + k + '"></span>' + esc(x.subject.name) + "</div>" +
-        '<div class="s">' + [t[0] !== "inne" ? t[0] : x.lessonType, x.room, done ? "skończone" : when].filter(Boolean).map(esc).join(" · ") + "</div>" +
-        (isNow && last ? '<span class="pill m sm" style="margin-top:12px;height:34px">' + esc("Czytaj " + typeOf(last.type)[2].toLowerCase() + " " + last._no) + "</span>" : "") + "</a></div>";
-    }).join("") + "</div>" : "";
-    // 1) kolokwium: powtórka z zakresu i fiszki tylko z zakresu
-    var exCard = "";
+    var upcoming = null, upDay = null;
+    for (var i = 1; i < 8 && !upcoming; i++) { var d2 = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i), l = slotsOn(d2); if (l.length) { upcoming = l[0]; upDay = d2; } }
+    var hero = todayHero(m, now, mins, today, next, upcoming, upDay, ex);
+
+    var main = '<section class="db main' + (hero.title.length > 15 ? " dwa" : "") + (hero.title.length > 30 ? " long" : "") + '" style="' + bandVars(hero.place) + ";--w:" + (longest(hero.title) * 0.84).toFixed(2) + '"><div class="dbi">' +
+      '<div class="dbt">' + (hero.time ? '<span class="d">' + hero.time + "</span>" : "") + "<span>" + esc(hero.over) + "</span></div>" +
+      '<h1 class="d">' + (hero.href ? '<a href="' + hero.href + '" data-link>' + bezSierotek(esc(hero.title)) + "</a>" : esc(hero.title)) + '</h1><div class="dbk">' + hero.keys + "</div></div></section>";
+    var side = today.map(function (x) {
+      if (x === next) return main;
+      var done = x.endMinute <= mins, n = noteOf(x, iso), pale = done && !n, key = iso + x.id, flood = n && bandPale[key];
+      if (pale) bandPale[key] = 1; else delete bandPale[key];
+      var t = typeOf(typeKey(x.lessonType)), line = n ? n.topic || t[2] : done ? "Bez notatki" : [t[0] !== "inne" ? t[2] : x.lessonType, x.room].filter(Boolean).join(", ");
+      return '<a class="db' + (done ? " past" : "") + (pale ? " pale" : "") + (flood ? " flood" : "") + '" style="' + bandVars(x.subject.place) + '" href="' + bookOf(x.subject) + (n ? "/n/" + n._id8 : "") + '" data-link><span class="dbi"><span class="d dbh">' + hm(x.startMinute) + '</span><span class="dbn"><b class="d">' + bezSierotek(esc(x.subject.name)) + "</b><span>" + esc(line) + "</span></span>" +
+        (n ? '<span class="pill dbf">Otwórz</span>' : "") + '<span class="dbc">' + I.chev + "</span></span></a>";
+    });
+    if (!next) side.push(main);
+    var names = today.filter(function (x) { return x !== next; }).reduce(function (w, x) { return Math.max(w, longest(x.subject.name)); }, 8);
+
+    // przed Tobą: najbliższe kolokwium z powtórką tylko z zakresu, dalsze terminy i następne zajęcia
+    function row(mark, t, sub, right, href) {
+      return '<a class="dzr press" href="' + href + '" data-link><span class="dzm">' + mark + '</span><span class="dzt"><b class="d">' + t + "</b><span>" + sub + "</span></span>" + right + "</a>";
+    }
+    function city(s) { return '<img src="/app/m/ikona-' + s.place + '.svg" width="38" height="38" alt="">'; }
+    function go(t) { return '<span class="pill w">' + t + "</span>"; }
+    var ahead = "";
     if (ex) {
-      var scope = examScope(ex), cards = scopedCards(ex.subject, scope).length;
-      exCard = '<div class="card exd"><a class="exh press" href="/zeszyty/#z/' + ex.subject.id8 + '" data-link data-vt><span class="exim"><img src="/app/m/' + ex.subject.place + '.webp" alt="" style="view-transition-name:hero"></span><span class="k">' + esc(ex.title) + " · " + dayLong(isoDay(ex.date)) + '</span><span class="r"><b>' + esc(ex.subject.name) + '</b><span class="mut small">' + inDays(daysTo(ex.date)) + "</span></span>" +
-        '<span class="sq">' + scope.slice(0, 6).map(function () { return "<i></i>"; }).join("") + "<span>" + plural(scope.length, "notatka", "notatki", "notatek") + " w zakresie</span></span></a>" +
-        (scope[0] ? '<a class="dlis press" href="/zeszyty/#z/' + ex.subject.id8 + "/n/" + scope[0]._id8 + '" data-link><span>Ostatnio: ' + esc(scope[0].topic || typeOf(scope[0].type)[2]) + '</span><span class="go">Czytaj ›</span></a>' : "") +
-        (cards ? '<a class="dlis press" href="/zeszyty/#z/' + ex.subject.id8 + '/kolos" data-link><span>' + plural(cards, "fiszka", "fiszki", "fiszek") + " na kolokwium</span><span class=\"go\">Ucz się ›</span></a>" : "") + trainerRow(ex.subject, scope) + '<span class="dpod-slot"></span></div>';
+      var scope = examScope(ex), cards = scopedCards(ex.subject, scope).length, at = bookOf(ex.subject);
+      // gdy kolokwium jest w szerokim pasie, tu zostają zadania i odcinek
+      ahead += (hero.exam ? (trainerRow(ex.subject, scope) ? row(city(ex.subject), "Zadania z liczeniem", esc(ex.subject.name) + ", z Twoich zajęć", go("Trenuj"), at + "/trener") : "") : row(FLAG, esc(ex.title) + " " + inDays(daysTo(ex.date)), esc(ex.subject.name) + ", " + dayLong(isoDay(ex.date)).replace(",", "") + (scope.length ? ", " + plural(scope.length, "notatka", "notatki", "notatek").replace(" ", "&nbsp;") + "&nbsp;w&nbsp;zakresie" : ""), go(cards ? "Ucz się" : "Otwórz"), at + (cards ? "/kolos" : ""))) +
+        '<div class="dzq">' + (hero.exam ? "" : trainerRow(ex.subject, scope)) + '<span class="dpod-slot"></span></div>';
+      m.exams.slice(1, 3).forEach(function (e) { ahead += row(FLAG, esc(e.title) + " " + inDays(daysTo(e.date)), esc(e.subject.name) + ", " + dayLong(isoDay(e.date)).replace(",", ""), I.chev, bookOf(e.subject)); });
     }
-    // 2) najbliższe zajęcia: powtórka poprzednich zajęć z tego przedmiotu i fiszki tylko z nich
-    var upCard = "";
-    if (upcoming && (!ex || upcoming.subject !== ex.subject)) {
-      var us = upcoming.subject, prev = us.notes[0], pc = prev ? cardsFor(us, prev).length : 0, dd = daysTo(upDay);
-      var whenTxt = (dd === 0 ? "dziś" : dd === 1 ? "jutro" : DAYS[upDay.getDay()]) + " " + hm(upcoming.startMinute);
-      upCard = '<div class="card exd upc" style="--k:' + PLACES[us.place][0] + '"><a class="exh press" href="/zeszyty/#z/' + us.id8 + '" data-link><span class="k">Następne zajęcia · ' + esc(whenTxt) + '</span><span class="r"><b>' + esc(us.name) + '</b><span class="mut small">' + esc(typeOf(typeKey(upcoming.lessonType))[2]) + "</span></span></a>" +
-        (prev ? '<a class="dlis press" href="/zeszyty/#z/' + us.id8 + "/n/" + prev._id8 + '" data-link><span>Poprzednio: ' + esc(prev.topic || typeOf(prev.type)[2]) + '</span><span class="go">Czytaj ›</span></a>' : '<div class="dlis"><span class="mut">Pierwsze zajęcia z tego przedmiotu</span></div>') +
-        (pc ? '<a class="dlis press" href="/zeszyty/#z/' + us.id8 + "/n/" + prev._id8 + '/fiszki" data-link><span>' + plural(pc, "fiszka", "fiszki", "fiszek") + " z poprzednich zajęć</span><span class=\"go\">Ucz się ›</span></a>" : "") + "</div>";
-    }
+    if (upcoming && !hero.next) ahead += row(city(upcoming.subject), esc(upcoming.subject.name), nextDay(upDay) + ", " + hm(upcoming.startMinute) + (upcoming.room ? ", " + esc(upcoming.room) : ""), I.chev, bookOf(upcoming.subject));
+
     var recent = [];
-    m.subjects.forEach(function (s) { s.notes.slice(0, 3).forEach(function (n) { recent.push({ s: s, n: n }); }); });
+    m.subjects.forEach(function (s) { s.notes.slice(0, 4).forEach(function (n) { if (n !== hero.last) recent.push({ s: s, n: n }); }); });
     recent.sort(function (a, b) { return b.n.at - a.n.at; });
     var rec = recent.slice(0, 3).map(function (x) {
-      return '<a class="fr press" href="/zeszyty/#z/' + x.s.id8 + "/n/" + x.n._id8 + '" data-link><span class="stk2" style="background:' + PLACES[x.s.place][0] + '"></span><span style="flex:1;min-width:0"><b>' + esc(x.n.topic || typeOf(x.n.type)[2]) + '</b><div class="s">' + esc(x.s.name) + ", " + esc(typeOf(x.n.type)[2].toLowerCase() + " " + x.n._no) + '</div></span><span class="mut small">' + esc(dayShort(x.n.lesson_date)) + "</span></a>";
+      return row(city(x.s), esc(x.n.topic || typeOf(x.n.type)[2]), esc(x.s.name) + ", " + esc(typeOf(x.n.type)[2].toLowerCase() + " " + x.n._no), '<span class="dzw">' + esc(dayShort(x.n.lesson_date)) + "</span>", bookOf(x.s) + "/n/" + x.n._id8);
     }).join("");
-    var art = nextSubj ? nextSubj.place : "paris", same = ex && ex.subject.place === art;
-    var title = DAYS[now.getDay()].charAt(0).toUpperCase() + DAYS[now.getDay()].slice(1) + ", " + now.getDate() + "&nbsp;" + MONTHS[now.getMonth()];
-    var ds = screen("pad dzis", tabTop() + h1(title, subLine) + '<div class="dduo-slot"></div>' + plan + cols(exCard + upCard, (rec ? '<div class="sec"><h2 class="d">Ostatnie notatki</h2></div>' + rec : "") + filmsSection(m)) +
-      (same ? "" : '<img class="edge dbg" src="/app/m/' + kol(art) + '.webp" alt="">'), dir);
-    // telefon: rząd zajęć zaczyna się od trwających, a nie od skończonych
-    var rl = $(".rail", ds), nw = rl && $(".slot.now", rl);
-    if (nw && rl.scrollWidth > rl.clientWidth) rl.scrollLeft = nw.parentNode.offsetLeft - rl.firstChild.offsetLeft;
+    var films = filmsSection(m);
+    function part(t, html) { return html ? '<div class="dzs"><h2 class="d">' + t + "</h2>" + html + "</div>" : ""; }
+    var ds = screen("dzb", '<div class="dbs n' + side.length + '" style="--w:' + (names * 0.73).toFixed(2) + '">' + tabTop() + '<div class="dbr">' + side.join("") + "</div></div>" +
+      '<div class="dzl"><div class="dzd"><h2 class="d">' + capital(DAYS[now.getDay()]) + ", <span>" + now.getDate() + "&nbsp;" + MONTHS[now.getMonth()] + '</span></h2><div class="dduo-slot"></div></div>' + part("Przed Tobą", ahead) + (rec || films ? "<div>" + part("Ostatnie notatki", rec) + films + "</div>" : "") + "</div>", dir);
+    ds._min = now.getTime();
+    // długi dzień nie mieści się w poziomie: z minionych widać tylko ostatnie
+    var rl = $(".dbr", ds), mn = $(".main", rl), pv = mn.previousElementSibling;
+    if (rl.scrollWidth > rl.clientWidth + 1 && pv) rl.scrollLeft = pv.offsetLeft;
     duoExamLine($(".dduo-slot", ds));
     if (ex) podRow(ds, examScope(ex));
   }
+  var FLAG = '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#2A2A22" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 13V3.5c4-1.8 7.5 2 12.5 0V13c-5 2-8.5-1.8-12.5 0" fill="#F2C12E"/><path d="M6 21V3.5"/></svg>';
+  // „Za 7 minut” po powrocie do karty: Dziś rysuje się od nowa, gdy minęła choć minuta
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && current && current._min && Date.now() - current._min > 6e4) render(null, window.scrollY);
+  });
   // Dziś: jedna cicha linijka o kolokwium kogoś z Duo w tym tygodniu, bez przycisku
   var WDAY = ["w niedzielę", "w poniedziałek", "we wtorek", "w środę", "w czwartek", "w piątek", "w sobotę"];
   function duoExamLine(slot) {
@@ -2236,7 +2316,7 @@
       if (!hx && ex) hx = { title: ex.title, subject: exSub, date: ex.date };
       function examNote(s0) { var e = P.exams.filter(function (x) { return x.subject === s0; })[0] || (ex && s0 === exSub ? ex : null); return e ? " · " + e.title.toLowerCase() + " " + e.date.getDate() + " " + MONTHS[e.date.getMonth()] : ""; }
       var car = P.subs.slice(0, 12).map(function (s) {
-        return '<a class="press" href="/zeszyty/#duo/o/' + esc(id) + "/z/" + s.id8 + '" data-link>' + cover(s.name, s.place, 1.06) + '<div class="cnt">' + (s.notes.length ? plural(s.notes.length, "notatka", "notatki", "notatek") : "jeszcze bez notatek") + examNote(s) + "</div></a>";
+        return '<a class="press" href="/zeszyty/#duo/o/' + esc(id) + "/z/" + s.id8 + '" data-link>' + cover(s.name, s.place, 1.06, s.notes.length) + '<div class="cnt">' + examNote(s).replace(/^ · /, "") + "</div></a>";
       }).join("");
       var exCard = "";
       if (hx) {
@@ -2442,7 +2522,7 @@
         (code ? '<button class="pill m full press" data-act="meshare" style="margin-top:16px">Udostępnij profil</button>' : "") +
         '<button class="pill w full press tonly" data-act="meedit" style="margin-top:10px">Edytuj profil</button>' +
         (pv ? whoSees(pv, code, m) : "") +
-        '<h2 class="d" style="margin-top:30px">Konto</h2><div class="card" style="padding:4px 16px;margin-top:12px"><a class="zrow press" href="/konto/"><span style="flex:1"><b>Konto i urządzenia</b><div class="mut small">' + esc(/@privaterelay\.appleid\.com$/i.test(who.email) ? "Apple · ukryty e-mail" : who.email) + "</div></span>" + I.chev + '</a><a class="zrow press" href="/" data-link><span style="flex:1"><b>O EduNote</b></span>' + I.chev + "</a></div>" +
+        '<h2 class="d" style="margin-top:30px">Konto</h2><div class="card" style="padding:4px 16px;margin-top:12px"><a class="zrow press" href="/konto/"><span style="flex:1"><b>Konto i urządzenia</b><div class="mut small">' + esc(/@privaterelay\.appleid\.com$/i.test(who.email) ? "Apple · ukryty e-mail" : who.email) + "</div></span>" + I.chev + '</a><a class="zrow press" href="/#o-edunote" data-link><span style="flex:1"><b>O EduNote</b></span>' + I.chev + "</a></div>" +
         '<button class="pill w full press" data-act="signout" style="margin-top:22px">Wyloguj się</button><div style="height:30px"></div>', dir);
       s._me = { pr: pr, name: name, code: code, pv: pv };
     }).catch(function () { lost("net"); });
