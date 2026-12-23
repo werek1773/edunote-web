@@ -282,7 +282,7 @@
     if (!barEl) { barEl = document.createElement("header"); barEl.className = "wbar"; document.body.insertBefore(barEl, APP); }
     var on = wide() && !/\b(lgs|land)\b/.test(cls || ""), who = AU && AU.peek();
     document.body.classList.toggle("has-wbar", on);
-    barEl.innerHTML = !on ? "" : '<a class="wlogo press" href="' + (who ? "/zeszyty/" : "/") + '" data-link data-dir="tab" aria-label="EduNote"><img src="/app/m/logo.svg" alt="EduNote"></a><span class="wr">' +
+    barEl.innerHTML = !on ? "" : '<a class="wlogo press" href="' + (who ? "/zeszyty/" : "/") + '" data-link data-dir="tab" aria-label="EduNote"><img src="/app/m/logo-kos.svg" alt="EduNote"></a><span class="wr">' +
       (who ? '<a class="circ press' + (parse(location).page === "szukaj" ? " on" : "") + '" href="/zeszyty/#szukaj" data-link data-dir="tab" aria-label="Szukaj">' + SEARCH + '</a><a class="circ press" href="/zeszyty/#ja" data-link data-dir="tab" aria-label="Twoje konto">' + mono(ME.m && ME.m.name || who.name || who.email || "?", 26) + "</a>"
         : '<a class="wlink press" href="/" data-link>O EduNote</a><a class="pill w press" href="/zeszyty/#zaloguj" data-link data-dir="up">Zaloguj się</a>') + "</span>";
   }
@@ -380,7 +380,7 @@
       profile: ["Tego profilu już nie ma", "Poproś autora o nowy link."],
       net: ["Brak połączenia", "Sprawdź internet i spróbuj jeszcze raz."] }[kind];
     var art = { cards: "paris", quiz: "paris", series: "rome", profile: "wenecja", net: "giza" }[kind] || "kioto";
-    screen("pad lostp", topBar({ back: true, title: '<img src="/app/m/logo.svg" alt="EduNote" style="height:26px">' }) +
+    screen("pad lostp", topBar({ back: true, title: '<img src="/app/m/logo-kos.svg" alt="EduNote" style="height:26px">' }) +
       '<div class="lost"><h1 class="d">' + t[0] + "</h1><p>" + t[1] + "</p>" + (kind === "net" ? '<button class="pill m press" data-act="retry">Spróbuj jeszcze raz</button>' : '<a class="pill m press" href="' + (signedIn() || standalone() ? "/zeszyty/" : "/") + '" data-link>' + (signedIn() || standalone() ? "Moje zeszyty" : "Czym jest EduNote?") + "</a>" + (signedIn() || standalone() ? "" : '<a class="pill w press" href="/zeszyty/" data-link>Moje zeszyty</a>')) + (extra || "") + '</div><div class="lostart" style="background-image:url(/app/m/' + art + '.webp)"></div>');
   }
 
@@ -414,7 +414,7 @@
     var paste = '<form class="lpaste" id="lpaste"><input id="lplink" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Wklej link" aria-label="Link do notatek"><button class="pill w press" type="submit">Otwórz</button></form>';
     // gość: logowanie, link od kogoś z roku i (dopóki półka jest pusta) prawdziwa przykładowa notatka
     var ss = screen("pad gsh", openBar() +
-      '<div class="top tt"><img src="/app/m/logo.svg" alt="EduNote" style="height:30px;margin-left:-6px">' + (standalone() ? "" : '<a class="pill w sm press" href="/" data-link>O EduNote</a>') + "</div>" +
+      '<div class="top tt"><img src="/app/m/logo-kos.svg" alt="EduNote" style="height:32px">' + (standalone() ? "" : '<a class="pill w sm press" href="/" data-link>O EduNote</a>') + "</div>" +
       '<h1 class="d h1t">Zeszyty</h1><div class="gs' + (items.length ? " g2" : "") + '">' +
       '<a class="card gsl press" href="/zeszyty/#zaloguj" data-link data-dir="up"><span class="d">Twoje zeszyty z&nbsp;Maca i&nbsp;iPada</span><span class="pill m">Zaloguj się</span></a>' +
       '<div class="card gsp"><h2 class="d">Masz link do&nbsp;notatek?</h2>' + paste + "</div>" +
@@ -957,7 +957,7 @@
   var SEARCH = '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#2A2A22" stroke-width="1.9" stroke-linecap="round"><circle cx="7.8" cy="7.8" r="5.3"/><path d="M11.8 11.8l4 4"/></svg>';
   function tabTop() {
     var who = AU && AU.peek();
-    return '<div class="top tt"><img src="/app/m/logo.svg" alt="EduNote" style="height:28px;margin-left:-6px"><span style="display:flex;gap:10px">' +
+    return '<div class="top tt"><img src="/app/m/logo-kos.svg" alt="EduNote" style="height:30px"><span style="display:flex;gap:10px">' +
       (who ? '<a class="circ press" href="/zeszyty/#szukaj" data-link aria-label="Szukaj">' + SEARCH + "</a>" : "") +
       (who ? '<a class="circ press" href="/zeszyty/#ja" data-link aria-label="Twoje konto">' + mono(ME.m && ME.m.name || who.name || who.email || "?", 26) + "</a>" : (standalone() ? "" : '<a class="pill w sm press" href="/" data-link>O EduNote</a>')) + "</span></div>";
   }
@@ -1015,7 +1015,7 @@
     if (signedIn()) { replaceTo("/zeszyty/", "fade"); return; }
     var T = { gate: ["Załóż konto,<br>czytaj dalej", "Te notatki zostaną z Tobą na telefonie, iPadzie i Macu."], gateS: ["Załóż konto,<br>ucz się dalej", "Fiszki same wrócą, kiedy przyjdzie pora."] }[kind] || ["Zaloguj się,<br>ucz się dalej", "Twoje zeszyty z Maca i iPada, fiszki i Duo na telefonie."];
     screen("lgs", '<div class="lg"><div class="top pad"><button class="circ press" data-back aria-label="Zamknij">' + I.close + '</button><span></span><span style="width:44px"></span></div>' +
-      '<div class="lgc pad"><div class="lgmark"><img src="/app/m/logo.svg" alt="EduNote"></div><h1 class="d lgh">' + T[0] + '</h1><p class="mut lgp">' + T[1] + "</p>" +
+      '<div class="lgc pad"><div class="lgmark"><img src="/app/m/logo-kos.svg" alt="EduNote"></div><h1 class="d lgh">' + T[0] + '</h1><p class="mut lgp">' + T[1] + "</p>" +
       '<div class="lcard">' + loginButtons() + '</div></div><div class="lart" aria-hidden="true"></div></div>', dir || "up");
     wireLogin();
   }

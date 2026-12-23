@@ -562,8 +562,7 @@ h2.d{font-size:21px;margin:34px 0 14px}
 .lg{min-height:100%;display:flex;flex-direction:column;position:relative}
 .lgc{position:relative;z-index:2;text-align:center}
 .lgmark{display:inline-block;position:relative;margin-top:6px}
-.lgmark img{width:150px;display:block;position:relative;z-index:1}
-.lgmark:before{content:"";position:absolute;left:6px;right:2px;bottom:4px;height:13px;background:#D9E2BE;border-radius:7px;transform:rotate(-1.5deg)}
+.lgmark img{width:172px;display:block;position:relative;z-index:1}
 #gate2 h1{font-family:Archivo,sans-serif;font-stretch:125%;font-weight:800;font-size:27px;line-height:1.12;margin-top:14px;letter-spacing:-.01em}
 #gate2 p{color:var(--mut);font-size:15.5px;line-height:1.4;margin:10px auto 0;max-width:330px}
 .lcard{margin:22px 0 0;background:var(--paper);border-radius:26px;padding:18px;border:2px solid var(--ink);box-shadow:0 1px 0 var(--ink);text-align:center}
@@ -1307,7 +1306,7 @@ body.wide #app{max-width:none;box-shadow:none}
 .scr.pad.start{--w:1120px;max-width:none;padding-bottom:40px;overflow-x:clip}
 .start>*{max-width:var(--w);margin-left:auto;margin-right:auto}
 .st-top{display:flex;align-items:center;justify-content:space-between;height:64px;gap:16px}
-.st-logo img{height:30px;width:auto;display:block;margin-left:-4px}
+.st-logo img{height:32px;width:auto;display:block}
 .st-nav{display:flex;align-items:center;gap:22px;font-size:15px;font-weight:600}
 .st-nav>a:not(.pill){color:var(--mut);padding:12px 0}
 .st-nav>a:not(.pill):hover{color:var(--ink)}
@@ -1367,6 +1366,7 @@ body.wide #app{max-width:none;box-shadow:none}
 .st-duo svg{display:block;width:100%;margin-top:14px}
 .st-phone{margin-top:72px;background:var(--mat);border-radius:26px;padding:28px 22px}
 .st-phone p{color:var(--ink)}
+.st-kos{display:block;margin-bottom:18px}
 .st-qr{display:none}
 .st-end{margin-top:72px;text-align:center}
 .st-end p{margin:0 auto 22px}
@@ -1623,7 +1623,7 @@ body.has-mini .npill{bottom:calc(84px + env(safe-area-inset-bottom))}
 
   /* pasek */
   body.has-wbar .wbar{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:30;height:var(--wb);padding:0 var(--wg);background:rgba(247,245,238,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-  .wlogo img{height:30px;display:block}
+  .wlogo img{height:32px;display:block}
   .wr{display:flex;align-items:center;gap:10px}
   .wr .circ .mono{display:block}
   .wlink{font-weight:600;font-size:15px;padding:12px 10px}

@@ -19,7 +19,7 @@
 <meta property="og:description" content="EduNote to aplikacja dla studentów na iPada i Maca: słucha zajęć i od razu robi notatki, fiszki, zadania i podcasty do nauki przed kolokwium.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="EduNote">
-<meta property="og:image" content="https://edunote.pl/og.png">
+<meta property="og:image" content="https://edunote.pl/og-kos.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -29,20 +29,22 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="EduNote">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="apple-touch-icon" href="/app/ikona-180.png">
-<link rel="icon" href="/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="/app/kos/kos-180.png">
+<link rel="icon" href="/app/kos/kos-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="/app/kos/kos-48.png" type="image/png" sizes="48x48">
+<link rel="icon" href="/app/kos/kos-96.png" type="image/png" sizes="96x96">
 <link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/app/tresc.css?v=bc762071bb">
-<link rel="stylesheet" href="/app/app.css?v=bc762071bb">
+<link rel="stylesheet" href="/app/tresc.css?v=279a335353">
+<link rel="stylesheet" href="/app/app.css?v=279a335353">
 </head>
 <body>
 <div id="app"><section class="scr pad land start">
-<div class="st-top"><a href="/" class="st-logo"><img src="/app/m/logo.svg" alt="EduNote" width="112" height="30"></a>
+<div class="st-top"><a href="/" class="st-logo"><img src="/app/m/logo-kos.svg" alt="EduNote" width="125" height="32"></a>
 <nav class="st-nav"><a href="#jak">Jak to działa</a><a href="#nauka">Nauka</a><a href="#podcasty">Podcasty</a><a class="pill w sm press" href="/zeszyty/" data-link>Moje zeszyty</a></nav></div>
 
 <header class="st-hero">
-<h1 class="d">Ty słuchasz.<br>EduNote notuje.</h1>
-<p class="lead">Kiedy kończą się zajęcia, masz gotową notatkę. Z niej fiszki, zadania i podcast do nauki przed kolokwium.</p>
+<h1 class="d">Co było<br>na wykładzie?</h1>
+<p class="lead">Po zajęciach masz gotową notatkę, a przed kolokwium próbne. Do tego fiszki, zadania i podcast.</p>
 <div class="st-cta"><a class="pill k press st-store" href="https://apps.apple.com/app/id6824044215" rel="noopener"><svg width="17" height="20" viewBox="0 0 17 20" fill="currentColor" aria-hidden="true"><path d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.2-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.8-1.1-2.8-4.1zM11.6 3c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3-1.5z"/></svg><span>Pobierz na iPada i Maca</span></a>
 <a class="pill w press" href="/n/#przyklad" data-link>Zobacz przykładową notatkę</a></div>
 <div class="st-scene"><div class="st-art" style="background-image:url(/app/m/athens-kolor.webp)"></div>
@@ -99,7 +101,7 @@
 </section>
 
 <section class="st-phone">
-<div><h2 class="d">Na telefonie uczysz się w przeglądarce</h2>
+<div><img class="st-kos" src="/app/kos/kos-192.png" width="72" height="72" alt="Ikona EduNote"><h2 class="d">Na telefonie uczysz się w przeglądarce</h2>
 <p>Zeszyty, fiszki i podcasty działają na edunote.pl. Dodaj stronę do ekranu początkowego, a otworzy się jak aplikacja.</p>
 <div class="st-cta"><button class="pill m press st-inst" data-act="install">Dodaj EduNote do ekranu</button><a class="pill w press" href="/zeszyty/" data-link>Otwórz moje zeszyty</a></div></div>
 <figure class="st-qr"><img src="/app/m/qr.svg" width="148" height="148" alt="Kod QR do edunote.pl"><figcaption>Zeskanuj telefonem</figcaption></figure>
@@ -118,12 +120,12 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="arrowhint" id="arrowhint"><svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="#2A2A22" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 34C22 30 30 20 31 6"/><path d="M24 11l7-6 4 9"/></svg><div class="bub" id="arrowtxt"></div></div>
 <noscript><p style="padding:20px">EduNote potrzebuje włączonego JavaScriptu.</p></noscript>
-<script src="/study.js?v=bc762071bb"></script>
-<script src="/note.js?v=bc762071bb"></script>
-<script src="/auth.js?v=bc762071bb"></script>
-<script src="/sync.js?v=bc762071bb"></script>
-<script src="/app/znak.js?v=bc762071bb"></script>
-<script src="/app/podcasty.js?v=bc762071bb"></script>
-<script src="/app/app.js?v=bc762071bb"></script>
+<script src="/study.js?v=279a335353"></script>
+<script src="/note.js?v=279a335353"></script>
+<script src="/auth.js?v=279a335353"></script>
+<script src="/sync.js?v=279a335353"></script>
+<script src="/app/znak.js?v=279a335353"></script>
+<script src="/app/podcasty.js?v=279a335353"></script>
+<script src="/app/app.js?v=279a335353"></script>
 </body>
 </html>

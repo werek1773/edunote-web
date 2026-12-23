@@ -76,7 +76,7 @@ export async function onRequest(ctx) {
   const site = url.origin;
   const canonical = site + "/" + kind + "/" + code;
   let out = new HTMLRewriter()
-    .on('meta[property="og:image"]', { element(e) { e.setAttribute("content", site + "/og.png"); } })
+    .on('meta[property="og:image"]', { element(e) { e.setAttribute("content", site + "/og-kos.jpg"); } })
     .on("head", { element(e) { e.append('<meta property="og:url" content="' + canonical + '">', { html: true }); } });
   if (d) {
     out = out
