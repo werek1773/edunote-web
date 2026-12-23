@@ -205,22 +205,25 @@
   };
   function albumDraw(sub, list, dir, keepY) {
     var e = E(), tp = topicsOf(sub, list), parts = partsOf(sub, tp);
-    var missing = tp.filter(function (t) { return !t.ep && canMake(t); }), todo = missing.filter(function (t) { return !JOBS[t.key]; });
+    var missing = tp.filter(function (t) { return !t.ep && canMake(t); }), todo = missing.filter(function (t) { return !live(JOBS[t.key]); }), wait = tp.filter(function (t) { return canStop(JOBS[t.key]); });
     var next = tp.filter(function (t) { return t.ep && !done(t.ep.id); })[0] || tp.filter(function (t) { return t.ep; })[0];
     var playing = PL.cur && PL.cur.subjId === sub.id && !PL.paused();
-    var fill = todo.length > (next ? 0 : 1) ? '<button class="pill s press" data-pact="makeall">' + (next ? "Dorób brakujące (" + todo.length + ")" : "Zrób wszystkie (" + todo.length + ")") + "</button>" : "";
+    var first = !next && !tp.some(function (t) { return live(JOBS[t.key]); }) ? todo[0] : null;
+    // gdy odcinki stoją w kolejce, w tym samym miejscu jest ich anulowanie
+    var fill = wait.length > 1 ? '<button class="pill s press" data-pact="stopall">Anuluj wszystkie (' + wait.length + ")</button>" :
+      todo.length > (next ? 0 : 1) ? '<button class="pill s press" data-pact="makeall">' + (next ? "Dorób brakujące (" : "Zrób wszystkie (") + todo.length + ")</button>" : "";
     var html = albumHtml({
       back: '<a class="pbk press" href="/zeszyty/#podcasty" data-link data-dir="back">' + CHEV_L + "Podcasty</a>",
       share: tp.some(function (t) { return t.ep; }) ? "sharealbum" : "", place: sub.place, name: sub.name, line: lineOf(tp, examOf(sub, e.ME.m)),
-      key: next ? '<button class="jkey pap" data-pact="albumplay">' + (playing ? PAUSE_S + "Pauza" : PLAY_S + "Słuchaj") + "</button>" : todo.length ? '<button class="jkey pap" data-pact="make" data-k="' + esc(todo[0].key) + '">Zrób pierwszy odcinek</button>' : "",
+      key: next ? '<button class="jkey pap" data-pact="albumplay">' + (playing ? PAUSE_S + "Pauza" : PLAY_S + "Słuchaj") + "</button>" : first ? '<button class="jkey pap" data-pact="make" data-k="' + esc(first.key) + '">Zrób pierwszy odcinek</button>' : "",
       list: parts.map(function (p, pi) {
         var all = p.again.concat(p.topics), many = parts.length > 1 || p.exam;
         return "<div>" + '<div class="ppart"><h2 class="d">' + (many ? "Część " + (pi + 1) : "Odcinki") + "</h2><span>" + (p.exam ? esc(beforeExam(p.exam.title)) + " " + p.exam.date.getDate() + " " + e.MONTHS[p.exam.date.getMonth()] : "") + "</span>" + (pi ? "" : fill) + "</div>" +
-          '<div class="plist">' + all.map(function (t) { return rowHtml(t, !next && t === todo[0]); }).join("") + "</div></div>";
+          '<div class="plist">' + all.map(function (t) { return rowHtml(t, t === first); }).join("") + "</div></div>";
       }).join("")
     });
     var s = e.fieldScreen(sub.place, "kol nau alb", html, dir);
-    s._album = { sub: sub, tp: tp, next: next, missing: missing };
+    s._album = { sub: sub, tp: tp, next: next, missing: missing, wait: wait, first: first, sig: sigOf(tp) };
     if (keepY != null) window.scrollTo(0, keepY);
     return s;
   }
@@ -234,20 +237,22 @@
     var right, num = '<span class="pn d">' + t.no + "</span>", cls = "";
     // błąd: pełny tekst jest w dymku, w wierszu tylko krótko i od razu ponowienie
     if (job && job.state === "blad") { right = '<button class="pill s sm press" data-pact="make" data-k="' + esc(t.key) + '">Jeszcze raz</button>'; cls = " miss"; }
-    else if (job) { right = '<span class="pmk"><i></i>' + esc(job.msg) + "</span>"; cls = " miss"; }
+    else if (job) { right = (job.state === "czeka" ? "" : '<span class="pmk"><i></i></span>') + (canStop(job) ? '<button class="pill s sm press" data-pact="stop" data-k="' + esc(t.key) + '">Anuluj</button>' : ""); right = '<span class="pr">' + right + "</span>"; cls = " miss job"; }
     else if (cur) { num = '<span class="pn">' + BARS + "</span>"; cls = " cur"; right = '<span class="pr on">' + minLeft(PL.dur() - PL.time()) + "</span>"; }
     else if (t.ep && done(t.ep.id)) { cls = " dn"; right = '<span class="pr">' + OK_S + "wysłuchany</span>"; }
     else if (t.ep && pos(t.ep.id) > 5) right = '<span class="pr">' + minLeft((t.ep.seconds || t.ep.min * 60) - pos(t.ep.id)) + "</span>";
     else if (t.ep) right = '<span class="pr">' + (t.ep.min ? t.ep.min + " min" : "") + "</span>";
     else { cls = " miss"; right = only ? "" : canMake(t) ? '<button class="pill s sm press" data-pact="make" data-k="' + esc(t.key) + '">Dorób</button>' : '<span class="pr mut">mało notatek</span>'; }
     return '<div class="prow' + cls + '" data-k="' + esc(t.key) + '"' + (t.ep ? ' data-pact="row" role="button" tabindex="0"' : "") + ">" + num +
-      '<span class="pt">' + name(t.title) + '</span><span class="pd">' + (t.both ? "wykład i ćwiczenia, " : "") + esc(dayText(t.date)) + "</span>" + right + "</div>";
+      '<span class="pt">' + name(t.title) + '</span><span class="pd">' + (live(job) ? esc(job.msg) : (t.both ? "wykład i ćwiczenia, " : "") + esc(dayText(t.date))) + "</span>" + right + "</div>";
   }
   function refreshRows() {
     var s = E().current(), al = s && s._album;
     if (!al) return;
+    // zmienił się skład kolejki: razem z wierszami zmienia się przycisk nad listą i ten na polu
+    if (al.sig !== sigOf(al.tp)) { albumDraw(al.sub, E().ME.pods, null, window.scrollY); return; }
     // wspólny odcinek bywa na płycie dwa razy: przy kolokwium i przy egzaminie
-    al.tp.forEach(function (t) { s.querySelectorAll('.prow[data-k="' + t.key + '"]').forEach(function (r) { r.outerHTML = rowHtml(t); }); });
+    al.tp.forEach(function (t) { s.querySelectorAll('.prow[data-k="' + t.key + '"]').forEach(function (r) { r.outerHTML = rowHtml(t, t === al.first); }); });
   }
 
   // ---------- silnik odtwarzania (jeden na całą stronę) ----------
@@ -606,6 +611,10 @@
 
   // ---------- odcinek z notatki: karta i robienie ----------
   var JOBS = POD.jobs = {};
+  function live(job) { return !!job && job.state !== "blad"; }
+  // nagrania lektorów, które już trwa, serwer nie umie przerwać; czekające i pisane tak
+  function canStop(job) { return live(job) && job.state !== "glos" && !job.stop; }
+  function sigOf(tp) { return tp.map(function (t) { var j = JOBS[t.key]; return canStop(j) ? 2 : live(j) ? 1 : 0; }).join(""); }
   function tts(path, body) {
     var e = E();
     return e.AU.ready().then(function () { return e.AU.session(); }).then(function (sess) {
@@ -628,7 +637,7 @@
   function sheetFor(t) {
     var e = E(), job = JOBS[t.key];
     if (job && job.state !== "blad") {
-      e.sheet('<div class="pmake"><h2 class="d">Robię odcinek</h2><div class="pink"><i></i></div><p class="mut">' + esc(job.msg) + " · zwykle dwie minuty</p><p class=\"mut small\">Możesz zamknąć, odcinek zrobi się dalej.</p></div>", t.s.place);
+      e.sheet('<div class="pmake"><h2 class="d">Robię odcinek</h2><div class="pink"><i></i></div><p class="mut">' + esc(job.msg) + " · zwykle dwie minuty</p><p class=\"mut small\">Możesz zamknąć, odcinek zrobi się dalej.</p>" + (canStop(job) ? '<button class="pill w full press" style="margin-top:14px" data-pact="stop" data-k="' + esc(t.key) + '">Anuluj</button>' : "") + "</div>", t.s.place);
       return;
     }
     if (!canMake(t)) { e.sheet('<div class="pmake"><h2 class="d">Odcinek z tej notatki</h2><p class="mut">W tej notatce jest za mało treści na odcinek.</p></div>', t.s.place); return; }
@@ -649,26 +658,64 @@
     setTimeout(function () { if (JOBS[t.key] && JOBS[t.key].state === "blad") { delete JOBS[t.key]; refreshRows(); } }, 15000);
   }
   POD.make = function (t, focus) {
-    if (JOBS[t.key] && JOBS[t.key].state !== "blad") return Promise.resolve();
-    JOBS[t.key] = { state: "czeka", msg: SAY.czeka, t: t }; refreshRows();
+    var job = JOBS[t.key];
+    if (live(job) && !job.plan) return Promise.resolve();
+    // sent: zlecenie w drodze na serwer, więc nie ma go jeszcze na liście z /jobs
+    job = JOBS[t.key] = { state: "czeka", msg: SAY.czeka, t: t }; refreshRows();
     var e = E(), r;
     try { r = request(t, focus); } catch (err) { failed(t, "Nie udało się przygotować notatki."); return Promise.resolve(); }
-    return tts("/make", { id: t.key, prompt: r.prompt, material: r.material, meta: r.meta }).then(function (res) {
+    return job.sent = tts("/make", { id: t.key, prompt: r.prompt, material: r.material, meta: r.meta }).then(function (res) {
       return res.json().catch(function () { return {}; }).then(function (j) {
         if (!res.ok) {
           var m = (j && j.error && j.error.message) || "Nie udało się zlecić odcinka. Spróbuj za chwilę.";
           if (res.status === 402 && j.next_free_at) { var nf = new Date(j.next_free_at); m += ". Kolejny: " + nf.getDate() + " " + e.MONTHS[nf.getMonth()] + "."; }
           throw new Error(m);
         }
+        if (JOBS[t.key] !== job) return;
         if (j.state === "gotowe") { delete JOBS[t.key]; finished([t.key]); return; }
+        if (job.stop) { job.sent = null; return; }
         JOBS[t.key] = { state: j.state || "czeka", msg: SAY[j.state] || SAY.czeka, t: t }; refreshRows(); watch();
         if ($("#sh.on .pmake") && POD._sheetTopic === t) sheetFor(t);
       });
-    }).catch(function (err) { failed(t, (err && err.message) || "Nie udało się zlecić odcinka."); });
+    }).catch(function (err) { if (JOBS[t.key] !== job) return; if (job.stop) { delete JOBS[t.key]; refreshRows(); return; } failed(t, (err && err.message) || "Nie udało się zlecić odcinka."); });
   };
   // „Dorób brakujące”: zlecenia po kolei (każde trwa chwilę), robi je serwer
   POD.makeAll = function (list) {
-    return list.reduce(function (p, t) { return p.then(function () { return POD.make(t, ""); }); }, Promise.resolve());
+    // wszystkie od razu stoją na liście jako czekające (plan), żeby dało się je anulować, zanim pójdą na serwer
+    list.forEach(function (t) { if (!live(JOBS[t.key])) JOBS[t.key] = { state: "czeka", msg: SAY.czeka, t: t, plan: true }; });
+    refreshRows();
+    return list.reduce(function (p, t) { return p.then(function () { if (JOBS[t.key] && JOBS[t.key].plan) return POD.make(t, ""); }); }, Promise.resolve());
+  };
+  // Anulowanie: niewysłane znikają od razu, wysłane zdejmuje serwer (tts /cancel)
+  POD.stop = function (keys) {
+    var e = E(), ask = [], sends = [], n = 0;
+    keys.forEach(function (k) {
+      var j = JOBS[k]; if (!canStop(j)) return;
+      if (j.plan) { delete JOBS[k]; n++; return; }
+      j.stop = true; j.msg = "Anuluję"; ask.push(k); if (j.sent) sends.push(j.sent);
+    });
+    refreshRows();
+    function say(run) {
+      var parts = []; if (n) parts.push(n > 1 ? "Anulowane: " + e.plural(n, "odcinek", "odcinki", "odcinków") : "Odcinek anulowany");
+      if (run) parts.push(run > 1 ? "Te, które już nagrywają lektorzy, dokończą się" : "Ten, który już nagrywają lektorzy, dokończy się");
+      if (parts.length) e.toast(parts.join(". "));
+    }
+    if (!ask.length) { say(0); return Promise.resolve(); }
+    return Promise.all(sends).then(function () { return tts("/cancel", { ids: ask }); }).then(function (res) {
+      if (!res.ok) throw new Error();
+      return res.json();
+    }).then(function (j) {
+      var run = (j.running || []).filter(function (k) { return JOBS[k]; });
+      ask.forEach(function (k) { if (run.indexOf(k) < 0) { if (JOBS[k]) delete JOBS[k]; } });
+      run.forEach(function (k) { JOBS[k] = { state: "glos", msg: SAY.glos, t: JOBS[k].t }; });
+      n += (j.cancelled || []).length; refreshRows(); say(run.length);
+      // w chwili anulowania mógł się akurat skończyć: wtedy jest już na liście odcinków
+      if (ask.length > run.length + (j.cancelled || []).length) { e.ME.pods = null; e.podList().then(function () { var s = e.current(); if (s && s._album) albumDraw(s._album.sub, e.ME.pods, null, window.scrollY); }); }
+      if (active()) watch();
+    }).catch(function () {
+      ask.forEach(function (k) { if (JOBS[k]) { JOBS[k].stop = false; JOBS[k].msg = SAY[JOBS[k].state] || SAY.czeka; } });
+      refreshRows(); e.toast("Nie udało się anulować. Spróbuj jeszcze raz.");
+    });
   };
   // Stan kolejki z serwera: co kilka sekund, gdy strona jest widoczna i coś się robi; po powrocie na stronę od razu
   var watching = null;
@@ -685,10 +732,11 @@
       j.jobs.forEach(function (x) {
         seen[x.id] = 1;
         var mine = JOBS[x.id] || {}; if (!JOBS[x.id]) added = true;
+        if (mine.stop || mine.plan) return;
         if (x.state === "blad") { if (mine.state !== "blad") failed(mine.t || { key: x.id }, x.msg || "Nie udało się zrobić odcinka."); return; }
         JOBS[x.id] = { state: x.state, msg: x.msg || SAY[x.state] || SAY.czeka, t: mine.t };
       });
-      Object.keys(JOBS).forEach(function (k) { if (!seen[k] && JOBS[k].state !== "blad") { delete JOBS[k]; gone.push(k); } });
+      Object.keys(JOBS).forEach(function (k) { if (!seen[k] && live(JOBS[k]) && !JOBS[k].stop && !JOBS[k].plan && !JOBS[k].sent) { delete JOBS[k]; gone.push(k); } });
       var cur = e.current();
       if (added && cur && cur._album) albumDraw(cur._album.sub, e.ME.pods, null, window.scrollY); else refreshRows();
       var sh = $("#sh.on .pmake"); if (sh && POD._sheetTopic && JOBS[POD._sheetTopic.key]) sheetFor(POD._sheetTopic);
@@ -942,11 +990,12 @@
       setTimeout(refreshRows, 50);
     }
     else if (act === "make" && s && s._album) { var t2 = s._album.tp.filter(function (x) { return x.key === a.dataset.k; })[0]; if (t2) { POD._sheetTopic = t2; sheetFor(t2); } }
+    else if (act === "stop") { if ($("#sh.on .pmake")) e.sheet(null); POD.stop([a.dataset.k]); }
+    else if (act === "stopall" && s && s._album) POD.stop(s._album.wait.map(function (x) { return x.key; }));
     else if (act === "makeall" && s && s._album) {
-      var todo = s._album.missing.filter(function (x) { return !JOBS[x.key] || JOBS[x.key].state === "blad"; });
-      var al2 = s._album;
-      POD.makeAll(todo).then(function () { var c3 = e.current(); if (c3 && c3._album === al2) albumDraw(al2.sub, e.ME.pods, null, window.scrollY); });
-      e.toast(todo.length > 1 ? "Robię " + E().plural(todo.length, "odcinek", "odcinki", "odcinków") + " po kolei. Możesz zamknąć stronę." : todo.length ? "Robię odcinek. Możesz zamknąć stronę." : "Brakujące odcinki już się robią");
+      var todo = s._album.missing.filter(function (x) { return !live(JOBS[x.key]); });
+      POD.makeAll(todo).then(function () { if (todo.length > 1 && todo.some(function (x) { return live(JOBS[x.key]); })) e.toast("Możesz zamknąć stronę, odcinki zrobią się dalej."); });
+      e.toast(todo.length > 1 ? "Robię " + E().plural(todo.length, "odcinek", "odcinki", "odcinków") + " po kolei" : todo.length ? "Robię odcinek. Możesz zamknąć stronę." : "Brakujące odcinki już się robią");
     }
     else if (act === "go") {
       var t3 = POD._sheetTopic; if (!t3 || t3.key !== a.dataset.k) return;

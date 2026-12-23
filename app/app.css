@@ -2319,6 +2319,7 @@ h2.d.sgh{font-size:21px;font-weight:800;letter-spacing:-.01em;text-transform:non
 .prow.cur{background:var(--papier);color:var(--tusz);border-radius:18px;margin:4px -12px;padding:14px 14px 14px 12px}
 .prow.cur .pd{color:inherit}.prow.cur .pr{font-weight:750}
 .pmk{color:var(--cap)}
+.prow.job .pn{opacity:1}.prow.job .pr{gap:12px;color:var(--tusz)}.prow.job .pmk i{width:44px}
 .plist+.pcta{margin-top:18px}.alb .nfoot{margin-top:18px}
 .prow:focus-visible{outline:2px solid var(--sky);outline-offset:2px;border-radius:12px}
 @media (min-width:760px){
