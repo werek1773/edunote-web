@@ -86,6 +86,15 @@
   // rysuje ją app/znak.js, bo tej samej litery używa strona konta
   function hash(s) { var h = 2166136261; s = String(s || ""); for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
   var mono = window.eduMono;
+  // Twój znak: imię i wygląd z profilu na Macu i iPadzie (raz na wejście), do tego czasu zapamiętany albo z imienia
+  var myMark = null;
+  function meMark(who, size) {
+    if (AU && myMark !== who.id) {
+      myMark = who.id;
+      AU.ready().then(function () { return AU.client().rpc("duo_profile_get"); }).then(function (r) { if (r && !r.error && r.data) eduInk(who.id, r.data.ink, r.data.name); }).catch(function () { myMark = null; });
+    }
+    return mono(ME.m && ME.m.name || who.name || who.email || "?", size, false, who.id);
+  }
 
   // ---------- miejsca (okładki zeszytów, jak w aplikacji) ----------
   // Miejsce przedmiotu przydziela aplikacja na Macu i iPadzie; link niesie je od 1.2.1 (placeOf), starszy nie: tu z nazwy przedmiotu,
@@ -323,7 +332,7 @@
     ["kol", "kob"].forEach(function (k) { document.body.classList.toggle(k, tint === k); });
     if (!tint) paint(null);
     barEl.innerHTML = !on ? "" : '<a class="wlogo press" href="' + (who ? "/zeszyty/" : "/") + '" data-link data-dir="tab" aria-label="EduNote"><img src="/app/m/logo-kos.svg" alt="EduNote"></a><span class="wr">' +
-      (who ? '<a class="circ press' + (parse(location).page === "szukaj" ? " on" : "") + '" href="/zeszyty/#szukaj" data-link data-dir="tab" aria-label="Szukaj">' + SEARCH + '</a><a class="circ press" href="/zeszyty/#ja" data-link data-dir="tab" aria-label="Twoje konto">' + mono(ME.m && ME.m.name || who.name || who.email || "?", 26) + "</a>"
+      (who ? '<a class="circ press' + (parse(location).page === "szukaj" ? " on" : "") + '" href="/zeszyty/#szukaj" data-link data-dir="tab" aria-label="Szukaj">' + SEARCH + '</a><a class="ja press" href="/zeszyty/#ja" data-link data-dir="tab" aria-label="Twoje konto">' + meMark(who, 46) + "</a>"
         : '<a class="wlink press" href="/" data-link>O EduNote</a><a class="pill w press" href="/zeszyty/#zaloguj" data-link data-dir="up">Zaloguj się</a>') + "</span>";
   }
   // Dziś: pasy wchodzą kolorem pod pasek u góry, a pasek dostaje tło dopiero za nimi
@@ -467,7 +476,7 @@
       var href = it.kind === "u" ? "/u/#" + it.code : "/" + it.kind + "/" + it.code;
       var sub = it.kind === "u" ? "profil · " + esc(subject) : it.kind === "n" ? esc(it.topic || "notatka") : (it.author ? "od: " + esc(it.author) : "");
       var gone = it.expires_at && new Date(it.expires_at) < new Date();
-      return '<a class="covbtn press" href="' + href + '" data-link>' + (it.kind === "u" ? '<div class="cv" style="--s:.66;--k:#6A3357;display:grid;place-items:center">' + mono(subject, 92) + "</div>" : cover(subject, place, 0.66, it.kind === "p" ? it.lessons : 0)) +
+      return '<a class="covbtn press" href="' + href + '" data-link>' + (it.kind === "u" ? '<div class="cv" style="--s:.66;--k:#2A2A22;display:grid;place-items:center">' + mono(subject, 92) + "</div>" : cover(subject, place, 0.66, it.kind === "p" ? it.lessons : 0)) +
         '<div class="covcap">' + sub + (gone ? " · link wygasł" : "") + "</div></a>";
     }).join("");
     var paste = '<form class="lpaste" id="lpaste"><input id="lplink" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Wklej link" aria-label="Link do notatek"><button class="pill w press" type="submit">Otwórz</button></form>';
@@ -509,7 +518,7 @@
       var s = screen("pad web", openBar() +
         '<div class="top"><button class="circ press" data-back aria-label="Wróć">' + I.back + '</button><span class="ttl">Profil</span>' +
         '<span style="width:44px"></span></div>' +
-        '<div class="hdr"><div class="who"><div class="av62">' + mono(nick, 72) + "</div>" +
+        '<div class="hdr"><div class="who"><div class="av62">' + mono(nick, 64) + "</div>" +
         '<div><h1 class="d' + (nick.length > 16 ? " long" : "") + '">' + esc(nick) + '</h1><div class="nick">Notatki z zajęć w EduNote</div></div></div>' +
         '<div class="meta1"><b>' + notes + "</b> " + plural(notes, "notatka", "notatki", "notatek").replace(/^\d+ /, "") + " · <b>" + subjects.length + "</b> " + plural(subjects.length, "przedmiot", "przedmioty", "przedmiotów").replace(/^\d+ /, "") + "</div>" +
         '<div class="acts"><button class="pill w grow press" data-act="saveprofile"><span>' + (saved ? "Zapisane w Zeszytach" : "Zapisz w moich Zeszytach") + '</span></button><button class="circ press" data-act="share" aria-label="Udostępnij profil">' + I.share + "</button>" +
@@ -1121,12 +1130,12 @@
     cap.style.opacity = b ? 1 : 0;
     if (b) requestAnimationFrame(function () { cap.style.left = b.offsetLeft + "px"; cap.style.width = b.offsetWidth + "px"; });
   }
-  var SEARCH = '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#2A2A22" stroke-width="1.9" stroke-linecap="round"><circle cx="7.8" cy="7.8" r="5.3"/><path d="M11.8 11.8l4 4"/></svg>';
+  var SEARCH = '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#2A2A22" stroke-width="2.4" stroke-linecap="round"><circle cx="7.8" cy="7.8" r="5.3"/><path d="M11.8 11.8l4 4"/></svg>';
   function tabTop() {
     var who = AU && AU.peek();
     return '<div class="top tt"><img src="/app/m/logo-kos.svg" alt="EduNote" style="height:30px"><span style="display:flex;gap:10px">' +
       (who ? '<a class="circ press" href="/zeszyty/#szukaj" data-link aria-label="Szukaj">' + SEARCH + "</a>" : "") +
-      (who ? '<a class="circ press" href="/zeszyty/#ja" data-link aria-label="Twoje konto">' + mono(ME.m && ME.m.name || who.name || who.email || "?", 26) + "</a>" : (standalone() ? "" : '<a class="pill w sm press" href="/" data-link>O EduNote</a>')) + "</span></div>";
+      (who ? '<a class="ja press" href="/zeszyty/#ja" data-link aria-label="Twoje konto">' + meMark(who, 46) + "</a>" : (standalone() ? "" : '<a class="pill w sm press" href="/" data-link>O EduNote</a>')) + "</span></div>";
   }
   function h1(t, sub) { return '<h1 class="d h1t">' + t + "</h1>" + (sub ? '<div class="mut small" style="margin-top:6px">' + sub + "</div>" : ""); }
 
@@ -1152,7 +1161,7 @@
   function savedPeople() {
     return lib().items.filter(function (it) { return !it.hidden && it.kind === "u"; }).map(function (it) {
       var n = it.nickname || it.subject || "?";
-      return '<a class="pp press" href="/u/#' + esc(it.code) + '" data-link><span class="av">' + mono(n, 52) + "</span><span>" + esc(String(n).split(" ")[0]) + "</span></a>";
+      return '<a class="pp press" href="/u/#' + esc(it.code) + '" data-link><span class="av">' + mono(n, 56) + "</span><span>" + esc(String(n).split(" ")[0]) + "</span></a>";
     }).join("");
   }
   // osobna półka „Ludzie z roku” pod zeszytami (profil to osoba, nie zeszyt)
@@ -1236,7 +1245,7 @@
     var friends = saved.map(function (it) {
       var subject = it.subject || it.nickname || "Zeszyt", place = it.place || placeFor(subject, taken);
       var href = it.kind === "u" ? "/u/#" + it.code : "/" + it.kind + "/" + it.code;
-      return '<a class="press" href="' + href + '" data-link>' + (it.kind === "u" ? '<div class="cv" style="--s:.64;--k:#6A3357;display:grid;place-items:center">' + mono(subject, 80) + "</div>" : cover(subject, place, 0.64, it.kind === "p" ? it.lessons : 0)) +
+      return '<a class="press" href="' + href + '" data-link>' + (it.kind === "u" ? '<div class="cv" style="--s:.64;--k:#2A2A22;display:grid;place-items:center">' + mono(subject, 80) + "</div>" : cover(subject, place, 0.64, it.kind === "p" ? it.lessons : 0)) +
         '<div class="cnt"' + (it.kind === "p" ? ' data-news="' + esc(it.code) + '" data-had="' + (it.lessons || 0) + '"' : "") + ">" + esc(it.kind === "u" ? "profil" : it.author ? "od: " + it.author : it.topic || "") + "</div></a>";
     }).join("");
     screen("pad shelf", tabTop() + h1("Zeszyty") +
@@ -2152,6 +2161,8 @@
     return AU.ready().then(function () { var c = AU.client(); return Promise.all([c.rpc("duo_pairs"), c.rpc("duo_partner_notes", { p_limit: 200 })]).then(function (r) {
       var ns = ((r[1] && r[1].data) || []).slice().sort(function (x, y) { var a = duoIso(x) || "", b = duoIso(y) || ""; return a === b ? (y.start_minute || 0) - (x.start_minute || 0) : a < b ? 1 : -1; });
       ME.duo = { pairs: (r[0] && r[0].data) || [], notes: ns };
+      // wygląd znaku każdej osoby z jej profilu (lista par go nie niesie)
+      ME.duo.pairs.forEach(function (p) { c.rpc("duo_partner_profile", { p_partner: p.partner_id }).then(function (x) { if (x && x.data) eduInk(p.partner_id, x.data.ink); }, function () {}); });
       return ME.duo;
     }); });
   }
@@ -2159,14 +2170,14 @@
     screen("pad", tabTop() + h1("Duo") + '<div class="sk" style="height:84px;margin-top:20px"></div><div class="sk" style="height:120px;margin-top:14px"></div>', dir);
     return Promise.all([duoData(), duoLive()]).then(function (rr) {
       var du = rr[0], lv = rr[1];
-      var ppl = '<button class="pp add press" data-act="invite"><span class="av" style="font-size:26px;font-weight:400">+</span><span>Zaproś</span></button>' +
-        du.pairs.map(function (p) { return '<a class="pp press" href="/zeszyty/#duo/o/' + esc(p.partner_id) + '" data-link><span class="av">' + mono(p.name || "?", 52, !!lv[String(p.partner_id)]) + "</span><span>" + esc(String(p.name || "").split(" ")[0]) + "</span>" + (lv[String(p.partner_id)] ? '<span class="lvs">notuje</span>' : "") + "</a>"; }).join("") + savedPeople();
+      var ppl = '<button class="pp add press" data-act="invite"><span class="av">' + mono("+", 56) + '</span><span>Zaproś</span></button>' +
+        du.pairs.map(function (p) { return '<a class="pp press" href="/zeszyty/#duo/o/' + esc(p.partner_id) + '" data-link><span class="av">' + mono(p.name || "?", 56, !!lv[String(p.partner_id)], p.partner_id) + "</span><span>" + esc(String(p.name || "").split(" ")[0]) + "</span>" + (lv[String(p.partner_id)] ? '<span class="lvs">notuje</span>' : "") + "</a>"; }).join("") + savedPeople();
       // zajęcia znajomych jako pasy w kolorze przedmiotu, z miastem po prawej (jak Dziś)
       var lastDay = "";
       var feed = du.notes.slice(0, 30).map(function (n) {
         var day = duoIso(n), sep = "", t = n.topic || "Notatka z zajęć";
         if (day && day !== lastDay) { lastDay = day; var dd = daysTo(d(day) || new Date()); sep = '<h2 class="d dzien">' + (dd === 0 ? "Dziś" : dd === -1 ? "Wczoraj" : capital(dayLong(day))) + "</h2>"; }
-        return sep + '<a class="dpz press" style="' + fieldVars(duoPlace(n)) + '" href="/zeszyty/#duo/n/' + esc(n.id) + '" data-link><span class="dpo">' + mono(n.owner_name || "?", 34) + "<span><b>" + esc(String(n.owner_name || "").split(" ")[0]) + "</b>" + (n.start_minute >= 0 ? ", " + hm(n.start_minute) : "") + '</span></span><b class="d" style="--w:' + (longest(t) * 0.76).toFixed(2) + '">' + bezSierotek(esc(t)) + '</b><span class="dpc">' + esc([n.subject_name, n.lesson_type].filter(Boolean).join(", ")) + "</span></a>";
+        return sep + '<a class="dpz press" style="' + fieldVars(duoPlace(n)) + '" href="/zeszyty/#duo/n/' + esc(n.id) + '" data-link><span class="dpo">' + mono(n.owner_name || "?", 38, false, n.owner_id) + "<span><b>" + esc(String(n.owner_name || "").split(" ")[0]) + "</b>" + (n.start_minute >= 0 ? ", " + hm(n.start_minute) : "") + '</span></span><b class="d" style="--w:' + (longest(t) * 0.76).toFixed(2) + '">' + bezSierotek(esc(t)) + '</b><span class="dpc">' + esc([n.subject_name, n.lesson_type].filter(Boolean).join(", ")) + "</span></a>";
       }).join("");
       screen("pad duos", tabTop() + h1("Duo") + '<div class="duo2"><aside><div class="ppl">' + ppl + '</div></aside><div class="dfeed">' +
         (feed || '<div class="zpole" style="' + fieldVars("wenecja") + '"><h2 class="d">' + (du.pairs.length ? "Jeszcze cicho" : "Razem łatwiej") + "</h2><p>" + (du.pairs.length ? "Gdy ktoś z Duo zanotuje zajęcia, notatka pojawi się tutaj." : "Notatki osoby z roku będą tutaj obok Twoich.") + "</p>" + (du.pairs.length ? "" : '<button class="jkey pap" data-act="invite">Zaproś</button>') + "</div>") + "</div></div>", null);
@@ -2373,7 +2384,7 @@
         return '<a class="dzr press" href="/zeszyty/#duo/n/' + esc(n.id) + '" data-link><span class="dzm"><img src="/app/m/ikona-' + s.place + '.svg" width="38" height="38" alt=""></span><span class="dzt"><b class="d">' + esc(n.topic || t[2]) + "</b><span>" + esc(s.name) + ", " + esc(t[0] !== "inne" ? t[2].toLowerCase() : n.lesson_type || "zajęcia") + '</span></span><span class="dzw">' + (dt ? dt.getDate() + " " + MON3[dt.getMonth()] : "") + "</span></a>";
       }).join("");
       var s = screen("pad web", topBar({ back: true, title: "Duo" }) +
-        '<div class="hdr"><div class="who"><div class="av62">' + mono(P.name, 72, !!cur) + "</div>" +
+        '<div class="hdr"><div class="who"><div class="av62">' + mono(P.name, 64, !!cur, P.id) + "</div>" +
         '<div><h1 class="d' + (P.name.length > 16 ? " long" : "") + '">' + esc(P.name) + '</h1><div class="nick">' + esc(line) + "</div>" +
         (cur ? '<div class="lvn">Notuje teraz' + (cur.name ? " · " + esc([cur.name, cur.room].filter(Boolean).join(" · ")) : "") + "</div>" : "") + "</div></div>" +
         '<div class="meta1"><b>' + P.notes.length + "</b> " + plural(P.notes.length, "notatka", "notatki", "notatek").replace(/^\d+ /, "") + " · <b>" + P.subs.length + "</b> " + plural(P.subs.length, "przedmiot", "przedmioty", "przedmiotów").replace(/^\d+ /, "") + "</div>" +
@@ -2513,7 +2524,7 @@
           });
           du.pairs.forEach(function (p) {
             var nm = String(p.name || ""), has = du.notes.filter(function (n) { return n.owner_id === p.partner_id && SY.fold([n.topic, n.summary].join(" ")).indexOf(t) >= 0; }).length;
-            if (SY.fold(nm).indexOf(t) >= 0 || has) ppl.push('<a class="srow press" href="/zeszyty/#duo/o/' + esc(p.partner_id) + '" data-link>' + mono(nm || "?", 40) + '<span class="sx"><b>' + mark(nm, t) + "</b><span>" + (has ? "W Duo · " + plural(has, "notatka", "notatki", "notatek") + " o tym" : "W Duo") + "</span></span></a>");
+            if (SY.fold(nm).indexOf(t) >= 0 || has) ppl.push('<a class="srow press" href="/zeszyty/#duo/o/' + esc(p.partner_id) + '" data-link>' + mono(nm || "?", 42, false, p.partner_id) + '<span class="sx"><b>' + mark(nm, t) + "</b><span>" + (has ? "W Duo · " + plural(has, "notatka", "notatki", "notatek") + " o tym" : "W Duo") + "</span></span></a>");
           });
         }
         function grp(h, l, max) { return l.length ? '<h2 class="d sgh">' + h + "</h2>" + l.slice(0, max).join("") : ""; }
@@ -2537,7 +2548,7 @@
       var pv = r[3] && !r[3].error && r[3].data ? r[3].data : null;
       var name = String(pr.name || (m && m.name) || who.name || "").trim();
       var line = [[pr.field, pr.year ? pr.year + " rok" : ""].filter(Boolean).join(", "), pr.university].filter(Boolean).join(" · ");
-      var s = fieldScreen("athens", "kob mej", band({ cls: "mbn", over: "Twój profil", html: '<div class="who"><div class="av62">' + mono(name || who.email, 72) + '</div><div><h1 class="d' + (name.length > 16 ? " long" : "") + '">' + esc(name || "Twoje konto") + '</h1><div class="nick">' + esc(line || (/@privaterelay\.appleid\.com$/i.test(who.email) ? "konto Apple" : who.email)) + '</div></div></div><button class="pill w dbf press" data-act="meedit">Edytuj profil</button>' }) + '<div class="mjp">' +
+      var s = fieldScreen("athens", "kob mej", band({ cls: "mbn", over: "Twój profil", html: '<div class="who"><div class="av62">' + mono(name || who.email, 64, false, who.id) + '</div><div><h1 class="d' + (name.length > 16 ? " long" : "") + '">' + esc(name || "Twoje konto") + '</h1><div class="nick">' + esc(line || (/@privaterelay\.appleid\.com$/i.test(who.email) ? "konto Apple" : who.email)) + '</div></div></div><button class="pill w dbf press" data-act="meedit">Edytuj profil</button>' }) + '<div class="mjp">' +
         '<button class="card mbio press" data-act="meedit"><span class="fl">Opis</span><span>' + (pr.bio ? esc(pr.bio) : '<span class="mut">Kierunek, rok, czego się uczysz</span>') + "</span></button>" +
         (code ? '<button class="jkey ink full" data-act="meshare" style="margin-top:16px">Udostępnij profil</button>' : "") +
         (pv ? whoSees(pv, code, m) : "") +
@@ -2643,7 +2654,7 @@
     else if (act === "sharelink") { sheet(null); share("EduNote", "Uczę się z EduNote. Dołącz, wymienimy się notatkami:", location.origin + "/"); }
     else if (act === "signout") {
       var uid = ME.uid;
-      AU.signOut().then(function () { return uid ? SY.clear(uid) : null; }).then(function () { ME.m = null; ME.duo = null; ME.pods = null; TS = null; try { localStorage.removeItem(TS_KEY); } catch (e) {} replaceTo("/zeszyty/", "back"); toast("Wylogowano"); });
+      eduInk(null); myMark = null; AU.signOut().then(function () { return uid ? SY.clear(uid) : null; }).then(function () { ME.m = null; ME.duo = null; ME.pods = null; TS = null; try { localStorage.removeItem(TS_KEY); } catch (e) {} replaceTo("/zeszyty/", "back"); toast("Wylogowano"); });
     }
     else if (act === "closesheet") { sheet(null); $("#arrowhint").classList.remove("on"); }
     else if (act === "openbrowser") openBrowser();

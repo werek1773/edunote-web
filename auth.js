@@ -248,7 +248,7 @@
   function session() { return ready().then(function () { return sb().auth.getSession(); }).then(function (r) { return r.data.session; }); }
   function onChange(fn) { return sb().auth.onAuthStateChange(function (event, s) { fn(event, s); }); }
   function signOut() {
-    try { localStorage.removeItem(NAME); } catch (e) {}
+    try { localStorage.removeItem(NAME); localStorage.removeItem("edunote.znaki"); } catch (e) {}
     return ready().then(function () { return sb().auth.signOut({ scope: "local" }); });
   }
 

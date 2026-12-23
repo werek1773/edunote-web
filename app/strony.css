@@ -170,3 +170,7 @@ body:has(main.m404){--pole:#F0899A;--tusz:#5A0C1D;background:var(--pole);color:v
 @media (max-width:759px){.sbar:has(~.acct){display:none}.acct{padding-top:12px}}
 
 @media (min-width:1080px){main.acct>h1{padding-right:0;font-size:52px}}
+
+/* prawy górny róg: Twój znak stoi sam, jak naklejka z jasną obwódką, zamiast litery w białym kółku */
+.ja{width:46px;height:44px;display:grid;place-items:center;flex:none;text-decoration:none;--ob:#FFFEFA}
+.ja .mono{overflow:visible;display:block;pointer-events:none}

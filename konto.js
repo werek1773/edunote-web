@@ -35,8 +35,9 @@
   function signedIn(session) {
     user = session.user;
     var meta = user.user_metadata || {}, providers = (user.app_metadata && user.app_metadata.providers) || [user.app_metadata && user.app_metadata.provider];
-    function znak() { var w = A.peek() || {}; $("who-initial").innerHTML = eduMono(w.name || w.email || "?", 64); $("me-circ").innerHTML = eduMono(w.name || w.email || "?", 26); }
+    function znak() { var w = A.peek() || {}; $("who-initial").innerHTML = eduMono(w.name || w.email || "?", 64, false, user.id); $("me-circ").innerHTML = eduMono(w.name || w.email || "?", 46, false, user.id); }
     znak(); A.personName().then(znak);
+    A.client().rpc("duo_profile_get").then(function (r) { if (r && !r.error && r.data) eduInk(user.id, r.data.ink, r.data.name); }, function () { /* zostaje znak z imienia */ });
     breakable($("who-email"), user.email || "Konto bez adresu e‑mail");
     $("who-via").textContent = providers.filter(Boolean).map(function (p) { return VIA[p] || p; }).join(" · ");
     ["who-box", "devices-box", "actions-box"].forEach(function (id) { $(id).classList.remove("hidden"); });

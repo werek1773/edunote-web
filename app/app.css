@@ -2538,3 +2538,8 @@ body.has-wbar #app{min-height:calc(100dvh - var(--wb))}
 @media (max-width:759px){.scr:has(>.foot)>.car{display:grid;grid-template-columns:1fr 1fr;gap:20px 14px;overflow:visible;margin:0;padding:8px 0 90px}.scr:has(>.foot)>.car .cv{width:100%}}
 .sh .mrow:first-of-type,.sh h2+.pill.full,.sh h3+.pill.full{margin-top:16px}
 .gosc .lcard button:disabled,.gosc .lcard .pill[disabled]{background:var(--papier)!important;color:var(--tusz)!important;opacity:.6}
+
+/* prawy górny róg: Twój znak stoi sam, jak naklejka z jasną obwódką, zamiast litery w białym kółku */
+.ja{width:46px;height:44px;display:grid;place-items:center;flex:none;text-decoration:none;--ob:#FFFEFA}
+.ja .mono{overflow:visible;display:block;pointer-events:none}
+.dpo,.mbn .av62{--ob:#FFFEFA}.pp.add .av{border:0;background:none}
