@@ -166,7 +166,8 @@
     all.sort(function (a, b) { return (has(b) - has(a)) || ((a.ex ? a.ex.date : Infinity) - (b.ex ? b.ex.date : Infinity)); });
     var plan = wallPlan(all.length - 1), odd = all.length % 2 === 0;
     POD._wall = {};
-    return { place: all[0] && all[0].sub.place, html: all.map(function (x, i) {
+    var two = all.slice(all.length > 2 && !odd ? -2 : -1).map(function (x) { return E().poleOf(x.sub.place); });
+    return { place: all[0] && all[0].sub.place, end: two[0] ? "linear-gradient(90deg," + two[0] + " 50%," + (two[1] || two[0]) + " 50%)" : "", html: all.map(function (x, i) {
       var sub = x.sub, c = i ? plan[i - 1] : [all.length > 1 ? 6 : 12, 2], next = x.tp.filter(function (t) { return t.ep && !done(t.ep.id); })[0] || x.tp.filter(function (t) { return t.ep; })[0];
       var href = "/zeszyty/#podcasty/" + sub.id8;
       if (!i) POD._wall = { sub: sub, next: next };
@@ -183,9 +184,10 @@
       return e.fieldScreen("rome", "pad kol lostp", e.tabTop() + '<div class="lost"><h1 class="d">Podcasty</h1><p>Tu będą odcinki z Twoich notatek. Otwórz notatkę i stuknij „Odcinek”.</p><a class="jkey pap" href="/zeszyty/" data-link>Moje zeszyty</a></div><div class="lostart"></div>', dir);
     }
     var s = e.fieldScreen(w.place, "kol sci", '<div class="scw">' + w.html + "</div>", dir);
+    s.style.setProperty("--dol", w.end);
     return load().then(function (list) {
       if (!s.isConnected) return;
-      w = wall(m, list); $(".scw", s).innerHTML = w.html; e.paint(w.place); s._wall = true;
+      w = wall(m, list); $(".scw", s).innerHTML = w.html; s.style.setProperty("--dol", w.end); e.paint(w.place); s._wall = true;
     });
   };
 

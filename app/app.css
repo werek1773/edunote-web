@@ -1798,7 +1798,7 @@ body.has-mini .npill{bottom:calc(84px + env(safe-area-inset-bottom))}
 /* ---------- Dziś jako dzień w pasach (23.12.2026), jak na iPadzie: PadTodayBands_iOS.swift ---------- */
 .scr.dzb{padding-top:0}
 .dbs{--h:clamp(500px,74vh,720px);position:relative}
-@supports (height:1dvh){.dbs{--h:clamp(500px,74dvh,720px)}}
+@supports (height:1svh){.dbs{--h:clamp(500px,74svh,720px)}}
 .dbs>.top.tt{position:absolute;z-index:3;left:20px;right:20px;top:env(safe-area-inset-top)}
 .db{container-type:inline-size;position:relative;display:block;overflow:hidden;background:var(--pole);color:var(--tusz);text-decoration:none}
 .db:before{content:"";position:absolute;right:0;bottom:0;background:var(--img) right bottom/100% auto no-repeat;pointer-events:none}
@@ -2261,14 +2261,20 @@ h2.d.sgh{font-size:21px;font-weight:800;letter-spacing:-.01em;text-transform:non
 
 /* ---------- Podcasty: ściana miast, płyta i odtwarzacz w kolorze przedmiotu (23.12.2026) ---------- */
 .scr.sci{padding:0;max-width:none}
+/* miejsce pod ostatnimi kaflami (dolny pasek Safari, odbicie przy końcu strony) ma ich kolor, a nie kolor górnego pola */
+@media (max-width:759px){.scr.sci:before{content:"";position:fixed;z-index:-1;left:0;right:0;bottom:-40vh;height:80vh;background:var(--dol)}}
 .scw{display:grid;grid-template-columns:1fr 1fr}
 .skt{position:relative;overflow:hidden;container-type:inline-size;display:flex;flex-direction:column;align-items:flex-start;min-height:226px;padding:18px 16px 0;background:var(--pole);color:var(--tusz)}
 .skt>*{position:relative}.skt .ska{position:absolute;inset:0;z-index:1}.skt .jkey,.skt .top{z-index:2}
 .skt:after{content:"";position:absolute;right:0;bottom:0;width:var(--mw,132%);aspect-ratio:1600/660;background:var(--img) 100% 100%/100% auto no-repeat;transition:transform .35s var(--ease)}
-.skt h2.d{hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere;font-size:max(15.5px,min(20px,calc((100cqw - 32px)/var(--w,8))));font-weight:850;letter-spacing:-.01em;line-height:1.08;margin:0}
+/* słów nie dzielimy: długie słowo zmniejsza napis */
+.skt h2.d{overflow-wrap:anywhere;text-wrap:balance;font-size:max(11px,min(20px,calc((100cqw - 32px)/var(--w,8))));font-weight:850;letter-spacing:-.01em;line-height:1.08;margin:0}
 .skt p{font-size:14px;font-weight:600;line-height:1.3;margin-top:6px}
-.skt.all{grid-column:1/-1;--mw:88%}
-.skt.main{grid-column:1/-1;min-height:min(62dvh,520px);padding:env(safe-area-inset-top) 20px 0;--mw:128%}
+/* szeroki kafel: rysunek od krawędzi do krawędzi, wysoki budynek z lewej strony rysunku zostaje za krawędzią, żeby nie wchodził na napis */
+.skt.all{grid-column:1/-1;--mw:126%;min-height:max(240px,44vw)}
+.skt.all h2.d{max-width:78%;font-size:max(11px,min(20px,calc((100cqw - 32px)*.78/var(--w,8))))}
+/* svh: pasek Safari chowany przy przewijaniu nie zmienia wysokości pola */
+.skt.main{grid-column:1/-1;min-height:min(62vh,520px);min-height:min(62svh,520px);padding:env(safe-area-inset-top) 20px 0;--mw:128%}
 .skt.main .top{width:100%}
 .skt.main h1{font-size:min(56px,calc((100cqw - 40px)/var(--w,8)));font-weight:900;letter-spacing:-.025em;line-height:.98;margin:12px 0 10px}
 .skt.main p{font-size:16.5px;font-weight:650}
@@ -2280,11 +2286,11 @@ h2.d.sgh{font-size:21px;font-weight:800;letter-spacing:-.01em;text-transform:non
 .psg i.x{background:none;box-shadow:inset 0 0 0 1.5px var(--tusz);opacity:.5}
 @media (hover:hover){.skt:not(.main):hover:after{transform:scale(1.04);transform-origin:100% 100%}}
 @media (min-width:760px){
-  .scw{grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:minmax(236px,1fr);min-height:calc(100dvh - var(--wb))}
+  .scw{grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:minmax(max(236px,21.5vw),1fr);min-height:calc(100vh - var(--wb));min-height:calc(100svh - var(--wb))}
   .skt,.skt.all,.skt.main{grid-column:span var(--c);grid-row:span var(--r);min-height:0}
-  .skt{padding:26px 26px 0;--mw:112%}.skt.wd,.skt.all{--mw:76%}
-  .skt h2.d{font-size:max(18px,min(28px,calc((100cqw - 52px)/var(--w,8))))}.skt p{font-size:15.5px;margin-top:9px}
-  .skt.wd:after{-webkit-mask:linear-gradient(90deg,transparent,#000 24%);mask:linear-gradient(90deg,transparent,#000 24%)}
+  .skt{padding:26px 26px 0;--mw:112%}.skt.wd{--mw:126%}.skt.all:not(.wd){--mw:112%}
+  .skt h2.d,.skt.all h2.d{max-width:none;font-size:max(12px,min(28px,calc((100cqw - 52px)/var(--w,8))))}
+  .skt.wd h2.d{max-width:74%;font-size:max(12px,min(28px,calc((100cqw - 52px)*.74/var(--w,8))))}.skt p{font-size:15.5px;margin-top:9px}
   .skt.main{padding:20px var(--wg) 0;--mw:101%}
   .skt.main h1{font-size:min(84px,calc((100cqw - 2*var(--wg))/var(--w,8)));margin:0 0 16px}
   .skt.main p{font-size:19px}.skt.main .jkey{height:60px;font-size:20px;padding:0 32px;margin-top:26px}

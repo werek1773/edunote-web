@@ -2706,7 +2706,7 @@
     MONTHS: MONTHS, MON3: MON3, myData: myData, podList: podList, loading: loading, lost: lost, current: function () { return current; },
     noteAIText: noteAIText, typeOf: typeOf, toast: toast, sheet: sheet, nav: nav, replaceTo: replaceTo, plural: plural, AU: AU,
     SUPABASE: SUPABASE, KEY: KEY, daysTo: daysTo, parse: parse, signedIn: signedIn, share: share, rpc: rpc, placeFor: placeFor,
-    openBar: openBar, I: I, subjBy: subjBy, noteBy: noteBy, fieldVars: fieldVars, fieldScreen: fieldScreen, paint: paint, longest: longest, bezSierotek: bezSierotek };
+    openBar: openBar, I: I, subjBy: subjBy, noteBy: noteBy, fieldVars: fieldVars, poleOf: function (p) { return FIELDS[p][0]; }, fieldScreen: fieldScreen, paint: paint, longest: longest, bezSierotek: bezSierotek };
 
   // ---------- start ----------
   // stare linki z kodem po „#” (/p/#KOD) dostają krótki adres, żeby odświeżenie i „wstecz” działały tak samo
