@@ -1,134 +1,291 @@
 <!doctype html>
-<html lang="pl">
+<html lang="pl" class="smooth">
 <head>
 <meta charset="utf-8">
 <script>/* przeprowadzka na edunote.pl (wstawia scripts/publish-web.sh): stara domena oddaje dane z przeglądarki raz, potem tylko przekierowuje */(function(l){if(l.hostname!=="edunote.rozycki.pro")return;var d={},n=0,to=l.pathname+l.search+l.hash;try{if(!localStorage.getItem("edunote.przeniesione")){for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf("edunote.")===0&&k!=="edunote.konto"){d[k]=localStorage.getItem(k);n++}}localStorage.setItem("edunote.przeniesione","1")}}catch(e){}l.replace("https://edunote.pl"+(n?"/przenies/#"+encodeURIComponent(JSON.stringify({to:to,d:d})):to))})(location)</script>
 
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>EduNote: notatki z zajęć, które robią się same · iPad i Mac</title>
-<meta name="description" content="EduNote to aplikacja dla studentów na iPada i Maca: słucha zajęć i od razu robi notatki, fiszki, zadania i podcasty do nauki przed kolokwium.">
-
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#F7F5EE">
+<title>EduNote · Ty słuchasz, EduNote notuje</title>
+<meta name="description" content="EduNote słucha zajęć na Macu albo iPadzie i od razu robi z nich notatki, fiszki i quiz. Cały rok uczy się z nich na telefonie.">
+<meta property="og:title" content="EduNote · Ty słuchasz, EduNote notuje">
+<meta property="og:description" content="Notatki, fiszki i quiz z każdych zajęć. Cały rok uczy się z nich na telefonie. Od studenta dla studentów.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://edunote.pl/img/stara/podglad.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="EduNote: notatki z zajęć dla całego roku, fiszki i quiz w przeglądarce">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/img/stara/zakladka.png" type="image/png">
+<link rel="apple-touch-icon" href="/img/stara/dotyk.png">
+<link rel="manifest" href="/manifest.webmanifest">
 <link rel="canonical" href="https://edunote.pl/">
 <meta property="og:url" content="https://edunote.pl/">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"EduNote","url":"https://edunote.pl/","applicationCategory":"EducationalApplication","operatingSystem":"macOS, iPadOS, Web","inLanguage":"pl","description":"EduNote słucha zajęć i od razu robi notatki, fiszki i powtórki. Notujesz na Macu albo iPadzie, uczysz się także na telefonie.","offers":{"@type":"Offer","price":"0","priceCurrency":"PLN"},"downloadUrl":"https://apps.apple.com/app/id6824044215"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"EduNote","alternateName":"EduNote.pl","url":"https://edunote.pl/"}</script>
-<meta name="color-scheme" content="light">
-<meta name="theme-color" content="#F7F5EE">
-<!-- podgląd na czacie; pod krótkimi adresami /n/KOD i /p/KOD funkcja web-functions/functions/[kind]/[code].js wpisuje tu przedmiot i dzień -->
-<meta property="og:title" content="EduNote: notatki z zajęć, które robią się same · iPad i Mac">
-<meta property="og:description" content="EduNote to aplikacja dla studentów na iPada i Maca: słucha zajęć i od razu robi notatki, fiszki, zadania i podcasty do nauki przed kolokwium.">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="EduNote">
-<meta property="og:image" content="https://edunote.pl/og-kos.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
-<!-- aplikacja z ekranu początkowego (iPhone, Android, Windows) -->
-<link rel="manifest" href="/manifest.webmanifest">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="EduNote">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="apple-touch-icon" href="/app/kos/kos-180.png">
-<link rel="icon" href="/app/kos/kos-32.png" type="image/png" sizes="32x32">
-<link rel="icon" href="/app/kos/kos-48.png" type="image/png" sizes="48x48">
-<link rel="icon" href="/app/kos/kos-96.png" type="image/png" sizes="96x96">
-<link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/app/tresc.css?v=bcbff15a51">
-<link rel="stylesheet" href="/app/app.css?v=bcbff15a51">
+<link rel="stylesheet" href="/style.css?v=8a2f32b71c">
+<script>(function(){var h=location.hash,s="";try{s=localStorage.getItem("edunote.konto")}catch(e){}
+if(/access_token|error_description/.test(h)||/[?&]code=/.test(location.search)||(!/^#(o-edunote|jak|nauka|podcasty|biblioteka|cena|pytania|zasady)$/.test(h)&&(s||navigator.standalone===true||matchMedia("(display-mode: standalone)").matches)))location.replace("/zeszyty/"+location.search+h)})()</script>
+<script>(function(d){d.dataset.theme="light";if(!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches))d.classList.add("motion")})(document.documentElement)</script>
 </head>
-<body>
-<div id="app"><section class="scr pad land start">
-<div class="st-fld" style="--pole:#6DAEEA;--tusz:#12305A;--papier:#E6F1FB;--cyfra:#1F66B0;--miasto:url(/app/m/duze-paris.webp)">
-<div class="st-top"><a href="/" class="st-logo"><img src="/app/m/logo-kos.svg" alt="EduNote" width="125" height="32"></a>
-<nav class="st-nav"><a href="#jak">Jak to działa</a><a href="#nauka">Nauka</a><a href="#podcasty">Podcasty</a><a class="pill w press" href="/zeszyty/" data-link>Moje zeszyty</a></nav></div>
-
-<header class="st-hero">
-<h1 class="d">Co było<br>na wykładzie?</h1>
-<p class="lead">Po zajęciach masz gotową notatkę, a przed kolokwium próbne. Do tego fiszki, zadania i podcast.</p>
-<div class="st-cta"><a class="jkey pap st-store" href="https://apps.apple.com/app/id6824044215" rel="noopener"><svg width="17" height="20" viewBox="0 0 17 20" fill="currentColor" aria-hidden="true"><path d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.2-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.8-1.1-2.8-4.1zM11.6 3c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3-1.5z"/></svg><span>Pobierz na iPada i Maca</span></a>
-<a class="jln" href="/n/#przyklad" data-link>Zobacz przykładową notatkę</a></div>
-<div class="st-scene"><div class="st-art" aria-hidden="true"></div>
-<article class="st-page" aria-label="Przykładowa notatka z wykładu">
-<div class="st-when">Wykład 4, poniedziałek</div>
-<h2 class="d">Mnożnik inwestycyjny w modelu Keynesa</h2>
-<div class="st-sum"><b>W skrócie</b>Mnożnik mówi, o ile wzrośnie PKB, gdy inwestycje urosną o złotówkę. Im większą część dodatkowego dochodu ludzie wydają, tym mocniejszy efekt.</div>
-<h3 class="d">Skąd bierze się efekt mnożnikowy</h3>
-<ol class="st-flow"><li><span><b>Nowe inwestycje</b>wydatki jednej firmy</span><em>10 mld zł</em></li><li><span><b>Dochód kolejnych osób</b>część wydają dalej, część oszczędzają</span><em>8 mld zł</em></li><li><span><b>Suma wszystkich rund</b>przy skłonności do konsumpcji 0,8</span><em>50 mld zł</em></li></ol>
-</article></div>
+<body class="home v5">
+<!-- ikonki paska stanu iPhone'a (zasięg, Wi-Fi, bateria) dla ramek telefonów -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="sb-signal" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx=".8"/><rect x="5" y="5.5" width="3" height="6.5" rx=".8"/><rect x="10" y="3" width="3" height="9" rx=".8"/><rect x="15" y="0" width="3" height="12" rx=".8"/></symbol>
+  <symbol id="sb-wifi" viewBox="0 0 16 12"><path d="M1.6 4.6a9.2 9.2 0 0 1 12.8 0M4.2 7.3a5.5 5.5 0 0 1 7.6 0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="8" cy="10.2" r="1.6"/></symbol>
+  <symbol id="sb-battery" viewBox="0 0 27 12"><rect x=".6" y=".6" width="22.8" height="10.8" rx="3.2" fill="none" stroke="currentColor" stroke-opacity=".4" stroke-width="1.2"/><rect x="2.4" y="2.4" width="17.6" height="7.2" rx="1.7"/><rect x="24.6" y="4" width="1.9" height="4" rx=".9" fill-opacity=".45"/></symbol>
+</svg>
+<header class="bar" id="bar">
+  <div class="bar-in">
+    <a class="brand" href="./" aria-label="EduNote"><img class="brand-icon" src="/img/stara/ikona.png" width="34" height="34" alt=""><img class="wordmark wm-light" src="/logo.svg" width="128" height="34" alt=""></a>
+    <nav class="nav" aria-label="Strona główna">
+      <a href="#jak">Jak to działa</a>
+      <a href="#biblioteka">Zeszyty</a>
+      <a href="#cena">Cena</a>
+      <a href="#pytania">Pytania</a>
+    </nav>
+    <div class="bar-tools">
+      <a class="bar-login" id="bar-login" data-login href="/zaloguj/">Zaloguj się</a>
+      <a class="btn btn-secondary btn-sm hidden" id="bar-lib" href="/zeszyty/">Moje zeszyty</a>
+      <a class="btn btn-primary btn-sm" id="bar-cta" href="https://apps.apple.com/app/id6824044215?ct=site">Pobierz</a>
+    </div>
+  </div>
 </header>
-</div>
 
-<section class="st-steps" id="jak">
-<h2 class="d">Jak to działa</h2>
-<ol>
-<li><b>Notuj zajęcia</b><span>Na Macu albo iPadzie stukasz „Notuj zajęcia” i słuchasz. Dźwięk znika po kilku minutach, zostaje notatka.</span></li>
-<li><b>Notatka czeka w zeszycie</b><span>Najważniejsze na górze, potem pojęcia, schematy i wzory. Przedmioty bierze z Twojego planu.</span></li>
-<li><b>Uczysz się do kolokwium</b><span>Z fiszek, zadań i próbnego kolokwium. W drodze z podcastu.</span></li>
-</ol>
-</section>
+<main>
+  <!-- ktoś, kto już otwierał linki od znajomych: powrót do biblioteki jednym stuknięciem (library.js) -->
+  <div class="lib-return hidden" id="lib-return"><a href="/zeszyty/"><span class="lib-return-text" id="lib-return-text"></span><span class="lib-return-go">Moje zeszyty →</span></a></div>
 
-<section class="st-band" id="nauka" style="--pole:#F2C12E;--tusz:#4A3103;--papier:#FCEFC4;--cyfra:#7A5405;--miasto:url(/app/m/duze-giza.webp)">
-<div class="st-in"><div class="st-txt"><h2 class="d">Zadania z Twoich zajęć</h2><p>EduNote bierze zadanie z ćwiczeń i daje Ci je na nowych liczbach, aż rozwiązujesz je bez pomyłki. Fiszki wracają wtedy, kiedy zaczynasz je zapominać.</p></div>
-<div class="st-card st-task" data-st="task"><div class="st-when">Zadanie z ćwiczeń, nowe liczby</div>
-<p>Krańcowa skłonność do konsumpcji wynosi 0,75. Inwestycje rosną o 20 mld zł. O ile wzrośnie PKB?</p>
-<div class="st-opts"><button class="press" type="button" data-act="sttask" data-v="0">15 mld zł</button><button class="press" type="button" data-act="sttask" data-v="1">80 mld zł</button><button class="press" type="button" data-act="sttask" data-v="0">100 mld zł</button></div>
-<div class="st-ans" aria-live="polite" hidden><b></b><span>1 : (1 − 0,75) = 4, a 4 · 20 = 80 mld zł</span></div></div></div>
-<div class="st-art" aria-hidden="true"></div>
-</section>
+  <!-- pierwszy ekran: hasło, jedno zdanie, jeden przycisk; po prawej prawdziwe okno aplikacji i biblioteka na telefonie -->
+  <section class="hero5 frame">
+    <div class="hero5-text">
+      <h1>Ty słuchasz.<br><mark>EduNote notuje.</mark></h1>
+      <p class="hero5-sub" id="hero-sub">Notatki, fiszki i quiz z każdych zajęć. Cały rok uczy się z nich na telefonie, we własnych zeszytach.</p>
+      <div class="hero5-cta">
+        <a class="ink-btn primary" id="get" href="https://apps.apple.com/app/id6824044215?ct=site">Pobierz na iPada i Maca</a>
+        <a class="link" id="get-second" href="/zeszyty/">Otwórz moje zeszyty</a>
+      </div>
+      <p class="platform" id="platform"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg><span id="platform-text">Notujesz na Macu albo iPadzie, uczysz się na każdym telefonie</span></p>
+    </div>
+    <div class="hero5-art" aria-hidden="false">
+      <img class="sketch-shot hero5-mac" src="/img/edunote-mac.jpg" width="1400" height="800" alt="EduNote na Macu: notatka z wykładu z makroekonomii ze streszczeniem i fiszkami">
+      <div class="iphone hero5-phone"><span class="iphone-btn action"></span><span class="iphone-btn vol-up"></span><span class="iphone-btn vol-down"></span><span class="iphone-btn power"></span><div class="iphone-screen"><div class="iphone-status" aria-hidden="true"><span>9:41</span><span class="iphone-icons"><svg viewBox="0 0 18 12"><use href="#sb-signal"/></svg><svg viewBox="0 0 16 12"><use href="#sb-wifi"/></svg><svg viewBox="0 0 27 12"><use href="#sb-battery"/></svg></span></div><img src="/img/stara/telefon-zeszyty.png" width="1170" height="2532" alt="Moje zeszyty na telefonie: przedmioty od ludzi z roku i fiszki na dziś"><span class="iphone-island" aria-hidden="true"></span></div></div>
+    </div>
+  </section>
 
-<section class="st-band st-rev" style="--pole:#F0899A;--tusz:#5A0C1D;--papier:#FDE9EC;--cyfra:#A9243D;--miasto:url(/app/m/duze-kioto.webp)">
-<div class="st-in"><div class="st-txt"><h2 class="d">Próbne kolokwium</h2><p>Arkusz ułożony z tematów, które były na zajęciach. Po sprawdzeniu wiesz, co powtórzyć.</p></div>
-<div class="st-card st-sheet"><div class="st-shead"><b class="d">Próbne kolokwium</b><span>45 min, 20 pkt</span></div>
-<p><b>1.</b> Podaj definicję mnożnika inwestycyjnego. <i>3 pkt</i></p><div class="st-lines"><u></u><u></u></div>
-<p><b>2.</b> Oblicz zmianę PKB, gdy inwestycje rosną o 15 mld zł, a skłonność do konsumpcji wynosi 0,6. <i>5 pkt</i></p><div class="st-lines"><u></u><u></u><u></u></div></div></div>
-<div class="st-art" aria-hidden="true"></div>
-</section>
+  <!-- jak to działa: trzy kroki na kartkach, każdy z prawdziwym zrzutem -->
+  <section class="steps5 frame" id="jak">
+    <h2>Jak to działa</h2>
+    <ol class="steps5-list">
+      <li class="sketch step5">
+        <span class="ink-num" aria-hidden="true">1</span>
+        <h3>Na zajęciach</h3>
+        <p>Klikasz „Notuj zajęcia”. EduNote słucha na Macu albo iPadzie, za zgodą prowadzącego, a dźwięk znika po kilku minutach.</p>
+        <img class="step5-shot" src="/img/nagrywanie.jpg" width="1400" height="846" loading="lazy" alt="EduNote słucha wykładu z biologii i na bieżąco pisze notatkę">
+      </li>
+      <li class="sketch step5">
+        <span class="ink-num" aria-hidden="true">2</span>
+        <h3>Po zajęciach</h3>
+        <p>Masz gotową notatkę: streszczenie, pojęcia, rozpisane wzory i fiszki. Mowę rozpoznaje samo urządzenie.</p>
+        <img class="step5-shot" style="--crop: 62% 0" src="/img/wzory.jpg" width="1400" height="842" loading="lazy" alt="Wyjaśnienie wzoru na mnożnik inwestycyjny z kolorowymi symbolami">
+      </li>
+      <li class="sketch step5">
+        <span class="ink-num" aria-hidden="true">3</span>
+        <h3>Dla całego roku</h3>
+        <p>Wysyłasz jeden link na grupę. Każdy ma przedmiot w swoich zeszytach, z fiszkami i quizem.</p>
+        <img class="step5-shot step5-phone" src="/img/stara/telefon-przedmiot.png" width="1170" height="2532" loading="lazy" alt="Przedmiot z linku na telefonie: lista zajęć i nauka z całości">
+      </li>
+    </ol>
+  </section>
 
-<section class="st-band" id="podcasty" style="--pole:#B3A4E3;--tusz:#2A1F4A;--papier:#EFEAFB;--cyfra:#5A449E;--miasto:url(/app/m/duze-london.webp)">
-<div class="st-in"><div class="st-txt"><h2 class="d">Twoje notatki jako rozmowa</h2><p>Weronika tłumaczy na przykładach, Wiktor dopytuje. Kilka minut na jeden temat, a tekst przewija się razem z głosem.</p></div>
-<div class="st-card st-pod"><div class="st-play"><span class="st-pb"><svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><path d="M2 1.6v14.8L14.4 9z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></span><span><b>Mnożnik na przykładzie pizzerii</b>Makroekonomia, 9 min</span></div>
-<div class="st-bar"><i></i></div>
-<p class="st-l"><b>Wiktor</b>Czyli jedna inwestycja działa kilka razy?</p>
-<p class="st-r"><b>Weronika</b>Tak. Firma płaci Tobie, Ty idziesz na pizzę, a pizzeria płaci kelnerowi.</p></div></div>
-<div class="st-art" aria-hidden="true"></div>
-</section>
+  <!-- biblioteka: ciemny pas z trzema telefonami (biblioteka, przedmiot, fiszki do wypróbowania) -->
+  <section class="band" id="biblioteka">
+    <div class="frame">
+      <p class="eyebrow">Moje zeszyty</p>
+      <h2>Notatki od ludzi z roku w jednym miejscu</h2>
+      <p class="band-lead">Każdy link, który otworzysz, sam trafia do Twoich zeszytów. Wracasz do nich z telefonu przed kolokwium, bez szukania linku na czacie. Bez instalowania i bez Maca.</p>
+      <div class="phones">
+        <figure><div class="iphone"><span class="iphone-btn action"></span><span class="iphone-btn vol-up"></span><span class="iphone-btn vol-down"></span><span class="iphone-btn power"></span><div class="iphone-screen"><div class="iphone-status" aria-hidden="true"><span>9:41</span><span class="iphone-icons"><svg viewBox="0 0 18 12"><use href="#sb-signal"/></svg><svg viewBox="0 0 16 12"><use href="#sb-wifi"/></svg><svg viewBox="0 0 27 12"><use href="#sb-battery"/></svg></span></div><img src="/img/stara/telefon-zeszyty.png" width="1170" height="2532" loading="lazy" alt="Moje zeszyty: przedmioty i fiszki na dziś"><span class="iphone-island" aria-hidden="true"></span></div></div><figcaption><b>Zeszyty</b> z przedmiotami</figcaption></figure>
+        <figure><div class="iphone"><span class="iphone-btn action"></span><span class="iphone-btn vol-up"></span><span class="iphone-btn vol-down"></span><span class="iphone-btn power"></span><div class="iphone-screen"><div class="iphone-status" aria-hidden="true"><span>9:41</span><span class="iphone-icons"><svg viewBox="0 0 18 12"><use href="#sb-signal"/></svg><svg viewBox="0 0 16 12"><use href="#sb-wifi"/></svg><svg viewBox="0 0 27 12"><use href="#sb-battery"/></svg></span></div><div class="iphone-app"><div id="demo"></div></div><span class="iphone-island" aria-hidden="true"></span></div></div><figcaption><b>Fiszki</b> · spróbuj tutaj</figcaption></figure>
+        <figure><div class="iphone"><span class="iphone-btn action"></span><span class="iphone-btn vol-up"></span><span class="iphone-btn vol-down"></span><span class="iphone-btn power"></span><div class="iphone-screen"><div class="iphone-status" aria-hidden="true"><span>9:41</span><span class="iphone-icons"><svg viewBox="0 0 18 12"><use href="#sb-signal"/></svg><svg viewBox="0 0 16 12"><use href="#sb-wifi"/></svg><svg viewBox="0 0 27 12"><use href="#sb-battery"/></svg></span></div><img src="/img/telefon-quiz.png" width="390" height="844" loading="lazy" alt="Quiz z wyjaśnieniami na telefonie"><span class="iphone-island" aria-hidden="true"></span></div></div><figcaption><b>Quiz</b> z wyjaśnieniami</figcaption></figure>
+      </div>
+      <div class="band-cta"><a class="ink-btn" href="/zeszyty/">Otwórz moje zeszyty</a></div>
+    </div>
+  </section>
 
-<section class="st-band st-rev" style="--pole:#F2A06F;--tusz:#6B2208;--papier:#FDEBDC;--cyfra:#A83E14;--miasto:url(/app/m/duze-rome.webp)">
-<div class="st-in"><div class="st-txt"><h2 class="d">Razem z kimś z roku</h2><p>W Duo widzicie nawzajem notatki ze wspólnych zajęć. Nie było Cię na wykładzie? Przeczytasz notatkę znajomego.</p></div>
-<div class="st-card st-duo"><div class="st-who"><span class="st-av">Z</span><span><b>Zuza ma notatkę z wtorku</b>Statystyka, wykład 6</span></div>
-<h3 class="d">Rozkład normalny</h3><p>Wynik oddalony od średniej o więcej niż dwa odchylenia zdarza się mniej więcej raz na dwadzieścia razy.</p>
-<svg viewBox="0 0 320 92" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M62 82C104 78 118 14 160 14s56 64 98 68z" class="fp"/><path d="M10 84H310" class="fk" stroke-width="3"/><path d="M16 82C96 82 112 14 160 14s64 68 144 68" class="fk" stroke-width="3.4"/><path d="M160 14V84" class="fc" stroke-width="3" stroke-dasharray="1 8"/></svg></div></div>
-<div class="st-art" aria-hidden="true"></div>
-</section>
+  <!-- bez Maca i iPada: co ta osoba może zrobić dziś (pokazuje to skrypt na dole) -->
+  <section class="today frame hidden" id="no-mac">
+    <div class="today-in sketch">
+      <h2>Nie masz Maca ani iPada? Co możesz zrobić dziś</h2>
+      <ol>
+        <li>Uczyć się z linku od kogoś z roku: notatka, fiszki i quiz w przeglądarce.</li>
+        <li>Przenieść fiszki do Quizleta albo Anki i wrócić do nich przed kolokwium.</li>
+        <li>Poprosić osobę z Makiem albo iPadem z roku, żeby za zgodą prowadzącego notowała wykłady w EduNote.</li>
+      </ol>
+      <div class="tile-row">
+        <button class="ink-btn primary small" id="ask-mac" type="button">Poproś kogoś z roku</button>
+        <a class="link" href="/zeszyty/">Otwórz moje zeszyty</a>
+      </div>
+    </div>
+  </section>
 
-<section class="st-phone">
-<div><img class="st-kos" src="/app/kos/kos-192.png" width="72" height="72" alt="Ikona EduNote"><h2 class="d">Na telefonie uczysz się w przeglądarce</h2>
-<p>Zeszyty, fiszki i podcasty działają na edunote.pl. Dodaj stronę do ekranu początkowego, a otworzy się jak aplikacja.</p>
-<div class="st-cta"><button class="pill m dbf press st-inst" data-act="install">Dodaj EduNote do ekranu</button><a class="pill s dbf press" href="/zeszyty/" data-link>Otwórz moje zeszyty</a></div></div>
-<figure class="st-qr"><img src="/app/m/qr.svg" width="148" height="148" alt="Kod QR do edunote.pl"><figcaption>Zeskanuj telefonem</figcaption></figure>
-</section>
+  <!-- czy tak wolno: krótko i z odesłaniem do przepisów -->
+  <section class="law5 frame" id="zasady">
+    <div class="law5-in">
+      <h2>Czy tak wolno?</h2>
+      <p class="law5-quote">Notujesz dla siebie, tak samo jak w zeszycie. W typowej sytuacji prawo autorskie pozwala na taki osobisty użytek, a EduNote jest tylko narzędziem: dźwięk znika po kilku minutach, zostają Twoje notatki. Swoje notatki możesz udostępniać ludziom z roku. Pełnej transkrypcji nie udostępniaj bez zgody prowadzącego, a jeśli prowadzący prosi, żeby nie notować, uszanuj to.</p>
+      <p class="law5-links"><a class="ink-btn soft small" href="/skad-to-wiemy/">Skąd to wiemy?</a> <button class="link" type="button" data-ask="lecturer">Gotowa prośba do prowadzącego o zgodę</button></p>
+    </div>
+  </section>
 
-<section class="st-band st-end" style="--pole:#AFC75A;--tusz:#2B380E;--papier:#F1F6DC;--cyfra:#55691C;--miasto:url(/app/m/duze-athens.webp)">
-<h2 class="d">Zacznij od najbliższych zajęć</h2>
-<p>Jedna aplikacja na iPada i Maca, za darmo.</p>
-<a class="jkey pap st-store" href="https://apps.apple.com/app/id6824044215" rel="noopener"><svg width="17" height="20" viewBox="0 0 17 20" fill="currentColor" aria-hidden="true"><path d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.2-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.8-1.1-2.8-4.1zM11.6 3c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3-1.5z"/></svg><span>Pobierz z App Store</span></a>
-<div class="st-art" aria-hidden="true"></div>
-</section>
+  <!-- cena -->
+  <section class="price frame" id="cena">
+    <div class="price-tile tile-moss">
+      <h2>Za darmo</h2>
+      <p>Wszystko jest teraz za darmo i bez karty: aplikacja na Maca i iPada oraz nauka z notatek w każdej przeglądarce.</p>
+      <div class="tile-row" id="price-row">
+        <a class="btn btn-light btn-lg" id="price-get" href="https://apps.apple.com/app/id6824044215?ct=site">Pobierz za darmo</a>
+        <a class="btn btn-ghost btn-lg" href="/zeszyty/">Otwórz moje zeszyty</a>
+      </div>
+    </div>
+  </section>
 
-<footer class="legal"><a href="/prywatnosc/">Polityka prywatności</a><a href="/regulamin/">Regulamin</a><a href="/zglos/">Zgłoś treść</a><a href="/skad-to-wiemy/">Skąd to wiemy?</a><span>EduNote · edunote.pl</span></footer>
-</section></div>
-<div class="dim" id="dim"></div>
-<div class="sh" id="sh" role="dialog" aria-modal="true"></div>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
-<div class="arrowhint" id="arrowhint"><svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="#2A2A22" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 34C22 30 30 20 31 6"/><path d="M24 11l7-6 4 9"/></svg><div class="bub" id="arrowtxt"></div></div>
-<noscript><p style="padding:20px">EduNote potrzebuje włączonego JavaScriptu.</p></noscript>
-<script src="/study.js?v=bcbff15a51"></script>
-<script src="/note.js?v=bcbff15a51"></script>
-<script src="/auth.js?v=bcbff15a51"></script>
-<script src="/sync.js?v=bcbff15a51"></script>
-<script src="/app/znak.js?v=bcbff15a51"></script>
-<script src="/app/podcasty.js?v=bcbff15a51"></script>
-<script src="/app/app.js?v=bcbff15a51"></script>
+  <section class="faq-wrap frame" id="pytania">
+    <h2>Pytania</h2>
+    <div>
+      <details class="faq"><summary>Czy wolno notować wykład z EduNote?</summary><p>W typowej sytuacji tak, jeśli notujesz do własnej nauki, a prowadzący się nie sprzeciwia. Na części uczelni trzeba zapytać o zgodę z góry. Dźwięk jest tylko na Twoim urządzeniu i znika po kilku minutach, a do AI trafia sam tekst. Szczegóły i przepisy: <a href="/skad-to-wiemy/">Skąd to wiemy?</a></p><p class="faq-more"><button class="link" type="button" data-ask="lecturer">Prośba do prowadzącego o zgodę</button></p></details>
+      <details class="faq"><summary>Czy na studiach wolno uczyć się z AI?</summary><p>Zwykle tak, ale o zakresie na przedmiocie decyduje prowadzący. Na Uniwersytecie Łódzkim <a href="https://www.wz.uni.lodz.pl/fileadmin/Wydzialy/Wydzia%C5%82_Zarz%C4%85dzania/Strefa_Pracownika/GenAI/zarz._nr_73_z_16.02.2026_r.pdf" rel="noopener">zarządzenie rektora nr 73/2026</a> (PDF) wprost dopuszcza AI do streszczeń i nauki do egzaminów; zasady dla przedmiotu są w sylabusie.</p></details>
+      <details class="faq"><summary>Nie mam Maca ani iPada. Co mogę zrobić?</summary><p>Uczyć się z notatek, które wyśle Ci ktoś z roku: notatka, fiszki i quiz działają w każdej przeglądarce, a przedmiot zostaje w Twoich zeszytach. Wystarczy jedna osoba z EduNote na roku.</p></details>
+      <details class="faq"><summary>Kto płaci, gdy jedna osoba notuje dla całego roku?</summary><p>Nikt. Aplikacja jest teraz za darmo, a czytanie notatek z linku nic nie kosztuje.</p></details>
+      <details class="faq"><summary>Kto pisze notatki i co z moimi danymi?</summary><p>Notatki pisze model Claude firmy Anthropic (USA). Do AI trafia sam tekst zajęć, bez dźwięku, przez serwer EduNote w UE (Frankfurt). Szczegóły są w <a href="/prywatnosc/">polityce prywatności</a>.</p></details>
+      <details class="faq"><summary>Czy poradzi sobie w dużej sali?</summary><p>Tak, jeśli Mac albo iPad dobrze słyszy prowadzącego, więc lepiej usiąść bliżej i nie zasłaniać mikrofonu. Przed nauką warto zerknąć, czy liczby i nazwy własne się zgadzają.</p></details>
+      <details class="faq"><summary>Co widzą osoby, którym wyślę link?</summary><p>Notatkę, pojęcia, fiszki i quiz. Nigdy dźwięk ani transkrypcję, a nazwisko prowadzącego z planu zajęć EduNote zamienia na inicjały. Link działa do końca sesji poprawkowej: notatki z semestru zimowego do 15 marca, z letniego do 30 września.</p></details>
+      <details class="faq"><summary>Co, jeśli notatka narusza czyjeś prawa?</summary><p>Zgłoś ją przez <a href="/zglos/">formularz</a>. Każde zgłoszenie czyta człowiek, zwykle w ciągu 48 godzin.</p></details>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="frame">
+    <div class="foot-grid">
+      <div class="foot-first">
+        <a class="brand" href="./" aria-label="EduNote"><img class="brand-icon" src="/img/stara/ikona.png" width="34" height="34" alt=""><img class="wordmark wm-light" src="/logo.svg" width="128" height="34" alt=""></a>
+        <p>Od studenta dla studentów.</p>
+      </div>
+      <div class="foot-col"><b>EduNote</b><a href="#jak">Jak to działa</a><a href="/zeszyty/">Moje zeszyty</a><a href="#cena">Cena</a><a href="#pytania">Pytania</a></div>
+      <div class="foot-col"><b>Konto</b><a data-login href="/zaloguj/">Zaloguj się</a><a href="/zeszyty/">Moje zeszyty</a><a href="/konto/">Konto i ustawienia</a></div>
+      <div class="foot-col"><b>Pomoc</b><a href="/skad-to-wiemy/">Skąd to wiemy?</a><a href="/zglos/">Zgłoś treść</a></div>
+      <div class="foot-col"><b>Zasady</b><a href="/regulamin/">Regulamin</a><a href="/prywatnosc/">Polityka prywatności</a></div>
+    </div>
+    <p class="foot-copy">© 2026 EduNote</p>
+  </div>
+</footer>
+<script src="/library.js?v=8a2f32b71c"></script>
+<script src="/motion.js?v=8a2f32b71c"></script>
+<script src="/platform.js?v=8a2f32b71c"></script>
+<script src="/study.js?v=8a2f32b71c"></script>
+<script src="/share.js?v=8a2f32b71c"></script>
+<script>
+// Strona główna: pasek po przewinięciu, biblioteka dla tych, którzy już ją mają, fiszki w telefonie i przyciski
+// zależne od urządzenia (aplikacja jest na Maca i iPada)
+(function () {
+  "use strict";
+  var MAIL = "mailto:?subject=" + encodeURIComponent("EduNote na Maca i iPada")
+    + "&body=" + encodeURIComponent("EduNote w App Store: https://apps.apple.com/app/id6824044215?ct=mail");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-ask=lecturer]"), function (b) { b.addEventListener("click", eduAsk.lecturer); });
+
+  // po przewinięciu pasek odrywa się od brzegów
+  var bar = document.getElementById("bar");
+  function stick() { bar.classList.toggle("stuck", window.scrollY > 8); }
+  window.addEventListener("scroll", stick, { passive: true });
+  stick();
+
+  // zalogowany (sesja w tej przeglądarce): zamiast „Zaloguj się” przycisk do biblioteki
+  var signedIn = false;
+  try { signedIn = !!JSON.parse(localStorage.getItem("edunote.konto") || "null"); } catch (e) {}
+  if (signedIn) Array.prototype.forEach.call(document.querySelectorAll("[data-login]"), function (a) { a.classList.add("hidden"); });
+
+  // biblioteka: kto już otwierał linki od znajomych, ma do niej przycisk w pasku i pasek z przedmiotami nad nagłówkiem
+  var mine = window.eduLibrary ? eduLibrary.list().filter(function (x) { return !eduLibrary.expired(x); }) : [];
+  if (signedIn && !mine.length) mine = [{}];
+  if (mine.length) {
+    document.getElementById("bar-lib").classList.remove("hidden");
+    var names = mine.slice(0, 3).map(function (x) { return x.subject || x.topic; }).filter(Boolean);
+    if (names.length) {
+      var text = document.getElementById("lib-return-text");
+      text.appendChild(document.createTextNode("Twoje notatki: "));
+      var b = document.createElement("b");
+      b.textContent = names.join(", ") + (mine.length > names.length ? " i " + (mine.length - names.length) + " więcej" : "");
+      text.appendChild(b);
+      document.getElementById("lib-return").classList.remove("hidden");
+    }
+  }
+
+  // fiszki z n/przyklad.json w telefonie, pytanie skrócone, żeby zmieściło się w ramce
+  eduStudy.start([
+    { front: "Popyt elastyczny", back: "Elastyczność bez znaku większa od 1: wielkość popytu zmienia się procentowo mocniej niż cena." },
+    { front: "Cena +10%, wielkość popytu −5%. Jaka to elastyczność?", back: "−0,5, czyli 0,5 bez znaku: popyt nieelastyczny. Utarg firmy wzrośnie." },
+    { front: "Wielkość popytu", back: "Ilość dobra, jaką kupujący chcą kupić przy danej cenie. Zmienia się, gdy zmienia się cena tego dobra." },
+    { front: "Substytut", back: "Dobro, które może zastąpić inne, np. herbata kawę. Im więcej substytutów, tym bardziej elastyczny popyt." }
+  ], {
+    container: document.getElementById("demo"),
+    compact: true,
+    done: function () {
+      var a = document.createElement("a");
+      a.className = "btn btn-primary";
+      a.href = "/zeszyty/";
+      a.textContent = "Otwórz moje zeszyty";
+      return a;
+    }
+  });
+
+  // Na telefonie i na Windowsie strona w App Store prowadzi donikąd: główną akcją jest biblioteka
+  // albo przykład, a App Store tylko jako link wysłany sobie na Maca
+  if (!/^(mac|ipad)$/.test(eduPlatform())) {
+    var ask = function () {
+      eduShare(eduAsk.mac, "https://edunote.pl/", "Poproś kogoś z roku", "Wyślij tę wiadomość osobie z Makiem albo iPadem.");
+    };
+    document.getElementById("no-mac").classList.remove("hidden");
+    var jak = document.getElementById("jak");
+    jak.parentNode.insertBefore(document.getElementById("biblioteka"), jak);
+    document.getElementById("ask-mac").addEventListener("click", ask);
+    var cta = document.getElementById("bar-cta");
+    cta.textContent = "Moje zeszyty"; cta.href = "/zeszyty/";
+    if (mine.length) document.getElementById("bar-lib").classList.add("hidden");
+    document.getElementById("hero-sub").textContent = "Ktoś z roku notuje zajęcia w EduNote. Ty uczysz się z telefonu, we własnych zeszytach, bez instalowania.";
+    var get = document.getElementById("get");
+    get.textContent = "Otwórz moje zeszyty"; get.href = "/zeszyty/";
+    var second = document.getElementById("get-second");
+    second.classList.add("hidden");
+    var t = document.getElementById("platform-text");
+    t.textContent = "";
+    var mail = document.createElement("a");
+    mail.href = MAIL;
+    mail.textContent = "Masz Maca albo iPada? Wyślij sobie link";
+    t.appendChild(document.createTextNode("Notatki otwierają się na każdym telefonie. "));
+    t.appendChild(mail);
+    var row = document.getElementById("price-row");
+    row.innerHTML = "";
+    var send = document.createElement("button");
+    send.type = "button";
+    send.className = "btn btn-light btn-lg";
+    send.textContent = "Poproś kogoś z roku";
+    send.addEventListener("click", ask);
+    var wait = document.createElement("a");
+    wait.className = "btn btn-ghost btn-lg";
+    wait.href = "/zeszyty/";
+    wait.textContent = "Otwórz moje zeszyty";
+    row.appendChild(send);
+    row.appendChild(wait);
+  }
+
+  if (window.eduMotion) {
+    eduMotion.reveal(document.querySelectorAll(".steps5 h2, .step5, .band .eyebrow, .band h2, .band-lead, .phones figure, .band-cta, "
+      + ".today-in, .law5-in, .price-tile, .faq-wrap > h2, details.faq, .foot-grid > div, .foot-copy"));
+    eduMotion.fadeImages(document.querySelectorAll("img[loading=lazy]"));
+  }
+})();
+</script>
 </body>
 </html>

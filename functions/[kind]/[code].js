@@ -90,7 +90,7 @@ export async function onRequest(ctx) {
   const site = url.origin;
   const canonical = site + "/" + kind + "/" + code;
   let out = new HTMLRewriter()
-    .on('meta[property="og:image"]', { element(e) { e.setAttribute("content", site + ((d && d.image) || "/og-kos.jpg")); } })
+    .on('meta[property="og:image"]', { element(e) { e.setAttribute("content", site + ((d && d.image) || "/img/stara/podglad.png")); } })
     .on("head", { element(e) { e.append('<meta property="og:url" content="' + canonical + '">', { html: true }); } });
   if (d) {
     out = out

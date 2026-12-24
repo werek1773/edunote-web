@@ -257,11 +257,13 @@
       return { page: "tab", tab: ["dzis", "nauka", "duo", "podcasty"].indexOf(z[0]) >= 0 ? z[0] : "zeszyty" };
     }
     // „/” dla zalogowanego to od razu Zeszyty; wizytówka ma dla niego własny adres /#o-edunote (i swoje rozdziały)
-    if (/^(o-edunote|jak|nauka|podcasty)$/.test(hash)) return { page: "home" };
+    if (/^(o-edunote|jak|nauka|podcasty|biblioteka|cena|pytania|zasady)$/.test(hash)) return { page: "home" };
     return standalone() || signedIn() ? { page: "tab", tab: "zeszyty" } : { page: "home" };
   }
   var depth = (history.state && history.state.d) || 0;
   function nav(url, dir, vt) {
+    // strona główna to osobna strona: zwykłe przejście, bez pushState (inaczej „wstecz” zmieniałoby tylko adres)
+    if (parse(new URL(url, location.href)).page === "home") { location.href = url; return; }
     depth += 1;
     history.pushState({ d: depth, y: 0 }, "", url);
     if (vt && document.startViewTransition && !SHOT) { document.startViewTransition(function () { render(null); }); return; }
@@ -273,8 +275,6 @@
   }
   window.addEventListener("popstate", function (e) {
     depth = (e.state && e.state.d) || 0;
-    // rozdziały wizytówki („#jak”): przeglądarka sama do nich przewija, bez rysowania strony od nowa
-    if (parse(location).page === "home" && current && current.classList.contains("start")) return;
     render("back", e.state && e.state.y);
   });
   // pozycja przewinięcia zapisana w historii: wstecz wraca w to samo miejsce listy
@@ -453,17 +453,11 @@
   }
 
   // ---------- strona główna ----------
-  // Strona startowa jest w samym HTML (web/app/start.html, czyta ją Google); tu tylko ją pokazujemy. Gdy ktoś wszedł
-  // innym adresem i wraca na start w aplikacji, pobieramy ją z „/”.
-  var LANDING = (function () { var st = APP.querySelector("section.start"); return st ? st.innerHTML : ""; })();
-  function homeScreen(dir) {
-    if (LANDING) return screen("pad land start", openBar() + LANDING, dir);
+  // Strona główna to osobna strona bez aplikacji (design/strona-stara/strona.html): adres jest już ustawiony, więc wystarczy ją wczytać.
+  // Najpierw pytanie, czy jest sieć: bez niej pod „/” znowu otworzyłaby się ta aplikacja z kopii i wczytywała się w kółko.
+  function homeScreen() {
     loading();
-    return fetch("/").then(function (r) { return r.text(); }).then(function (t) {
-      var st = new DOMParser().parseFromString(t, "text/html").querySelector("section.start");
-      LANDING = st ? st.innerHTML : "";
-      if (parse(location).page === "home") screen("pad land start", openBar() + LANDING, dir);
-    }).catch(function () { lost("net"); });
+    return fetch("/", { cache: "no-store" }).then(function (r) { if (!r.ok) throw 0; location.reload(); }).catch(function () { lost("net"); });
   }
 
   // ---------- moje zeszyty (start aplikacji z ekranu początkowego) ----------
@@ -2618,16 +2612,7 @@
     if (!a) return;
     var act = a.dataset.act, cur = current && current._profile;
     if (act === "install") installSheet();
-    // strona startowa: zadanie do spróbowania
-    if (act === "sttask") {
-      var tk = a.closest(".st-task"), good = a.dataset.v === "1", an = $(".st-ans", tk);
-      a.classList.add(good ? "ok" : "no");
-      an.hidden = false;
-      $("b", an).textContent = good ? "Dobrze" : "Jeszcze nie";
-      $("span", an).textContent = good ? "1 : (1 − 0,75) = 4, a 4 · 20 = 80 mld zł" : "Policz najpierw mnożnik: 1 : (1 − 0,75)";
-      if (good) tk.querySelectorAll(".st-opts button").forEach(function (b) { b.disabled = true; });
-    }
-    else if ((act === "apple" || act === "googlewait") && PREVIEW) toast("Apple i Google działają na edunote.pl. Tutaj zaloguj się kodem z e-maila.");
+    if ((act === "apple" || act === "googlewait") && PREVIEW) toast("Apple i Google działają na edunote.pl. Tutaj zaloguj się kodem z e-maila.");
     else if (act === "apple") {
       AU.signInApple(location.origin + "/zaloguj/").then(function (s) { if (s) signedInDone(s); }).catch(function (er) { var el = $("#lerr"); if (el && er && er.message) el.textContent = er.message; });
     }

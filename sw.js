@@ -2,7 +2,7 @@
 // żeby aplikacja z ekranu początkowego otwierała się od razu i bez sieci pokazywała zapisane zeszyty.
 // Nie trzyma odpowiedzi Supabase (notatki są czytane na żywo; zapisane zeszyty trzyma app.js w localStorage).
 // Strony HTML: najpierw sieć (świeża wersja po publikacji), bez sieci kopia. Reszta: kopia, w tle odświeżenie.
-const CACHE = "edunote-v3";
+const CACHE = "edunote-v4";
 const SHELL = ["/zeszyty/", "/app/app.css", "/app/tresc.css", "/app/app.js", "/study.js", "/note.js",
   "/fonts/archivo-latin.woff2", "/fonts/archivo-latin-ext.woff2", "/app/m/logo-kos.svg", "/app/kos/kos-192.png"];
 
@@ -21,8 +21,8 @@ self.addEventListener("fetch", (e) => {
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
   if (req.mode === "navigate") {
-    // strony aplikacji: n/, p/, u/, zeszyty/ i strona główna mają ten sam szkielet
-    const app = /^\/(|n\/.*|p\/.*|u\/.*|zeszyty\/.*|@.*)$/.test(url.pathname);
+    // strony aplikacji: n/, p/, u/ i zeszyty/ mają ten sam szkielet; strona główna jest osobna, więc nie może go zastąpić
+    const app = /^\/(n\/.*|p\/.*|u\/.*|zeszyty\/.*|@.*)$/.test(url.pathname);
     e.respondWith(fetch(req).then((res) => {
       if (res.ok && app) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put("/zeszyty/", copy)); }
       return res;
