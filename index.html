@@ -24,7 +24,7 @@
 <meta property="og:url" content="https://edunote.pl/">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"EduNote","url":"https://edunote.pl/","applicationCategory":"EducationalApplication","operatingSystem":"macOS, iPadOS, Web","inLanguage":"pl","description":"EduNote słucha zajęć i od razu robi notatki, fiszki i powtórki. Notujesz na Macu albo iPadzie, uczysz się także na telefonie.","offers":{"@type":"Offer","price":"0","priceCurrency":"PLN"},"downloadUrl":"https://apps.apple.com/app/id6824044215"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"EduNote","alternateName":"EduNote.pl","url":"https://edunote.pl/"}</script>
-<link rel="stylesheet" href="/style.css?v=8a2f32b71c">
+<link rel="stylesheet" href="/style.css?v=f07238b27e">
 <script>(function(){var h=location.hash,s="";try{s=localStorage.getItem("edunote.konto")}catch(e){}
 if(/access_token|error_description/.test(h)||/[?&]code=/.test(location.search)||(!/^#(o-edunote|jak|nauka|podcasty|biblioteka|cena|pytania|zasady)$/.test(h)&&(s||navigator.standalone===true||matchMedia("(display-mode: standalone)").matches)))location.replace("/zeszyty/"+location.search+h)})()</script>
 <script>(function(d){d.dataset.theme="light";if(!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches))d.classList.add("motion")})(document.documentElement)</script>
@@ -154,11 +154,11 @@ if(/access_token|error_description/.test(h)||/[?&]code=/.test(location.search)||
   <section class="faq-wrap frame" id="pytania">
     <h2>Pytania</h2>
     <div>
-      <details class="faq"><summary>Czy wolno notować wykład z EduNote?</summary><p>W typowej sytuacji tak, jeśli notujesz do własnej nauki, a prowadzący się nie sprzeciwia. Na części uczelni trzeba zapytać o zgodę z góry. Dźwięk jest tylko na Twoim urządzeniu i znika po kilku minutach, a do AI trafia sam tekst. Szczegóły i przepisy: <a href="/skad-to-wiemy/">Skąd to wiemy?</a></p><p class="faq-more"><button class="link" type="button" data-ask="lecturer">Prośba do prowadzącego o zgodę</button></p></details>
+      <details class="faq"><summary>Czy wolno notować wykład z EduNote?</summary><p>W typowej sytuacji tak, jeśli notujesz do własnej nauki, a prowadzący się nie sprzeciwia. Na części uczelni trzeba zapytać o zgodę z góry. Dźwięk jest tylko na Twoim urządzeniu i znika po kilku minutach, a do AI trafia tekst zajęć oraz zdjęcia i pliki, które dodasz. Szczegóły i przepisy: <a href="/skad-to-wiemy/">Skąd to wiemy?</a></p><p class="faq-more"><button class="link" type="button" data-ask="lecturer">Prośba do prowadzącego o zgodę</button></p></details>
       <details class="faq"><summary>Czy na studiach wolno uczyć się z AI?</summary><p>Zwykle tak, ale o zakresie na przedmiocie decyduje prowadzący. Na Uniwersytecie Łódzkim <a href="https://www.wz.uni.lodz.pl/fileadmin/Wydzialy/Wydzia%C5%82_Zarz%C4%85dzania/Strefa_Pracownika/GenAI/zarz._nr_73_z_16.02.2026_r.pdf" rel="noopener">zarządzenie rektora nr 73/2026</a> (PDF) wprost dopuszcza AI do streszczeń i nauki do egzaminów; zasady dla przedmiotu są w sylabusie.</p></details>
       <details class="faq"><summary>Nie mam Maca ani iPada. Co mogę zrobić?</summary><p>Uczyć się z notatek, które wyśle Ci ktoś z roku: notatka, fiszki i quiz działają w każdej przeglądarce, a przedmiot zostaje w Twoich zeszytach. Wystarczy jedna osoba z EduNote na roku.</p></details>
       <details class="faq"><summary>Kto płaci, gdy jedna osoba notuje dla całego roku?</summary><p>Nikt. Aplikacja jest teraz za darmo, a czytanie notatek z linku nic nie kosztuje.</p></details>
-      <details class="faq"><summary>Kto pisze notatki i co z moimi danymi?</summary><p>Notatki pisze model Claude firmy Anthropic (USA). Do AI trafia sam tekst zajęć, bez dźwięku, przez serwer EduNote w UE (Frankfurt). Szczegóły są w <a href="/prywatnosc/">polityce prywatności</a>.</p></details>
+      <details class="faq"><summary>Kto pisze notatki i co z moimi danymi?</summary><p>Notatki pisze model Claude firmy Anthropic (USA). Do AI trafia tekst zajęć oraz zdjęcia i pliki, które dodasz, przez serwer EduNote w UE (Frankfurt). Dźwięk nigdy tam nie trafia. Szczegóły są w <a href="/prywatnosc/">polityce prywatności</a>.</p></details>
       <details class="faq"><summary>Czy poradzi sobie w dużej sali?</summary><p>Tak, jeśli Mac albo iPad dobrze słyszy prowadzącego, więc lepiej usiąść bliżej i nie zasłaniać mikrofonu. Przed nauką warto zerknąć, czy liczby i nazwy własne się zgadzają.</p></details>
       <details class="faq"><summary>Co widzą osoby, którym wyślę link?</summary><p>Notatkę, pojęcia, fiszki i quiz. Nigdy dźwięk ani transkrypcję, a nazwisko prowadzącego z planu zajęć EduNote zamienia na inicjały. Link działa do końca sesji poprawkowej: notatki z semestru zimowego do 15 marca, z letniego do 30 września.</p></details>
       <details class="faq"><summary>Co, jeśli notatka narusza czyjeś prawa?</summary><p>Zgłoś ją przez <a href="/zglos/">formularz</a>. Każde zgłoszenie czyta człowiek, zwykle w ciągu 48 godzin.</p></details>
@@ -181,11 +181,11 @@ if(/access_token|error_description/.test(h)||/[?&]code=/.test(location.search)||
     <p class="foot-copy">© 2026 EduNote</p>
   </div>
 </footer>
-<script src="/library.js?v=8a2f32b71c"></script>
-<script src="/motion.js?v=8a2f32b71c"></script>
-<script src="/platform.js?v=8a2f32b71c"></script>
-<script src="/study.js?v=8a2f32b71c"></script>
-<script src="/share.js?v=8a2f32b71c"></script>
+<script src="/library.js?v=f07238b27e"></script>
+<script src="/motion.js?v=f07238b27e"></script>
+<script src="/platform.js?v=f07238b27e"></script>
+<script src="/study.js?v=f07238b27e"></script>
+<script src="/share.js?v=f07238b27e"></script>
 <script>
 // Strona główna: pasek po przewinięciu, biblioteka dla tych, którzy już ją mają, fiszki w telefonie i przyciski
 // zależne od urządzenia (aplikacja jest na Maca i iPada)
