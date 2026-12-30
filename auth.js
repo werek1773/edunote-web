@@ -22,7 +22,7 @@
   // Logowanie widoczne dla wszystkich („Zaloguj się” w bibliotece i na stronie głównej). Od 14.11.2026 true, razem z polityką
   // prywatności o kontach; false chowa wejścia do logowania (strona /zaloguj/ działa wtedy tylko pod bezpośrednim adresem).
   var OPEN = true;
-  var GOOGLE_SCRIPT = "https://accounts.google.com/gsi/client";
+  var GOOGLE_SCRIPT = "https://accounts.google.com/gsi/client?hl=pl";
 
   var client = null;
   function sb() {

@@ -597,7 +597,7 @@
       if (on) { a.setAttribute("aria-current", "true"); var bx = $(".bl", s), t = a.offsetTop, h = a.offsetHeight; if (t < bx.scrollTop || (!first && t + h > bx.scrollTop + bx.clientHeight)) bx.scrollTop = t - bx.clientHeight / 2; } else a.removeAttribute("aria-current");
     });
     if (!c || c.gate) {
-      pane.innerHTML = '<div class="bgate"><h1 class="d">' + (c && c.join ? "Załóż konto i dołącz" : "Załóż konto, czytaj dalej") + '</h1><p class="mut">' + (c && c.join ? joinSub() : "Te notatki zostaną z Tobą na telefonie, iPadzie i Macu.") + '</p><div class="lcard">' + loginButtons() + "</div></div>";
+      pane.innerHTML = '<div class="bgate"><h1 class="d">' + (c && c.join ? "Załóż konto i dołącz" : "Załóż konto, czytaj dalej") + '</h1><p class="mut">' + (c && c.join ? joinSub() : "Te notatki zostaną z Tobą na telefonie, iPadzie i Macu.") + '</p><div class="lcard">' + loginButtons() + "</div>" + getAppLink() + "</div>";
       try { localStorage.setItem(AFTER_KEY, location.pathname + location.hash); } catch (e) {}
       wireLogin();
     } else { c.pane = pane; noteView(c, null); if (!SHOT) { pane.classList.remove("swap"); void pane.offsetWidth; pane.classList.add("swap"); } }
@@ -1181,6 +1181,8 @@
       '<button class="lsend press" id="lsend" type="submit">Wyślij kod na e-mail</button></form><p class="lerr" id="lerr" role="alert"></p>' +
       '<p class="terms">Logując się, akceptujesz <a href="/regulamin/">regulamin</a> i&nbsp;<a href="/prywatnosc/">politykę prywatności</a>.</p>';
   }
+  // mały link pod logowaniem gościa z linku, tylko tam, gdzie aplikację da się pobrać (Mac i iPad)
+  function getAppLink() { return MACISH ? '<a class="skip" href="' + APP_STORE + '" data-act="getapp">Pobierz EduNote</a>' : ""; }
   function loginScreen(dir, kind) {
     tabBar(null);
     if (signedIn()) { replaceTo("/zeszyty/", "fade"); return; }
@@ -1188,7 +1190,7 @@
     var js = kind === "join" && joinData(), jp = js && placeOf(js);
     screen("lgs" + (jp ? " jlg" : ""), '<div class="lg"' + (jp ? ' style="' + fieldVars(jp) + '"' : "") + '><div class="top pad"><button class="circ press" data-back aria-label="Zamknij">' + I.close + '</button><span></span><span style="width:44px"></span></div>' +
       '<div class="lgc pad"><div class="lgmark"><img src="/app/m/logo-kos.svg" alt="EduNote"></div><h1 class="d lgh">' + T[0] + '</h1><p class="mut lgp">' + T[1] + "</p>" +
-      '<div class="lcard">' + loginButtons() + '</div></div><div class="lart" aria-hidden="true"></div></div>', dir || "up");
+      '<div class="lcard">' + loginButtons() + "</div>" + (kind ? getAppLink() : "") + '</div><div class="lart" aria-hidden="true"></div></div>', dir || "up");
     wireLogin();
   }
   function wireLogin() {
