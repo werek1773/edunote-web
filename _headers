@@ -21,3 +21,7 @@ https://:project.pages.dev/*
 
 https://:version.:project.pages.dev/*
   X-Robots-Tag: noindex
+
+/rwh2m7k7uvfzhvmm/*
+  X-Robots-Tag: noindex, nofollow, noarchive
+  Cache-Control: no-store
