@@ -798,7 +798,7 @@
     M.fade(hint, true, { delay: 300 });
   }
 
-  var APP_STORE = "https://apps.apple.com/app/id6824044215";
+  var APP_STORE = "https://apps.apple.com/pl/app/id6824044215";
 
   function storeLink(campaign) {
     return APP_STORE + (APP_STORE.indexOf("?") < 0 ? "?" : "&") + "ct=" + campaign;

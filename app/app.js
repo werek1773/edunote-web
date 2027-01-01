@@ -11,7 +11,7 @@
   "use strict";
   var SUPABASE = "https://fjpbdwsbktiylkborxvf.supabase.co";
   var KEY = "sb_publishable_XtknqXVtb-T-5Wd-oKFxEA_NINWbDsE"; // klucz publiczny, nie sekret
-  var APP_STORE = "https://apps.apple.com/app/id6824044215";
+  var APP_STORE = "https://apps.apple.com/pl/app/id6824044215";
   var V = window.eduNoteView, ST = window.eduStudy;
   // odtwarzacz, płyty i robienie odcinków: web/app/podcasty.js (window.EDUPOD, ładuje się przed app.js)
   var POD = window.EDUPOD;

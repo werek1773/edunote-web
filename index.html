@@ -22,9 +22,9 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="canonical" href="https://edunote.pl/">
 <meta property="og:url" content="https://edunote.pl/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"EduNote","url":"https://edunote.pl/","applicationCategory":"EducationalApplication","operatingSystem":"macOS, iPadOS, Web","inLanguage":"pl","description":"EduNote słucha zajęć i od razu robi notatki, fiszki i powtórki. Notujesz na Macu albo iPadzie, uczysz się także na telefonie.","offers":{"@type":"Offer","price":"0","priceCurrency":"PLN"},"downloadUrl":"https://apps.apple.com/app/id6824044215"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"EduNote","url":"https://edunote.pl/","applicationCategory":"EducationalApplication","operatingSystem":"macOS, iPadOS, Web","inLanguage":"pl","description":"EduNote słucha zajęć i od razu robi notatki, fiszki i powtórki. Notujesz na Macu albo iPadzie, uczysz się także na telefonie.","offers":{"@type":"Offer","price":"0","priceCurrency":"PLN"},"downloadUrl":"https://apps.apple.com/pl/app/id6824044215"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"EduNote","alternateName":"EduNote.pl","url":"https://edunote.pl/"}</script>
-<link rel="stylesheet" href="/style.css?v=af3f99192d">
+<link rel="stylesheet" href="/style.css?v=3ffd5e296f">
 <script>(function(){var h=location.hash,s="";try{s=localStorage.getItem("edunote.konto")}catch(e){}
 if(/access_token|error_description/.test(h)||/[?&]code=/.test(location.search)||(!/^#(o-edunote|jak|nauka|podcasty|biblioteka|cena|pytania|zasady)$/.test(h)&&(s||navigator.standalone===true||matchMedia("(display-mode: standalone)").matches)))location.replace("/zeszyty/"+location.search+h)})()</script>
 <script>(function(d){d.dataset.theme="light";if(!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches))d.classList.add("motion")})(document.documentElement)</script>
@@ -48,7 +48,7 @@ if(/access_token|error_description/.test(h)||/[?&]code=/.test(location.search)||
     <div class="bar-tools">
       <a class="bar-login" id="bar-login" data-login href="/zaloguj/">Zaloguj się</a>
       <a class="btn btn-secondary btn-sm hidden" id="bar-lib" href="/zeszyty/">Moje zeszyty</a>
-      <a class="btn btn-primary btn-sm" id="bar-cta" href="https://apps.apple.com/app/id6824044215?ct=site">Pobierz</a>
+      <a class="btn btn-primary btn-sm" id="bar-cta" href="https://apps.apple.com/pl/app/id6824044215?ct=site">Pobierz</a>
     </div>
   </div>
 </header>
@@ -63,7 +63,7 @@ if(/access_token|error_description/.test(h)||/[?&]code=/.test(location.search)||
       <h1>Ty słuchasz.<br><mark>EduNote notuje.</mark></h1>
       <p class="hero5-sub" id="hero-sub">Notatki, fiszki i quiz z każdych zajęć. Cały rok uczy się z nich na telefonie, we własnych zeszytach.</p>
       <div class="hero5-cta">
-        <a class="ink-btn primary" id="get" href="https://apps.apple.com/app/id6824044215?ct=site">Pobierz na iPada i Maca</a>
+        <a class="ink-btn primary" id="get" href="https://apps.apple.com/pl/app/id6824044215?ct=site">Pobierz na iPada i Maca</a>
         <a class="link" id="get-second" href="/zeszyty/">Otwórz moje zeszyty</a>
       </div>
       <p class="platform" id="platform"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg><span id="platform-text">Notujesz na Macu albo iPadzie, uczysz się na każdym telefonie</span></p>
@@ -145,7 +145,7 @@ if(/access_token|error_description/.test(h)||/[?&]code=/.test(location.search)||
       <h2>Za darmo</h2>
       <p>Wszystko jest teraz za darmo i bez karty: aplikacja na Maca i iPada oraz nauka z notatek w każdej przeglądarce.</p>
       <div class="tile-row" id="price-row">
-        <a class="btn btn-light btn-lg" id="price-get" href="https://apps.apple.com/app/id6824044215?ct=site">Pobierz za darmo</a>
+        <a class="btn btn-light btn-lg" id="price-get" href="https://apps.apple.com/pl/app/id6824044215?ct=site">Pobierz za darmo</a>
         <a class="btn btn-ghost btn-lg" href="/zeszyty/">Otwórz moje zeszyty</a>
       </div>
     </div>
@@ -181,18 +181,18 @@ if(/access_token|error_description/.test(h)||/[?&]code=/.test(location.search)||
     <p class="foot-copy">© 2026 EduNote</p>
   </div>
 </footer>
-<script src="/library.js?v=af3f99192d"></script>
-<script src="/motion.js?v=af3f99192d"></script>
-<script src="/platform.js?v=af3f99192d"></script>
-<script src="/study.js?v=af3f99192d"></script>
-<script src="/share.js?v=af3f99192d"></script>
+<script src="/library.js?v=3ffd5e296f"></script>
+<script src="/motion.js?v=3ffd5e296f"></script>
+<script src="/platform.js?v=3ffd5e296f"></script>
+<script src="/study.js?v=3ffd5e296f"></script>
+<script src="/share.js?v=3ffd5e296f"></script>
 <script>
 // Strona główna: pasek po przewinięciu, biblioteka dla tych, którzy już ją mają, fiszki w telefonie i przyciski
 // zależne od urządzenia (aplikacja jest na Maca i iPada)
 (function () {
   "use strict";
   var MAIL = "mailto:?subject=" + encodeURIComponent("EduNote na Maca i iPada")
-    + "&body=" + encodeURIComponent("EduNote w App Store: https://apps.apple.com/app/id6824044215?ct=mail");
+    + "&body=" + encodeURIComponent("EduNote w App Store: https://apps.apple.com/pl/app/id6824044215?ct=mail");
   Array.prototype.forEach.call(document.querySelectorAll("[data-ask=lecturer]"), function (b) { b.addEventListener("click", eduAsk.lecturer); });
 
   // po przewinięciu pasek odrywa się od brzegów

@@ -850,7 +850,7 @@
   // Link do EduNote w Mac App Store z kampanią (ct): „share” z przycisku pod notatką, „mail” z linku wysłanego sobie
   // na Maca. App Store Connect pokazuje pobrania z każdej kampanii. Ten sam identyfikator co w aplikacji
   // (ProAccess.appStoreURL) i na stronie głównej.
-  var APP_STORE = "https://apps.apple.com/app/id6824044215";
+  var APP_STORE = "https://apps.apple.com/pl/app/id6824044215";
 
   function storeLink(campaign) {
     return APP_STORE + (APP_STORE.indexOf("?") < 0 ? "?" : "&") + "ct=" + campaign;
