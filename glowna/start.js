@@ -14,7 +14,7 @@
   q("#konc small").textContent = "Notuje jedna osoba, uczy się cały rok";
   var a = q("#pak [data-sklep]");
   if (!a) return;
-  a.textContent = "Poproś kogoś z\u00a0roku"; a.href = "#"; a.setAttribute("role", "button");
+  a.textContent = "Poproś kogoś z\u00a0roku"; a.href = "#"; a.setAttribute("role", "button"); a.classList.add("prosba");
   var TEKST = "Hej, możesz notować nam wykład w EduNote, jeśli prowadzący się zgodzi? EduNote słucha zajęć i od razu robi z nich notatki. "
     + "Ty masz gotową notatkę, fiszki i quiz, a reszta roku uczy się z linku, bez instalowania. Tak to wygląda:", URL_ = "https://edunote.pl/";
   a.addEventListener("click", function (e) {

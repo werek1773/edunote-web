@@ -26,14 +26,14 @@ window.Czapka=class{
  rysuj(){const g=this.cv.getContext('2d'),s=(this.s||1)*(this.k||1);g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,this.cv.width,this.cv.height);if(this.etap==='brak'||this.kos.y.v>940)return;
   let sx=0,sy=0,turn=0;if(this.etap==='spada'){const t=Math.max(0,this.t-.06);sx=520*Math.pow(t/.7,1.15);sy=-1350*t+3300*t*t;turn=62*t}
   const k=this.kos,y=k.y.v,q=F.ogr(k.str.v,-.12,.12)-(k.od||0);g.setTransform(s,0,0,s,-LEWO*s,-GORA*s);
-  if(this.etap==='ma'){g.beginPath();g.rect(LEWO,GORA,SZ,868-GORA+110);g.clip()}
+  g.save();g.beginPath();g.rect(LEWO,GORA,SZ,868-GORA+110);g.clip();
   g.translate(574,1100+y);g.rotate(k.tilt.v*Math.PI/180);g.scale(1-q,1+q);g.translate(-574,-1100);
   g.translate(sx,sy);g.translate(560,320);g.rotate(turn*Math.PI/180);g.translate(-560,-320);
   const c={tail:this.tail,tip:this.tip};
   this.czesc(g,d=>sciezka(OBRYS,c,d),()=>sciezka(FALD,c),[250,-20,1100,640],['#FFF8E6','#F3E0B8'],['#EBD2A0','#D3AC70'],'rgba(255,255,248,.9)');
   const[px,py]=gnij([1212,722],c),r=74;
   this.czesc(g,(d=[0,0])=>{const s=new Path2D;s.arc(px+d[0],py+d[1],r,0,7);return s},()=>{const s=new Path2D;s.moveTo(px-r*1.1,py+r*.25);s.bezierCurveTo(px-r*.4,py+r*.62,px+r*.45,py+r*.45,px+r*1.05,py-r*.35);s.lineTo(px+r*1.05,py+r*1.2);s.lineTo(px-r*1.1,py+r*1.2);s.closePath();return s},[px-r,py-r,px+r*.6,py+r],['#F0705A','#D2452F'],['#C93F2B','#A52A1B'],'rgba(255,190,170,.75)');
-  this.czesc(g,rant,rantC,[108,172,708,412],['#FFFDF4','#EFD9AC'],['#E3C691','#CDA468'],'rgba(255,255,248,.9)')}
+  this.czesc(g,rant,rantC,[108,172,708,412],['#FFFDF4','#EFD9AC'],['#E3C691','#CDA468'],'rgba(255,255,248,.9)');g.restore()}
  czesc(g,ks,cien,[x0,y0,x1,y1],jasne,ciemne,brzeg){const gr=k=>{const l=g.createLinearGradient(x0,y0,x1,y1);l.addColorStop(0,k[0]);l.addColorStop(1,k[1]);return l};g.lineJoin='round';
   const nizej=ks([0,13]);g.strokeStyle='rgba(3,4,1,.055)';for(let w=44;w>=8;w-=9){g.lineWidth=w;g.stroke(nizej)}
   const p=ks([0,0]);g.fillStyle=gr(jasne);g.fill(p);g.save();g.clip(p);const sh=cien();g.strokeStyle='rgba(90,50,10,.05)';for(let w=20;w>=5;w-=5){g.lineWidth=w;g.stroke(sh)}g.fillStyle=gr(ciemne);g.fill(sh);

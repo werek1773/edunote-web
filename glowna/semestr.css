@@ -111,3 +111,5 @@
 /* do wydania 1.2.1: na telefonie czyta się w przeglądarce */
 .pak-m{font-size:clamp(17px,1.5vw,22px);font-weight:600;line-height:1.35;margin-top:clamp(6px,1.2*var(--v),12px)}
 .mini .pak-m{font-size:16px;margin-top:4px}
+
+#pak .prosba{white-space:nowrap;width:auto;padding:0 22px 4px}
