@@ -1,0 +1,156 @@
+/* Propozycja A: „Wykład, który zdajesz”. Jedna przypięta scena, te same słowa od początku do końca. */
+:root{--pole:#F2C12E;--tusz:#4A3103;--papier:#FCEFC4;--cyfra:#7A5405;--drugi:#FFD3C2;--dlug:856;--v:1vh;--l:1vh;--zap:calc(100*var(--l) - 100*var(--v));
+ --zloto:linear-gradient(100deg,#E3A62F,#FBE08A 34%,#EDB73F 58%,#FFEBA6 80%,#D99A24)}
+/* --v: procent okna, gdy widać pasek Safari (najmniejsze okno); --l: gdy pasek się schowa; --zap: różnica, czyli zapas na dole sceny */
+@supports (height:1svh){:root{--v:1svh;--l:1lvh}}
+html{background:#FFFEFA;scroll-padding-top:90px}
+body{overflow-x:clip}
+.lnk{font-weight:650;text-underline-offset:4px;text-decoration-thickness:2px}
+.klawisz.maly{min-height:46px;padding:0 20px 3px;border-radius:16px;font-size:16px;box-shadow:inset 0 -4px 0 #000}
+/* góra strony: zawsze widoczna */
+#gora{position:fixed;top:0;left:0;right:0;height:84px;display:flex;align-items:center;justify-content:space-between;padding:0 max(20px,3.4vw);z-index:60;pointer-events:none;color:var(--tusz)}
+#gora>*{pointer-events:auto}#gora img{height:31px;width:auto}
+#gora nav{display:flex;align-items:center;gap:26px}#gora nav a.lnk{text-decoration:none;font-size:16px}
+/* scena */
+#film{position:relative;height:calc(var(--dlug)*var(--l))}
+#scena{position:sticky;top:0;height:calc(100*var(--l));overflow:hidden;background:#FFFEFA}
+#kadr{position:absolute;inset:0;overflow:hidden;color:var(--tusz);background:linear-gradient(180deg,#F4CA4B 0%,#F8DC8C 62%,var(--drugi) 97%);transform-origin:50% 50%}
+#kadr>*{position:absolute}
+.cel{visibility:hidden}#otw .cel,#maly .cel,#kon .q .cel{white-space:nowrap}
+#noc{inset:0;background:linear-gradient(180deg,#A78BD8,#D6A3D2 62%,#F8C9B8);opacity:0;visibility:hidden}
+#ksiezyc{width:clamp(44px,5.4vw,78px);right:19%;top:15%;visibility:hidden}
+#mh{width:0;height:calc(100*var(--v));visibility:hidden}
+#miasto{left:0;bottom:var(--zap);height:auto;max-width:none;transform-origin:0 100%;will-change:transform;visibility:hidden}
+#maly{left:0;right:0;top:0;height:84px;display:flex;align-items:center;justify-content:center;font-size:24px;gap:.26em}
+/* pierwszy ekran */
+#otw{inset:0;display:flex;flex-direction:column;align-items:center;padding-top:clamp(92px,12.4*var(--v),140px);text-align:center;z-index:7;pointer-events:none}
+#otw h1{font-size:min(7.4vw,15.4*var(--v));line-height:.96;font-weight:800}
+#podh{display:flex;flex-direction:column;align-items:center;visibility:hidden}
+#podh p{font-size:clamp(19px,1.75vw,26px);font-weight:600;margin-top:clamp(14px,2.4*var(--v),26px);line-height:1.35;max-width:22em;text-wrap:balance}
+.ak{display:flex;align-items:center;gap:14px;margin-top:clamp(16px,2.8*var(--v),30px)}
+.klawisz.jasny{background:#fff;color:var(--tusz);box-shadow:inset 0 -5px 0 #E9DFC0}.klawisz.jasny:active{box-shadow:inset 0 -2px 0 #E9DFC0}
+.ak .lnk{text-decoration:underline;min-height:44px;display:inline-flex;align-items:center}
+.kol{position:absolute;left:0;right:0;margin:0 auto;width:min(1180px,100vw - 2*max(20px,5vw))}
+#kar{top:calc(72*var(--v));padding-top:clamp(20px,3.4*var(--v),34px);z-index:4}
+#kar p{text-wrap:balance;font-size:min(4.1vw,7*var(--v));line-height:1.06;margin-top:clamp(12px,1.8*var(--v),18px);max-width:20em}
+.zlm{height:46px;width:10px}
+#zloto{left:0;top:0;height:46px;padding:0 20px;border-radius:17px;border:2px solid #fff;display:flex;align-items:center;gap:.28em;font-size:18px;letter-spacing:-.01em;color:#4A2C04;background:var(--zloto);box-shadow:0 6px 16px rgba(160,105,10,.26);transform-origin:0 50%;z-index:5;visibility:hidden;white-space:nowrap}
+#zlk{position:absolute;right:14px;bottom:100%;width:58px;height:auto;margin-bottom:-22px;clip-path:inset(0 0 22px 0);visibility:hidden}
+/* przełącznik z aplikacji: tekst z zajęć albo notatka */
+#przel{z-index:12;display:flex;border-radius:22px;background:#F3EBD2;height:44px;padding:4px;visibility:hidden;font-weight:650;font-size:16px;color:var(--tusz)}
+#przel button{position:relative;z-index:1;padding:0 17px;height:36px;border-radius:18px;white-space:nowrap}
+#przel i{position:absolute;z-index:0;left:0;top:4px;height:36px;border-radius:18px;background:#fff;box-shadow:0 2px 7px rgba(122,84,5,.2);transition:transform .32s var(--ease),width .32s var(--ease)}
+/* notowanie */
+#not{left:max(20px,3.4vw);top:104px;display:flex;align-items:flex-end;gap:26px}
+#not .ile{font-size:clamp(64px,8.4vw,128px);font-variant-numeric:tabular-nums;line-height:.82}
+#not .gdzie{font-weight:700;font-size:clamp(17px,1.5vw,22px);line-height:1.3}
+#not .sl{display:flex;align-items:center;gap:8px;font-weight:600}
+#not .sl i{display:inline-flex;gap:3px;align-items:center;height:20px}#not .sl b{width:3px;border-radius:2px;background:currentColor;height:6px}
+#fala{left:0;width:100%;height:calc(30*var(--v));bottom:calc(9*var(--v))}
+/* ściana słów: cały wykład */
+#mur{visibility:hidden;left:max(20px,2.4vw);right:max(20px,2.4vw);top:96px}
+#mur p,#sciana .w{font-family:Archivo,sans-serif;font-stretch:72%;font-weight:330;letter-spacing:-.01em}
+#mur p{line-height:1.26}
+#sciana{inset:0;z-index:5;pointer-events:none}
+.w{position:absolute;left:0;top:0;white-space:pre;line-height:1.02;font-style:normal;transform-origin:50% 50%;visibility:hidden}
+.kosbox{pointer-events:none;z-index:4}
+/* słowa: jedne i te same przez cały film */
+#slowa{inset:0;pointer-events:none;z-index:6}
+.t{position:absolute;left:0;top:0;white-space:pre;font-family:Archivo,"Arial Black",sans-serif;font-stretch:125%;font-weight:800;letter-spacing:-.02em;font-size:100px;line-height:1.02;transform-origin:0 0;font-style:normal}
+/* biała kartka */
+#biel{left:0;right:0;top:0;height:100%;background:var(--paper);border-radius:34px 34px 0 0;will-change:transform;visibility:hidden}
+/* notatka */
+#tyt{top:calc(13.5*var(--v));height:calc(20*var(--v));display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:14px;visibility:hidden}
+#tyt .et{display:flex;align-items:center;gap:14px;font-weight:600;font-size:17px}
+#tyt .et b{background:var(--tusz);color:#fff;border-radius:16px;height:34px;padding:0 15px;display:grid;place-items:center;font-size:15px;letter-spacing:0}
+#tyt h2{font-size:clamp(34px,4.5vw,70px)}
+#nota{top:calc(41*var(--v));display:grid;grid-template-columns:1.3fr 1fr;gap:4vw;visibility:hidden}
+#nota h3{font-size:clamp(25px,min(3.5vw,5.6*var(--v)),54px);line-height:1.06;margin:clamp(10px,2*var(--v),18px) 0 clamp(11px,2.2*var(--v),20px)}
+.ak2{position:relative;font:clamp(17px,min(1.6vw,2.55*var(--v)),23px)/1.5 Serif4,Georgia,serif;max-width:29em;color:var(--ink)}
+.ak2.d2{margin-top:14px}
+.ak2 .kr{position:absolute;left:0;height:.62em;border-radius:5px;background:#F7D876;transform-origin:0 50%}
+#os{width:100%;max-width:560px;overflow:visible;align-self:start;margin-top:30px}
+#os text{font:700 17px var(--sf);fill:var(--tusz)}
+/* wieczór */
+#spi,#pyt{left:0;right:0;top:calc(58*var(--v));text-align:center;color:var(--ink);display:flex;flex-direction:column;align-items:center;padding:0 20px;visibility:hidden;z-index:5}
+#spi h2{font-size:clamp(38px,5.2vw,76px)}#spi p{font-size:clamp(18px,1.5vw,22px);font-weight:550;color:#5C594E;margin:12px 0 22px;max-width:30em}
+#pyt h2{font-size:clamp(26px,3.7vw,56px);line-height:1.08}
+.odp3{display:flex;gap:16px;margin-top:clamp(18px,3.2*var(--v),32px)}
+.odp3 button{min-width:190px;height:68px;padding:0 26px 4px;border-radius:20px;background:#fff;color:#2A1F4A;font:800 20px/1 Archivo,sans-serif;font-stretch:118%;border:2px solid #D5CBF2;box-shadow:inset 0 -5px 0 #E4DCF7;transition:background .18s,border-color .18s,box-shadow .18s,transform .12s;position:relative}
+.odp3 button:active{transform:translateY(3px)}
+.odp3 .tak{background:#DDEBB9;border-color:#A9BC74;box-shadow:inset 0 -5px 0 #C3D48F}
+.odp3 .nie{border-color:#E0A597;background:#FBE9E4;box-shadow:inset 0 -5px 0 #F3CFC5}
+#kosmowi{font-size:clamp(18px,1.5vw,22px);font-weight:600;min-height:1.5em;margin-top:18px;max-width:34em}
+#czapka{position:absolute;left:0;top:0}
+/* arkusz kolokwium: wymiary i krój z prawdziwego uczelnianego arkusza (LaTeX), pusty. Nic się na nim nie rusza */
+@font-face{font-family:Druk;font-style:normal;font-weight:400;src:url(kroje/lmroman10-regular.woff2) format("woff2");font-display:block}
+@font-face{font-family:Druk;font-style:normal;font-weight:700;src:url(kroje/lmroman10-bold.woff2) format("woff2");font-display:block}
+@font-face{font-family:DrukT;font-weight:700;src:url(kroje/lmroman12-bold.woff2) format("woff2");font-display:block}
+@font-face{font-family:KaTeX_Main;font-style:normal;font-weight:400;src:url(kroje/KaTeX_Main-Regular.woff2) format("woff2");font-display:block}
+@font-face{font-family:KaTeX_Math;font-style:italic;font-weight:400;src:url(kroje/KaTeX_Math-Italic.woff2) format("woff2");font-display:block}
+@font-face{font-family:KaTeX_Size1;font-style:normal;font-weight:400;src:url(kroje/KaTeX_Size1-Regular.woff2) format("woff2");font-display:block}
+@font-face{font-family:KaTeX_Size2;font-style:normal;font-weight:400;src:url(kroje/KaTeX_Size2-Regular.woff2) format("woff2");font-display:block}
+@font-face{font-family:KaTeX_Size3;font-style:normal;font-weight:400;src:url(kroje/KaTeX_Size3-Regular.woff2) format("woff2");font-display:block}
+@font-face{font-family:KaTeX_Size4;font-style:normal;font-weight:400;src:url(kroje/KaTeX_Size4-Regular.woff2) format("woff2");font-display:block}
+.arkusz{left:50%;top:0;width:58.2em;height:82.3em;margin-left:-29.1em;font:17px/1.21 Druk,"Latin Modern Roman","Times New Roman",serif;color:#111;z-index:8;visibility:hidden;transform-origin:50% 0;letter-spacing:0;-webkit-font-smoothing:auto}
+.arkusz .str{position:absolute;inset:0;overflow:hidden;background:#fff;box-shadow:0 1px 1px rgba(40,28,4,.14),0 18px 44px rgba(60,40,6,.26);padding:4.1em 5.55em}
+.arkusz b{font-weight:700}.arkusz p{text-align:justify;hyphens:auto;-webkit-hyphens:auto}
+.arkusz .a-p{display:flex;gap:2.2em;white-space:nowrap}.arkusz .a-p span{display:flex;align-items:flex-end;gap:.5em}.arkusz .a-n{flex:1}.arkusz .a-k u{width:6.4em}
+.arkusz u{flex:1;text-decoration:none;height:.2em;margin-bottom:.27em;background:radial-gradient(circle at .09em 50%,#111 .055em,transparent .075em) 0 0/.437em .2em repeat-x}
+.arkusz .a-gr{margin-top:1.5em}
+.arkusz table{border-collapse:collapse;text-align:center;margin-left:auto;margin-right:auto}
+.arkusz .pk{margin-top:.95em}.arkusz .pk td{border:.11em solid #111;width:3.8em;height:2.96em;padding:0}.arkusz .pk td:first-child{width:5.35em}.arkusz .pk .su{width:4.35em;font-size:1em}.arkusz .pk .katex{font-size:1.36em}
+.arkusz h2{font-weight:400;font-size:1.385em;line-height:1.2;text-align:center;margin-top:.98em;white-space:nowrap}.arkusz h2 i{font-style:normal}.arkusz h2 b{font-family:DrukT,Druk}
+/* druk blednie tam, gdzie na dole stoi napis filmu */
+.arkusz .str::after{content:"";position:absolute;left:0;right:0;top:var(--d,100%);bottom:0;background:linear-gradient(rgba(255,255,255,0),#fff 84px)}
+.arkusz .a-u{font-size:.91em;margin-top:.8em}
+.arkusz .zad{margin-top:.95em}.arkusz .wzor{margin:.72em 0 .78em}
+.arkusz .dt{margin-top:.7em;margin-bottom:.75em}.arkusz .dt td{border:1px solid #111;padding:.2em .95em .24em;white-space:nowrap}
+.arkusz .katex{font-size:1.02em;line-height:1.2}.arkusz .katex-display{margin:0}.arkusz .katex .text,.arkusz .katex .mord.text{font-family:Druk}
+/* napisy jak w filmie */
+#napis{left:50%;bottom:calc(26px + env(safe-area-inset-bottom) + var(--zap));transform:translateX(-50%);z-index:20;background:var(--ink);color:#fff;font-weight:600;font-size:clamp(17px,1.45vw,21px);line-height:1.3;padding:13px 22px;border-radius:16px;width:max-content;max-width:min(720px,100vw - 32px);text-align:center;text-wrap:balance;visibility:hidden}
+.mierz *{transform:none!important}
+/* między telefonem a szerokim oknem nagłówek filmu ustępuje menu */
+@media (max-width:1099px){#gora nav a.lnk:not([href*=zaloguj]){display:none}}
+@media (min-width:760px) and (max-width:1339px){#maly{justify-content:flex-start;padding-left:calc(max(20px,3.4vw) + 172px)}}
+/* niskie okno laptopa */
+@media (min-width:760px) and (max-height:740px){
+ #otw{padding-top:clamp(70px,11.2*var(--v),92px)}#otw h1{font-size:min(7.4vw,13*var(--v))}#podh p{margin-top:9px;font-size:19px}#otw .ak{margin-top:11px}#otw .klawisz{min-height:54px}
+ #nota{top:calc(39.5*var(--v))}.ak2.d2{margin-top:8px}
+ #spi,#pyt{top:calc(55*var(--v))}
+}
+/* iPad w pionie: to samo, tylko większe */
+@media (min-width:760px) and (max-aspect-ratio:1/1){
+ #otw h1{font-size:10vw}#podh p{font-size:26px}#kar p{font-size:6vw}
+ #tyt h2{font-size:8vw}#nota{top:calc(39.5*var(--v));grid-template-columns:1fr;gap:26px}#nota h3{font-size:5.9vw}.ak2{font-size:25px}#os{max-width:470px;margin:0}
+ .arkusz .str{padding:2.9em 2.7em}.arkusz h2{font-size:1.13em}
+ #spi h2{font-size:9vw}#spi p{font-size:25px}#pyt h2{font-size:6vw}.odp3 button{min-width:220px;height:78px;font-size:23px}#kosmowi{font-size:25px}
+}
+@media (max-width:759px){
+ #gora{height:64px}#gora img{height:25px}#gora nav{gap:12px}#gora .klawisz.maly{min-height:44px;padding:0 17px 3px}
+ #maly{top:64px;height:34px;font-size:19px}
+ #otw{padding-top:max(84px,11.4*var(--v))}#otw h1{font-size:10.9vw;line-height:1}#podh p{max-width:17em;margin-top:12px}#otw .ak{flex-direction:column;gap:2px;margin-top:14px}
+ #kar{top:calc(65*var(--v));padding-top:20px}#kar p{font-size:7.5vw;line-height:1.08;margin-top:14px}
+ #not{top:112px;gap:16px}#not .ile{font-size:60px}#not .sl{white-space:nowrap;font-size:16px}
+ #fala{display:none}#mur{top:104px}
+ #tyt{top:104px;height:calc(33*var(--v) - 104px);gap:10px;justify-content:flex-start}#tyt h2{font-size:7.9vw}#tyt .et{font-size:16px}
+ #nota{top:calc(37*var(--v));grid-template-columns:1fr;gap:14px}#nota h3{font-size:27px;margin:12px 0}.ak2{font-size:18px;line-height:1.45}#os{max-width:330px;margin:0}
+ #spi,#pyt{top:calc(57*var(--v))}#spi p{margin:10px 0 18px}
+ .odp3{flex-direction:column;gap:9px;width:min(330px,100%)}.odp3 button{height:54px;font-size:18px;min-width:0}#kosmowi{margin-top:10px}
+ .arkusz .str{padding:1.5em 1.2em}.arkusz .a-p{display:block}.arkusz .a-p span+span{margin-top:.75em}.arkusz .a-k u{width:auto}.arkusz .a-gr{margin-top:.8em;font-size:.94em;text-align:left}
+ .arkusz .pk{margin-top:.9em;font-size:.94em}.arkusz .pk td{height:2.2em;width:3em}.arkusz h2{font-size:1.24em;line-height:1.28;margin-top:.8em}.arkusz h2 span:nth-child(-n+2){display:block}.arkusz .my,.arkusz .sz{display:none}.arkusz .dt td{padding-left:.6em;padding-right:.6em}.arkusz h2 span:nth-child(3){font-size:.86em}.arkusz .a-u{text-align:left}
+ #napis.wyzej{bottom:calc(84px + var(--zap))}
+ #otw .ak{gap:9px}#otw .klawisz{min-height:54px;width:250px}
+}
+/* telefon z paskami przeglądarki: okno ma tylko 560–740 punktów wysokości. Klasy nadaje a.js, bo zapytanie o wysokość zmieniałoby się przy każdym schowaniu paska */
+.nis #kar{top:calc(61*var(--v));padding-top:15px}.nis #kar p{font-size:6.7vw;margin-top:10px}
+.nis #tyt{height:calc(29*var(--v) - 104px);gap:8px}.nis #nota{top:calc(32*var(--v));gap:10px}.nis #nota h3{font-size:25px;margin:10px 0 8px}.nis .ak2.d2{display:none}.nis #os{max-width:290px}
+.nis #spi{top:calc(50*var(--v))}.nis #pyt{top:calc(48.5*var(--v))}.nis .odp3{margin-top:12px;gap:8px}.nis .odp3 button{height:50px}.nis #kosmowi{margin-top:8px;font-size:17px;line-height:1.4}
+.nis .arkusz .str{padding-top:1.15em}.nis .arkusz .a-u,.nis .arkusz .a-gr{display:none}.nis .arkusz .pk{margin-top:.7em}.nis .arkusz h2{margin-top:.65em}.nis .arkusz .zad{margin-top:.8em}
+.nis #telf.krotki .gp{height:84px}.nis #telf.krotki .gp svg{width:115px}.nis #telf .gt span,.nis #telf .gz{display:none}
+/* najmniejszy iPhone */
+.mini #otw{padding-top:76px}.mini #otw h1{font-size:9.6vw}.mini #podh p{margin-top:8px;font-size:17px}.mini #otw .ak{flex-direction:row;gap:7px;margin-top:12px}.mini #otw .klawisz{width:auto;min-height:48px;padding:0 11px 4px;font-size:13.5px;border-radius:16px;white-space:nowrap}
+.mini #kar{top:calc(56*var(--v));padding-top:12px}.mini #kar p{font-size:6.2vw;margin-top:8px}
+.mini #tyt{top:106px;height:44px}.mini #tyt .et,.mini #telf .gp{display:none}.mini #nota{top:calc(31*var(--v));gap:8px}.mini #nota h3{font-size:23px}.mini .ak2{font-size:17px}.mini #os{max-width:236px}
+.mini #spi{top:calc(46*var(--v))}.mini #pyt{top:calc(44.5*var(--v))}.mini #spi h2{font-size:32px}.mini #pyt h2{font-size:23px}.mini .odp3 button{height:45px;font-size:17px}
+.mini .arkusz .a-k{display:none}

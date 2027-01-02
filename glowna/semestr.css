@@ -1,0 +1,113 @@
+/* Cały semestr i ostatnie ujęcie: te same pasy stają się ekranem aplikacji */
+#semw{left:0;top:0;width:100%;height:calc(100*var(--v));transform-origin:0 0;display:none}
+/* pod ostatnim pasem jeszcze kawałek wody, gdy Safari schowa pasek */
+#semw::before{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:calc(var(--zap) + 1px);background:#1D6F8D;opacity:calc(1 - var(--m2,0)*9)}
+.mierz #semw{display:block!important}
+#sem{position:absolute;inset:0;overflow:hidden;background:#FFFEFA;--m:0;font-size:var(--pt)}
+.kols{position:absolute;inset:0}
+.kk{position:absolute;left:0;top:0;overflow:hidden;color:var(--t);background:#FFFEFA;will-change:transform}
+.kk .pole{position:absolute;inset:0}
+.km{position:absolute;right:0;bottom:0;max-width:none;height:auto;visibility:hidden}
+.kt{position:absolute;left:0;padding:0 1.7vw;opacity:0}
+.kt small{display:flex;flex-direction:column;font-size:clamp(14px,1.15vw,18px);line-height:1.35}.kt small b{font-weight:750}
+.kt .sur,.kt .czy{visibility:hidden;margin-top:14px;text-wrap:balance}
+.kt .sur{position:absolute;left:1.7vw;right:1.7vw;font-family:Archivo,sans-serif;font-stretch:72%;font-weight:330;font-size:clamp(19px,2vw,33px);line-height:1.18;letter-spacing:-.01em}
+.kt .czy{font-size:clamp(17px,1.7vw,29px);line-height:1.08}
+.kt .brak{position:absolute;left:1.7vw;top:calc(clamp(14px,1.15vw,18px)*2.7 + 14px);font-size:clamp(19px,2.3vw,38px);line-height:1.04;color:var(--t);opacity:0;visibility:hidden}
+.ola{box-shadow:inset 0 0 0 1px rgba(11,58,75,.08)}
+.ola .osoba{position:absolute;right:1.3vw;top:-.2vw;width:clamp(44px,3.6vw,62px);transform-origin:50% 50%;visibility:hidden}
+/* ekran aplikacji w środku: pojemnik ma pismo 1 punkt, więc tu 1em to 1 punkt ekranu; napisy mają własny rozmiar --f */
+.ap{position:absolute;left:0;top:0;opacity:0;visibility:hidden;white-space:nowrap;line-height:1.25}
+.ap b,.ap h5,.ap p,.ap small{display:block}.ap small{font-weight:600;font-size:14em}
+.am{padding:96em 14em 0}.am>b.d{font-size:25em}.am>b:not(.d){font-size:15em;font-weight:750;margin-top:.25em}
+.kk:first-child .am{padding:62em 32em 0}
+.kk:first-child .am p{display:flex;align-items:baseline;gap:10em;margin-top:28em}.kk:first-child .am p b{font-size:32em}.kk:first-child .am p small{font-size:16em}
+.kk:first-child .am h5{font-size:54em;line-height:1.05;margin-top:.04em}
+.am .kl{display:inline-flex;align-items:center;gap:.5em;font-size:17em;line-height:1;margin-top:1.1em;padding:.85em 1.35em 1.05em;border-radius:1.2em;background:#fff;box-shadow:inset 0 -.25em 0 #E9DFC0}.am .kl svg{width:1.1em}
+.bok{position:absolute;left:0;top:0;bottom:0;width:19%;background:#F9E4A6;color:#4A3103;padding:56em 12em 0;transform:translateX(calc((var(--m) - 1)*102%))}
+.bok>img{width:150em;display:block;margin:0 8em 14em}
+.bok>span,.bok>b{display:flex;align-items:center;font-size:15em;font-weight:620;line-height:1.2}
+.bok .nz{justify-content:center;gap:.5em;height:2.8em;border-radius:1.05em;margin-bottom:.7em;background:#4A3103;color:#fff;font-weight:800}.bok .nz svg{width:1.05em}
+.bok .sz{height:2.25em;border-radius:.8em;padding:0 .95em;margin-bottom:.7em;background:rgba(74,49,3,.1)}
+.bok .po{height:2.42em;padding:0 .95em;border-radius:.8em;gap:.6em}.bok .po img{width:1.45em;height:1.45em}.bok .te{background:#fff}
+.bok>b{font-size:16em;font-weight:800;margin:.9em .9em .4em}
+.dolk{position:absolute;left:19%;right:0;bottom:0;height:23.2%;background:linear-gradient(180deg,#FCEFD0,#FFFEFA);transform:translateY(calc((1 - var(--m))*104%));display:flex;align-items:center;padding:0 30em}
+.dolk::before{content:"";position:absolute;inset:22% 28em 22% 28em;border-radius:20em;background:#fff;box-shadow:0 6em 18em rgba(74,49,3,.12)}
+.dolk>*{position:relative}.dolk div{margin:0 auto 0 26em}.dolk b{font-size:20em;display:block}.dolk small{font-size:14em;font-weight:550}.dolk span{font-size:14em;font-weight:650;margin-right:2.6em}
+/* „Zeszyty” na iPhonie */
+.zeg,.tab{display:none}.pion .bok,.pion .dolk{display:none}
+.pion .zeg{display:block;position:absolute;font-size:32em;left:.7em;top:.75em;color:#2A2A22;transform:translateY(calc((var(--m) - 1)*4.4em))}
+.pion .tab{display:flex;position:absolute;left:12em;right:12em;bottom:16em;height:70em;padding-right:96em;border-radius:35em;align-items:center;justify-content:space-around;background:#fff;color:#2A2A22;box-shadow:0 8em 26em rgba(40,30,5,.2);transform:translateY(calc((1 - var(--m))*120em))}
+.pion .tab span{font-size:12em;font-weight:650}.pion .tab .te{background:#EFECDD;border-radius:1.6em;padding:1.6em 1em}
+.pion .tab b{position:absolute;right:0;top:-.15em;font-size:15em;width:5.9em;height:4.9em;background:#25231B;color:#fff;border-radius:1.6em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1em}.pion .tab b svg{width:1.5em}
+.pion .kt{text-align:center;padding:0 15%}
+.pion .kt small{flex-direction:row;justify-content:center;gap:.5em;font-size:clamp(13px,3.5vw,20px)}
+.pion .kt .sur{left:13%;right:13%;margin-top:5px;font-size:clamp(15px,4.3vw,30px);line-height:1.14}
+.pion .kt .czy{margin-top:5px;font-size:clamp(15px,4.7vw,34px);line-height:1.06}
+.pion .kt .brak{left:0;right:0;top:calc(clamp(13px,3.5vw,20px)*1.35 + 12px);font-size:clamp(20px,6.4vw,44px)}
+.pion .ola .osoba{right:auto;left:5%;top:-2px;width:clamp(36px,10vw,64px)}
+.ai{left:0;right:0;text-align:center;padding-top:10em}.ai b{font-size:20em}.ai small{font-size:14em}
+/* ramka urządzenia: stoi za krawędzią okna i odsłania ją dopiero odjazd kamery */
+#rama{position:absolute;inset:calc(var(--r)*-1);border-radius:calc(var(--r)*1.9) calc(var(--r)*1.9) 0 0;background:#08080A;box-shadow:0 0 0 calc(var(--r)*.1) #2B2B2E,0 0 0 calc(var(--r)*.24) #A4A6AA}#rama .prz{display:none}
+#czolo{display:none}
+/* podstawa MacBooka: aluminium, wcięcie na palec pośrodku, ciemniejszy spód */
+#rama::before{content:"";position:absolute;left:-9%;right:-9%;top:calc(100% - 1px);height:calc(var(--r)*1.75);background:linear-gradient(180deg,#F4F5F6 0,#DCDEE1 16%,#C6C8CC 58%,#8F9196 88%,#6E7075);border-radius:calc(var(--r)*.18) calc(var(--r)*.18) calc(var(--r)*1.7) calc(var(--r)*1.7)/calc(var(--r)*.18) calc(var(--r)*.18) calc(var(--r)*1.1) calc(var(--r)*1.1);box-shadow:0 calc(var(--r)*1.1) calc(var(--r)*2.6) rgba(74,49,3,.34)}
+#rama::after{content:"";position:absolute;left:50%;width:17%;margin-left:-8.500%;top:calc(100% - 1px);height:calc(var(--r)*.62);background:linear-gradient(90deg,#8E9095,#C9CBCF 12%,#D6D8DB 50%,#C9CBCF 88%,#8E9095);border-radius:0 0 calc(var(--r)*.6) calc(var(--r)*.6)}
+#semw.tl #rama{top:calc(var(--r)*-1 - var(--cz,0px));border-radius:calc(var(--r)*5.4);box-shadow:0 0 0 calc(var(--r)*.14) #2B2B2E,0 0 0 calc(var(--r)*.34) #A9A7A3,0 0 0 calc(var(--r)*.44) #55534F,0 calc(var(--r)*1.6) calc(var(--r)*4) rgba(74,49,3,.3)}#semw.tl #rama::before,#semw.tl #rama::after{content:none}
+#semw.tl #rama .prz{display:block;left:calc(var(--r)*-.75);top:24%;width:calc(var(--r)*.5);height:7%}
+#semw.tl #rama .prz::before{content:"";position:absolute;inset:0;transform:translateY(128%);background:inherit;border-radius:inherit}
+/* góra ekranu iPhone'a z wyspą: w pełnym oknie jest nad krawędzią, wjeżdża przy odjeździe kamery */
+#semw.tl #czolo{display:block;position:absolute;left:0;right:0;bottom:calc(100% - 130px);height:calc(var(--cz,0px) + 130px);background:#FFFEFA;border-radius:calc(var(--r)*4.4) calc(var(--r)*4.4) 0 0;color:#2A2A22;opacity:calc(var(--m2,0)*20)}
+/* ostatnie ujęcie */
+#pak{left:0;right:0;top:clamp(92px,12.6*var(--v),150px);text-align:center;z-index:7;visibility:hidden;padding:0 20px}
+#pak h2{font-size:min(4.9vw,9.2*var(--v));line-height:1}#pak .ak{justify-content:center;margin-top:clamp(14px,2.6*var(--v),26px)}
+.urz{z-index:5;transform-origin:50% 100%;visibility:hidden;left:0;top:0}
+.urz .ek{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;background:#FFFEFA}
+/* obudowy: czarna ramka ekranu, cienki metalowy rant, przyciski z boku */
+.urz::before{content:"";position:absolute;inset:calc(var(--r)*-1);border-radius:var(--z);background:#08080A;box-shadow:0 0 0 1px #2B2B2E,0 0 0 2.400px #A9A7A3,0 0 0 3px #55534F,0 22px 46px rgba(74,49,3,.34)}
+.urz .prz,#rama .prz{position:absolute;background:linear-gradient(90deg,#4B4946,#9B9995);border-radius:2px}
+#telf .prz{left:calc(var(--r)*-1 - 5px);top:25.500%;width:3px;height:7%;box-shadow:0 calc(var(--wy)*.095) 0 #77746F,0 calc(var(--wy)*-.078) 0 calc(var(--wy)*-.0001) #77746F}
+#telf .prz::after{content:"";position:absolute;left:calc(var(--sz) + var(--r)*2 + 7px);top:45%;width:3px;height:165%;background:#8C8985;border-radius:2px}
+#telf.krotki .prz,#pad .prz{left:auto;right:9%;top:calc(var(--r)*-1 - 5px);width:8%;height:3px;box-shadow:none}#telf.krotki .prz::after,#pad .prz::after{content:none}
+#pad.lap .prz{display:none}
+.stan{position:absolute;left:0;right:0;top:0;height:54px;display:flex;align-items:center;justify-content:space-between;padding:4px 30px 0 46px;font-size:17px;z-index:4}.stan b{font-weight:700;letter-spacing:-.01em}.stan svg{width:78px;height:14px}
+#pad .stan{height:34px;padding:4px 22px 0;color:#2A1F4A;font-size:15px}#pad .stan svg{width:66px}#pad.lap .stan{display:none}
+#telf.krotki .stan{height:28px;padding:4px 16px 0;font-size:13px}#telf.krotki .stan svg{width:58px}
+.wyspa{position:absolute;left:50%;top:11px;width:122px;height:35px;margin-left:-61px;border-radius:18px;background:#000;z-index:5}.wyspa::after{content:"";position:absolute;right:11px;top:11.500px;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 40% 40%,#2C3A63,#0B0E1C 62%)}
+#telf.krotki .wyspa{display:none}
+.kreska{position:absolute;left:50%;bottom:8px;width:138px;height:5px;margin-left:-69px;border-radius:3px;background:#111;z-index:6}#pad .kreska{width:190px;margin-left:-95px;bottom:9px}#pad.lap .kreska{display:none}
+.wciecie{display:none}#pad.lap .wciecie{display:block;position:absolute;left:50%;top:-1px;width:124px;height:25px;margin-left:-62px;background:#08080A;border-radius:0 0 9px 9px;z-index:5}
+.not{position:absolute;left:50%;top:-1em;width:134em;height:26em;margin-left:-67em;background:#08080A;border-radius:0 0 9em 9em;z-index:6;opacity:var(--m)}.not::after,#pad.lap .wciecie::after{content:"";position:absolute;left:50%;top:38%;width:.5em;width:5%;padding-top:5%;margin-left:-2.500%;border-radius:50%;background:radial-gradient(circle at 40% 40%,#33426F,#10131F 65%)}
+.pion .not{display:none}
+#telf .ek{width:393px;color:#4A3103}
+#telf .gp{height:336px;background:#F2C12E;position:relative;overflow:hidden}#telf .gp svg{position:absolute;left:50%;bottom:0;width:400px;transform:translateX(-50%)}
+#telf .gt{background:#F2C12E;padding:16px 22px 24px}#telf .gt span{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px}#telf .gt b{background:#4A3103;color:#fff;border-radius:16px;padding:6px 14px 7px;font-size:14px}
+#telf h4{font-size:37px;line-height:1.02;margin-top:12px}
+#telf .gz{display:inline-flex;height:42px;align-items:center;margin:24px 22px 0;padding:0 18px;border-radius:15px;background:var(--zloto);border:2px solid #fff;box-shadow:0 5px 14px rgba(160,105,10,.28);font-size:17px;color:#4A2C04}
+#telf .zd{font-size:29px;line-height:1.08;margin:16px 22px 0}
+#telf .se{font:20px/1.5 Serif4,Georgia,serif;color:#2A2A22;margin:14px 22px 0}
+#telf .pi{position:absolute;left:12px;right:12px;bottom:22px;height:58px;border-radius:29px;background:#4A3103;color:#fff;font-weight:700;font-size:14px;padding:12px 26px;box-shadow:0 8px 22px rgba(40,26,2,.3)}#telf .pi::after{content:"";display:block;height:4px;border-radius:2px;margin-top:8px;background:linear-gradient(90deg,#F2C12E 44%,rgba(255,255,255,.3) 44%)}
+#pad .ek{width:620px;background:linear-gradient(180deg,#A78BD8,#D6A3D2 46%,#F8C9B8 60%)}
+#pad .ek>svg{position:absolute;width:64px;right:92px;top:86px}#pad canvas{position:absolute;left:0;top:0}
+#pad .kt2{position:absolute;left:0;right:0;bottom:0;height:40%;background:#FFFEFA;border-radius:34px 34px 0 0;text-align:center;padding-top:60px;color:#2A2A22}
+#pad .kt2 b{font-size:62px;display:block;line-height:1}#pad .kt2 em{display:inline-flex;align-items:center;justify-content:center;height:72px;padding:0 38px 5px;margin-top:30px;border-radius:24px;background:#2A2A22;box-shadow:inset 0 -6px 0 #000;color:#fff;font-style:normal;font-size:27px;line-height:1}
+/* telefon: notatka na iPadzie jest niższa, a kos śpi na Macu */
+#telf.krotki .gp{height:196px}#telf.krotki .gp svg{width:268px}#telf.krotki .pi,#telf.krotki .se{display:none}#telf.krotki .gt{padding:12px 22px 20px}#telf.krotki .gz{margin-top:20px}
+#pad.lap{z-index:3}#pad.lap .ek{width:960px;background:linear-gradient(180deg,#A78BD8,#D6A3D2 56%,#F8C9B8 68%)}#pad.lap .ek>svg{right:150px;top:70px}#pad.lap .kt2{height:34%}#pad.lap .kt2>*{display:none}
+#pad.lap::before{border-radius:var(--z) var(--z) 0 0;box-shadow:0 0 0 1px #2B2B2E,0 0 0 2px #A4A6AA}#pad.lap::after{content:"";position:absolute;left:-9%;right:-9%;top:calc(100% + var(--r) - 1px);height:10px;border-radius:2px 2px 14px 14px/2px 2px 8px 8px;background:radial-gradient(ellipse 9% 4px at 50% 0,#A9ABB0 96%,transparent),linear-gradient(180deg,#F4F5F6,#C6C8CC 60%,#7C7E83);box-shadow:0 10px 24px rgba(74,49,3,.3)}
+@media (max-width:759px){
+ #pak{top:112px}#pak h2{font-size:9.4vw}#pak .ak{flex-direction:column;gap:4px;margin-top:14px}#pak .klawisz{min-height:54px;width:250px}
+}
+/* iPad w pionie: zdanie po lewej, miasto po prawej, jak na ekranie „Dziś” */
+.tabl .kt{text-align:left;padding:0 0 0 3.6vw}.tabl .kt small{justify-content:flex-start;font-size:19px}
+.tabl .kt .sur{left:3.6vw;right:47%;font-size:28px;margin-top:8px}.tabl .kt .czy{font-size:36px;max-width:12.4em;margin-top:8px}
+.tabl .kt .brak{left:3.6vw;font-size:50px;top:36px}.tabl .ola .osoba{left:auto;right:3.6vw;width:68px;top:0}
+.tabl.malo .kt{padding:0 0 0 20px}.tabl.malo .kt small{font-size:13.5px}.tabl.malo .kt .sur{left:20px;right:44%;font-size:16px;line-height:1.14;margin-top:3px}.tabl.malo .kt .czy{font-size:16.5px;max-width:11.2em;margin-top:3px;line-height:1.06}
+.tabl.malo .kt .brak{left:20px;font-size:23px;top:24px}.tabl.malo .ola .osoba{right:16px;width:40px;top:2px}
+.tabl.malo .km{-webkit-mask-image:linear-gradient(90deg,transparent 16%,#000 52%);mask-image:linear-gradient(90deg,transparent 16%,#000 52%)}.mini .tabl.malo .kt .sur,.mini .tabl.malo .kt .czy{font-size:14.5px;margin-top:1px}
+.tabl:not(.malo) .km{-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,var(--m)) 0,#000 32%);mask-image:linear-gradient(90deg,rgba(0,0,0,var(--m)) 0,#000 32%)}
+
+.mini #telf.krotki .gt{padding-top:26px}#telf .se+.se{display:none}
+/* do wydania 1.2.1: na telefonie czyta się w przeglądarce */
+.pak-m{font-size:clamp(17px,1.5vw,22px);font-weight:600;line-height:1.35;margin-top:clamp(6px,1.2*var(--v),12px)}
+.mini .pak-m{font-size:16px;margin-top:4px}
